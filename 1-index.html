@@ -1,0 +1,1499 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
+<meta name="build" content="VOCAB-SELFTEST-BUILD-2026-12-15-E1">
+<title>امتحانات المفردات · Key Vocabulary</title>
+<!-- VOCAB-SELFTEST-BUILD-2026-12-15-E1 -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0d1117;
+    --bg2:#131a24;
+    --card:#161e2a;
+    --card2:#1a2331;
+    --line:rgba(255,255,255,.10);
+    --edge:#626d7c;
+    --txt:#e9eff7;
+    --dim:#a2aebf;
+    --ok:#5aa78a;
+    --okbg:rgba(90,167,138,.14);
+    --oktxt:#d6ecdf;
+    --bad:#bf7272;
+    --badbg:rgba(191,114,114,.14);
+    --badtxt:#f0dcdc;
+    --accent:#8fa8c8;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    min-height:100dvh;
+    background:
+      radial-gradient(1200px 620px at 50% -18%, rgba(143,168,200,.10), transparent 72%),
+      linear-gradient(180deg,var(--bg) 0%, var(--bg2) 100%);
+    background-attachment:fixed;
+    color:var(--txt);
+    font-family:"Cairo","Segoe UI",Tahoma,"Noto Naskh Arabic",Arial,sans-serif;
+    display:flex;
+    justify-content:center;
+    padding:14px 14px calc(20px + env(safe-area-inset-bottom));
+    overflow-x:hidden;
+  }
+  .wrap{width:100%;max-width:520px;display:flex;flex-direction:column;gap:14px}
+
+  header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 2px 0}
+  .brand{display:flex;flex-direction:column;gap:2px;min-width:0}
+  .brand b{font-size:1.02rem;font-weight:800;letter-spacing:.2px}
+  .brand span{font-size:.875rem;color:var(--dim)}
+  .pill{
+    font-size:.875rem;font-weight:700;color:#cfdae8;background:rgba(143,168,200,.12);
+    border:1px solid rgba(143,168,200,.38);border-radius:999px;padding:7px 12px;white-space:nowrap
+  }
+
+  .bar{height:7px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
+  .bar>i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#8fa8c8,#5aa78a);transition:width .35s ease}
+
+  .card{
+    background:linear-gradient(180deg,var(--card2),var(--card));
+    border:1px solid var(--line);
+    border-radius:22px;
+    padding:18px 16px;
+    box-shadow:0 18px 40px -26px rgba(0,0,0,.85);
+  }
+
+  /* chooser */
+  .home h1{font-size:1.18rem;font-weight:800;margin:2px 0 4px}
+  .home p{margin:0 0 14px;color:var(--dim);font-size:.875rem;line-height:1.6}
+  .sets{display:flex;flex-direction:column;gap:10px}
+  .setbtn{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    width:100%;min-height:72px;padding:14px 16px;
+    font-family:inherit;text-align:right;color:var(--txt);
+    background:rgba(255,255,255,.035);border:1.5px solid var(--edge);border-radius:16px;
+    cursor:pointer;touch-action:manipulation;transition:transform .12s ease, background .18s ease, border-color .18s ease;
+  }
+  .setbtn:active{transform:scale(.985);background:rgba(143,168,200,.10);border-color:#8fa8c8}
+  .setbtn .meta{display:flex;flex-direction:column;gap:3px;min-width:0}
+  .setbtn .title{font-size:1.02rem;font-weight:800;line-height:1.35;text-wrap:balance}
+  .setbtn .sub{
+    direction:ltr;text-align:left;font-size:.875rem;color:#93a3b8;font-weight:600;
+    font-family:"Segoe UI",-apple-system,BlinkMacSystemFont,Roboto,Arial,sans-serif;
+  }
+  .setbtn .cnt{flex:0 0 auto;font-size:.875rem;font-weight:700;color:#c3cfdf;background:rgba(255,255,255,.07);border-radius:999px;padding:4px 10px;white-space:nowrap}
+
+  .setbtn.all{
+    background:linear-gradient(135deg, rgba(143,168,200,.16), rgba(90,167,138,.10));
+    border-color:rgba(143,168,200,.45);
+  }
+  .setbtn.all .title{font-size:1.06rem}
+  .divider{height:1px;background:var(--line);margin:4px 2px}
+
+  .setline{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 2px}
+  .setline .lbl{
+    font-size:.875rem;font-weight:700;color:#c3cfdf;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+  }
+  .back{
+    font-family:inherit;font-size:.875rem;font-weight:700;color:#bcc8d8;
+    background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:999px;
+    padding:6px 12px;cursor:pointer;touch-action:manipulation;white-space:nowrap
+  }
+  .back:active{background:rgba(255,255,255,.10)}
+
+  .qhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+  .qhead .step{font-size:.875rem;color:var(--dim);font-weight:600}
+  .pos{font-size:.875rem;color:#bcc8d8;background:rgba(255,255,255,.06);border-radius:8px;padding:3px 9px}
+
+  .word{
+    direction:ltr;text-align:center;
+    font-family:"Segoe UI",-apple-system,BlinkMacSystemFont,Roboto,Arial,sans-serif;
+    font-size:clamp(1.9rem,10vw,2.7rem);
+    font-weight:800;line-height:1.15;letter-spacing:-.5px;
+    padding:14px 6px 4px;
+    word-break:break-word;
+    color:#fff;
+  }
+  .ask{text-align:center;color:var(--dim);font-size:.9rem;margin:2px 0 16px}
+
+  .opts{display:flex;flex-direction:column;gap:10px}
+  .opt{
+    position:relative;
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    width:100%;min-height:58px;
+    padding:14px 16px;
+    font-family:inherit;
+    font-size:1.06rem;font-weight:600;line-height:1.45;
+    text-align:right;
+    color:var(--txt);
+    background:rgba(255,255,255,.035);
+    border:1.5px solid var(--edge);
+    border-radius:15px;
+    cursor:pointer;
+    transition:transform .12s ease, background .18s ease, border-color .18s ease;
+    touch-action:manipulation;
+    user-select:none;
+  }
+  .opt:active{transform:scale(.985)}
+  .opt .txt{flex:1 1 auto}
+  .opt .mark{
+    flex:0 0 auto;font-size:.95rem;font-weight:800;padding:3px 10px;border-radius:999px;
+    opacity:0;transform:scale(.7);transition:opacity .18s ease, transform .18s ease;
+  }
+  .opt.correct{background:var(--okbg);border-color:var(--ok);color:var(--oktxt)}
+  .opt.correct .mark{opacity:1;transform:scale(1);background:var(--ok);color:#0b1a14}
+  .opt.wrong{background:var(--badbg);border-color:var(--bad);color:var(--badtxt)}
+  .opt.wrong .mark{opacity:1;transform:scale(1);background:var(--bad);color:#1d0f0f}
+  .opt.dim{opacity:.62}
+  .opt[disabled]{cursor:default}
+  .opt[disabled]:active{transform:none}
+
+  .next{
+    width:100%;min-height:56px;margin-top:14px;
+    font-family:inherit;font-size:1.05rem;font-weight:800;
+    color:#0d1117;background:#8fa8c8;
+    border:0;border-radius:15px;cursor:pointer;touch-action:manipulation;
+    box-shadow:0 10px 24px -18px rgba(0,0,0,.9);
+    transition:opacity .2s ease, transform .12s ease;
+  }
+  .next:active{transform:scale(.985)}
+  .next[hidden]{display:none}
+
+  .result{text-align:center;padding:6px 4px 2px}
+  .result .big{font-size:clamp(2.4rem,16vw,3.4rem);font-weight:800;line-height:1;direction:ltr}
+  .result .big small{font-size:.42em;color:var(--dim);font-weight:700}
+  .result .msg{margin:12px 0 4px;font-size:1.02rem;font-weight:700}
+  .result .sub{color:var(--dim);font-size:.88rem;line-height:1.6}
+  .again{
+    width:100%;min-height:56px;margin-top:18px;
+    font-family:inherit;font-size:1.05rem;font-weight:800;
+    color:#0d1117;background:#5aa78a;
+    border:0;border-radius:15px;cursor:pointer;touch-action:manipulation;
+    box-shadow:0 10px 24px -18px rgba(0,0,0,.9);
+  }
+  .again:active{transform:scale(.985)}
+  .ghost{
+    width:100%;min-height:52px;margin-top:10px;
+    font-family:inherit;font-size:.95rem;font-weight:700;
+    color:#c3cfdf;background:rgba(255,255,255,.06);
+    border:1px solid var(--line);border-radius:15px;cursor:pointer;touch-action:manipulation;
+  }
+  .ghost:active{background:rgba(255,255,255,.12)}
+  footer{text-align:center;color:#7d8a9c;font-size:.875rem;padding:2px 0 6px}
+
+  /* a11y floor: no text under 14px, no control under 44px tall */
+  .setbtn,.setbtn .meta,.setbtn .sub,.setbtn .title{font-size:14px;line-height:1.4}
+  .setbtn .title{font-size:16px}
+  .back,.ghost,.next,.again,.opt{min-height:44px}
+  :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+
+/* ===== DIRECTION C - Clean light ===== */
+:root{
+  --bg:#f5f7fb; --bg2:#eaeff7;
+  --card:#ffffff; --card2:#fbfcfe;
+  --line:rgba(15,23,42,.12);
+  --edge:#7d8798;
+  --txt:#0f172a; --dim:#55607a;
+  --ok:#0f7a4f; --okbg:#e6f5ec; --oktxt:#0a5235;
+  --bad:#b03a2e; --badbg:#fdecea; --badtxt:#7d2a20;
+  --accent:#4a5bd0;
+}
+body{
+  background:linear-gradient(180deg,#f7f9fd 0%, #eef2f9 100%);
+  color:var(--txt);
+}
+.brand b{color:#1b2a5e;letter-spacing:.2px}
+.brand span{color:#55607a}
+header{padding-bottom:10px;border-bottom:1px solid rgba(74,91,208,.18)}
+.pill{color:#2f3a8f;background:#e9ecfb;border:1px solid #b9c1ea}
+.bar{background:rgba(15,23,42,.08)}
+.bar>i{background:linear-gradient(90deg,#4a5bd0,#0f7a4f)}
+.card{background:#fff;border:1px solid rgba(15,23,42,.08);
+  box-shadow:0 16px 32px -24px rgba(15,23,42,.45);border-radius:20px}
+.home h1{color:#0f172a}
+.home p{color:#55607a}
+.setbtn{background:#fff;border:1.5px solid #7d8798;
+  box-shadow:0 1px 2px rgba(15,23,42,.05)}
+.setbtn:active{background:#eef1fb;border-color:#4a5bd0}
+.setbtn .title{color:#0f172a}
+.setbtn .sub{color:#55607a}
+.setbtn .cnt{color:#2f3a8f;background:#eef1fb;border:1px solid #c9d0ee}
+.setbtn.all{background:linear-gradient(135deg,#eef1fb,#e9f6ee);border-color:#4a5bd0}
+.setline .lbl{color:#55607a}
+.divider{background:rgba(15,23,42,.10)}
+.back{color:#243049;background:#eef1f7;border:1px solid #7d8798}
+.qhead .step{color:#55607a}
+.pos{color:#3a4459;background:#eef1f7;border:1px solid #ccd3e0}
+.word{color:#0f172a}
+.opt{background:#fff;border:1.5px solid #7d8798;color:#0f172a}
+.opt:active{background:#eef1fb}
+.opt.correct{background:#e6f5ec;border-color:#0f7a4f;color:#0a5235}
+.opt.correct .mark{background:#0f7a4f;color:#f2fbf6}
+.opt.wrong{background:#fdecea;border-color:#b03a2e;color:#7d2a20}
+.opt.wrong .mark{background:#b03a2e;color:#fdf2f0}
+.next{background:#4a5bd0;color:#fff;box-shadow:0 12px 24px -18px rgba(74,91,208,.9)}
+.again{background:#0f7a4f;color:#f2fbf6}
+.ghost{color:#243049;background:#eef1f7;border:1px solid #7d8798}
+footer{color:#6b7488}
+.result .big{color:#0f172a}
+
+
+/* ===== mistakes review, progress, dictionary ===== */
+.h2{font-size:1.25rem;font-weight:800;margin:0 0 6px;color:var(--txt)}
+.lead{margin:0 0 14px;color:var(--dim);font-size:14px;line-height:1.6}
+.navrow{display:flex;gap:10px}
+.navbtn{flex:1 1 0;min-height:52px;display:flex;align-items:center;justify-content:center;
+  font-family:inherit;font-size:15px;font-weight:800;color:#243049;background:#eef1f7;
+  border:1.5px solid #7d8798;border-radius:14px;cursor:pointer}
+.navbtn:active{background:#e3e9fb;border-color:var(--accent)}
+.setbtn.review{background:linear-gradient(135deg,#fdecea,#fbf1ef);border-color:#b03a2e}
+.setbtn.review .title{color:#7d2a20}
+.setbtn.review .cnt{color:#7d2a20;background:#fdecea;border-color:#e6b9b3}
+.note{font-size:14px;line-height:1.6;color:var(--dim);background:#f2f5fa;border:1px dashed #b9c1d6;border-radius:14px;padding:12px 14px}
+.ghost.wide{width:100%;min-height:44px;margin-top:2px}
+.meter{height:10px;border-radius:999px;background:#e6eaf3;overflow:hidden;margin:8px 0 4px}
+.meter>i{display:block;height:100%;background:linear-gradient(90deg,#4a5bd0,#0f7a4f);border-radius:999px}
+.overall{margin:6px 0 4px}
+.big2{font-size:2rem;font-weight:800;line-height:1.1;color:var(--txt)}
+.big2 small{font-size:1rem;font-weight:700;color:var(--dim)}
+.sub2{font-size:14px;color:var(--dim);margin-top:2px}
+.unitblock{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.unithead{font-size:16px;font-weight:800;color:#1b2a5e;margin-bottom:6px}
+.unitline{display:flex;justify-content:space-between;font-size:14px;color:var(--dim)}
+.scoreline{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:8px 0;border-bottom:1px dashed rgba(15,23,42,.10)}
+.scoreline:last-child{border-bottom:0}
+.sl-name{color:var(--txt);font-weight:600}
+.sl-val{color:#2f3a8f;font-weight:800;white-space:nowrap}
+.dictgroup{margin-top:12px}
+.dgname{font-size:14px;font-weight:800;color:#55607a;margin:10px 0 2px}
+.dictrow{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid rgba(15,23,42,.07)}
+.dmain{flex:1 1 auto;min-width:0}
+.dw{direction:ltr;text-align:left;font-size:16px;font-weight:800;color:var(--txt);word-break:break-word}
+.da{font-size:14px;color:var(--dim);margin-top:2px}
+.dacts{display:flex;gap:8px;flex:0 0 auto}
+.iconbtn{width:44px;height:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;
+  font-size:16px;font-weight:800;color:#243049;background:#eef1f7;border:1.5px solid #7d8798;border-radius:12px;cursor:pointer}
+.iconbtn:active{background:#e3e9fb;border-color:var(--accent)}
+.modal{position:fixed;inset:0;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;padding:18px;z-index:60}
+.modalcard{background:#fff;border-radius:20px;padding:18px;width:100%;max-width:420px;box-shadow:0 24px 60px -20px rgba(15,23,42,.55)}
+.mword{direction:ltr;text-align:left;font-size:1.6rem;font-weight:800;color:var(--txt);word-break:break-word}
+.mtop{margin:8px 0 10px}
+.mmean{font-size:16px;line-height:1.6;color:var(--txt);font-weight:600}
+.mplace{margin-top:10px;font-size:14px;color:var(--dim)}
+.macts{display:flex;gap:10px;margin-top:16px}
+.macts .ghost{flex:1 1 auto;min-height:44px}
+
+/* ===== dictionary search + quick exam ===== */
+.searchwrap{margin:4px 0 12px}
+#dq{width:100%;min-height:48px;font-family:inherit;font-size:16px;font-weight:600;color:#0f172a;
+  background:#fff;border:1.5px solid #7d8798;border-radius:14px;padding:12px 14px;
+  -webkit-appearance:none;appearance:none}
+#dq::placeholder{color:#5b6577;font-weight:600}
+#dq:focus{outline:3px solid var(--accent);outline-offset:2px;border-color:var(--accent)}
+.searchmeta{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  font-size:14px;color:var(--dim);margin:8px 2px 0;min-height:44px}
+.clearbtn{font-family:inherit;font-size:14px;font-weight:700;color:#243049;background:#eef1f7;
+  border:1px solid #7d8798;border-radius:999px;padding:6px 12px;min-height:44px;cursor:pointer}
+.clearbtn:active{background:#e3e9fb;border-color:var(--accent)}
+.dplace{display:none;font-size:14px;color:#5b6577;margin-top:4px}
+.searching .dplace{display:block}
+.nores{display:none;font-size:14px;line-height:1.6;color:#7d2a20;background:#fdecea;
+  border:1px solid #e6b9b3;border-radius:14px;padding:12px 14px;margin:2px 0 10px}
+.nores.show{display:block}
+.dictrow[hidden],.dictgroup[hidden],.unithead[hidden]{display:none}
+.setbtn.quick{background:linear-gradient(135deg,#eef1fb,#e9f3fa);border-color:#4a5bd0}
+.setbtn.quick .title{color:#1b2a5e}
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <b>Key Vocabulary</b>
+      <span>امتحانات المفردات · اختبار ذاتي</span>
+    </div>
+    <div class="pill" id="pill">—</div>
+  </header>
+
+  <div class="bar"><i id="prog"></i></div>
+
+  <div id="app"></div>
+
+  <footer>امتحانات المفردات · Key Vocabulary</footer>
+</div>
+
+<script>
+/* VOCAB-SELFTEST-BUILD-2026-12-15-D1 */
+/* Each lesson/unit is one set. Add a new object here when he sends a new
+   lesson: lesson, unit, and the pairs exactly as written in his book.
+   The comprehensive exam is built from every set automatically. */
+var SETS = [
+  {
+    id:"lesson1-unit1",
+    lesson:1,
+    unit:1,
+    en:"Lesson 1 – Unit 1",
+    words:[
+      {w:"absolute word", pos:"n", a:"كلمة قاطعة - لفظ بات",
+       d:["كلمة احترازية","لفظ متحفّظ","كلمة تقييمية"]},
+      {w:"bias", pos:"n", a:"تحيّز",
+       d:["متحيّز","لغة متحيّزة","مقارنة"]},
+      {w:"biased", pos:"adj", a:"متحيّز - غير محايد",
+       d:["تحيّز","لغة متحيّزة","محايد"]},
+      {w:"biased language", pos:"n", a:"لغة متحيّزة",
+       d:["لغة محايدة","تحيّز","متحيّز"]},
+      {w:"comparison", pos:"n", a:"مقارنة",
+       d:["مقاربة","تقييم","تقييمي"]},
+      {w:"evaluative", pos:"adj", a:"تقييمي",
+       d:["تقديري","مقارنة","تقييم"]},
+      {w:"fast-changing", pos:"adj", a:"سريع التغيير",
+       d:["سريع الانتشار","سريع التأقلم","بطيء التغيّر"]},
+      {w:"hedging word", pos:"n", a:"لفظ متحفّظ / كلمة احترازية",
+       d:["كلمة قاطعة","أداة تقوية","لفظ بات"]},
+      {w:"highlight-reel effect", pos:"n", a:"تأثير اللقطات البارزة أو المثالية",
+       d:["تأثير التركيز على اللقطات السلبية فقط","تأثير المقارنة الدائمة بالآخرين","تأثير تكرار الكلمة في الذاكرة"]},
+      {w:"intensifier", pos:"n", a:"أداة تقوية (تستخدم لتقوية المعنى)",
+       d:["أداة تضعيف المعنى","كلمة احترازية","لفظ بات"]},
+      {w:"neutral language", pos:"n", a:"لغة محايدة",
+       d:["لغة متحيّزة","لغة تقييمية","لغة بلاغية"]},
+      {w:"psychiatry", pos:"n", a:"الطب النفسي",
+       d:["علم النفس","الطب الاجتماعي","العلاج بالكلام"]},
+      {w:"reshape", pos:"v", a:"يعيد تشكيل",
+       d:["يشكّل لأول مرة","يحافظ على الشكل الأصلي","يعيد ترتيب الكلمات"]},
+      {w:"rhetorical question", pos:"n", a:"سؤال بلاغي",
+       d:["سؤال تقييمي","سؤال مباشر يحتاج إجابة","سؤال احترازي"]},
+      {w:"social", pos:"adj", a:"اجتماعي",
+       d:["شخصي","فردي","ذاتي"]},
+      {w:"self-esteem", pos:"n", a:"تقدير الذات",
+       d:["الصور الذاتية (نظرة الشخص لنفسه)","تقدير الآخرين","الطب النفسي"]},
+      {w:"self-image", pos:"n", a:"الصور الذاتية (نظرة الشخص لنفسه)",
+       d:["تقدير الذات","نظرة الآخرين إليه","الطب النفسي"]}
+    ]
+  },
+  {
+    id:"lesson2-unit1",
+    lesson:2,
+    unit:1,
+    en:"Lesson 2 – Unit 1",
+    words:[
+      {w:"measurable", pos:"adj", a:"قابل للقياس",
+       d:["غير قابل للقياس","قابل للمقارنة","قابل للتقدير"]},
+      {w:"mindfulness", pos:"n", a:"اليقظة الذهنية",
+       d:["اليقظة الجسدية","الراحة الذهنية","الرفاهية - العافية"]},
+      {w:"nutritionist", pos:"n", a:"أخصائي تغذية",
+       d:["أخصائي نفسي","أخصائي علاج طبيعي","أخصائي اجتماعي"]},
+      {w:"well-being", pos:"n", a:"الرفاهية - العافية",
+       d:["اليقظة الذهنية","العافية الجسدية فقط","الرفاهية المادية"]},
+      {w:"process(ed)", pos:"n-v", a:"عملية - يُعالج",
+       d:["عملية حسابية","طعام مُصنَّع","خطوة واحدة فقط"]},
+      {w:"processed food", pos:"n", a:"طعام مُصنَّع",
+       d:["طعام مطبوخ","طعام طازج","عملية - يُعالج"]},
+      {w:"sedentary", pos:"adj", a:"قليل الحركة - خامل",
+       d:["كثير الحركة","قليل النوم","قليل الطعام"]},
+      {w:"underestimated", pos:"adj", a:"مستهان به/غير مُقدَّر بشكل كافٍ",
+       d:["مُبالغ فيه","مُقدَّر بشكل كافٍ","غير قابل للقياس"]}
+    ]
+  },
+  {
+    id:"lesson3-unit1",
+    lesson:3,
+    unit:1,
+    en:"Lesson 3 – Unit 1",
+    words:[
+      {w:"agency", pos:"n", a:"قدرة على الاختيار والتصرف",
+       d:["الكفاءة الذاتية","قدرة على التعافي","مركز التحكم"]},
+      {w:"disempowering", pos:"adj", a:"مضعف للقدرة - مفقد للسيطرة",
+       d:["مقوي للقدرة","قدرة على الاختيار والتصرف","الكفاءة الذاتية"]},
+      {w:"locus of control", pos:"n", a:"موضع التحكم - مركز التحكم",
+       d:["الكفاءة الذاتية","عائق بنيوي - حاجز هيكلي","قدرة على الاختيار والتصرف"]},
+      {w:"nudge", pos:"n", a:"دمعة لطيفة - توجيه غير مباشر",
+       d:["توجيه مباشر بالقوة","قرار ملزم","عائق بنيوي - حاجز هيكلي"]},
+      {w:"resilience", pos:"n", a:"مرونة - قدرة على التعافي",
+       d:["الكفاءة الذاتية","قدرة على الاختيار والتصرف","حاجز هيكلي"]},
+      {w:"self-efficacy", pos:"n", a:"الكفاءة الذاتية",
+       d:["قدرة على التعافي","موضع التحكم - مركز التحكم","قدرة على الاختيار والتصرف"]},
+      {w:"structural barrier", pos:"n", a:"عائق بنيوي - حاجز هيكلي",
+       d:["حاجز مؤقت","عائق شخصي فقط","موضع التحكم - مركز التحكم"]}
+    ]
+  },
+  {
+    id:"lesson4-5-unit1",
+    name:"امتحان ليسون ٤ و ٥ – يونت ١",
+    en:"Lessons 4 & 5 – Unit 1",
+    words:[
+      {w:"collectivist", pos:"adj", a:"جماعي / مؤمن بأهمية الجماعة",
+       d:["فردي / يميل إلى الفردية","حضري - متعلق بالمدينة","ريفي"]},
+      {w:"counseling", pos:"n", a:"الإرشاد النفسي",
+       d:["الإرشاد الدراسي","العلاج الدوائي","الإرشاد المالي"]},
+      {w:"decisive", pos:"adj", a:"حاسم - مؤثر في النتيجة",
+       d:["غير حاسم","متغير","موجه - مستهدف"]},
+      {w:"individualistic", pos:"adj", a:"فردي / يميل إلى الفردية",
+       d:["جماعي / مؤمن بأهمية الجماعة","ريفي","حضري - متعلق بالمدينة"]},
+      {w:"interact (ed)", pos:"v", a:"يتفاعل",
+       d:["يتصرف بمفرده","يرتب - يصنف","يستهدف"]},
+      {w:"rank (ed)", pos:"v", a:"يرتب - يصنف",
+       d:["يستهدف","يتفاعل","يقارن"]},
+      {w:"rural", pos:"adj", a:"ريفي",
+       d:["حضري - متعلق بالمدينة","جماعي / مؤمن بأهمية الجماعة","فردي / يميل إلى الفردية"]},
+      {w:"targeted", pos:"adj", a:"موجه - مستهدف",
+       d:["غير موجه","يرتب - يصنف","حاسم - مؤثر في النتيجة"]},
+      {w:"urban", pos:"adj", a:"حضري - متعلق بالمدينة",
+       d:["ريفي","جماعي / مؤمن بأهمية الجماعة","موجه - مستهدف"]},
+      {w:"variable", pos:"n", a:"متغير",
+       d:["ثابت","حاسم - مؤثر في النتيجة","موجه - مستهدف"]}
+    ]
+  },
+  {
+    id:"lesson1-unit2",
+    name:"امتحان ليسون ١ – يونت ٢",
+    en:"Lesson 1 – Unit 2",
+    words:[
+      {w:"addictive", pos:"adj", a:"مُسبِّب للإدمان",
+       d:["مُسبِّب للقلق","علاج للإدمان","غير ضار"]},
+      {w:"anxiety", pos:"n", a:"قلق",
+       d:["هدوء","إدمان","حدّ - قاعدة"]},
+      {w:"boundary", pos:"n", a:"حدّ - قاعدة",
+       d:["حدّ زمني فقط","تجاوز الحدود","قاعدة نحوية"]},
+      {w:"fulfilling", pos:"adj", a:"مُرضٍ - مُشبع",
+       d:["مُرهق","فارغ","مُقلق"]},
+      {w:"interfere (d)", pos:"v", a:"يتدخل - يعيق",
+       d:["يساعد","ينسحب","يتجاهل"]},
+      {w:"mindful", pos:"adj", a:"واعٍ - منتبه",
+       d:["غافل - غير منتبه","قلق","مُرهق"]},
+      {w:"replicate (d)", pos:"v", a:"ينسخ - يحاكي",
+       d:["يعيق","ينسحب","يقارن"]},
+      {w:"withdraw - withdrew - withdrawn", pos:"v", a:"ينسحب - يبتعد - يسحب",
+       d:["يتدخل - يعيق","ينسخ - يحاكي","يقترب"]}
+    ]
+  },
+  {
+    id:"lesson2-unit2",
+    name:"امتحان ليسون ٢ – يونت ٢",
+    en:"Lesson 2 – Unit 2",
+    words:[
+      {w:"arena", pos:"n", a:"مجال - ساحة - حلبة",
+       d:["بروفة - تدريب قبل العرض","مشاركة","ساحة مغلقة فقط"]},
+      {w:"authentic", pos:"adj", a:"حقيقي - أصيل",
+       d:["مزيف","معرفي - ذهني","مُبالغ فيه"]},
+      {w:"cognitive", pos:"adj", a:"معرفي - ذهني",
+       d:["جسدي","عاطفي","حقيقي - أصيل"]},
+      {w:"engagement", pos:"n", a:"الاندماج - مشاركة",
+       d:["انسحاب","بروفة - تدريب قبل العرض","مرونة"]},
+      {w:"flexibility", pos:"n", a:"مرونة",
+       d:["جمود","مشاركة","حقيقي - أصيل"]},
+      {w:"rehearsal", pos:"n", a:"بروفة - تدريب قبل العرض",
+       d:["أداء نهائي","مشاركة","مجال - ساحة - حلبة"]}
+    ]
+  },
+  {
+    id:"lesson3-unit2",
+    name:"امتحان ليسون ٣ – يونت ٢",
+    en:"Lesson 3 – Unit 2",
+    words:[
+      {w:"access", pos:"n", a:"إمكانية الوصول والاستفادة - صلاحية الدخول إلى",
+       d:["مهارة حياتية","مرونة","حدّ - قاعدة"]},
+      {w:"competitive", pos:"adj", a:"تنافسي",
+       d:["غير نشيط - خامل - كسول","نفسي - ذهني","حاسم - مؤثر في النتيجة"]},
+      {w:"enjoyment", pos:"n", a:"استمتاع",
+       d:["قلق","بروفة - تدريب قبل العرض","شعور بالإنجاز"]},
+      {w:"inactive", pos:"adj", a:"غير نشيط - خامل - كسول",
+       d:["تنافسي","مُرضٍ - مُشبع","متغير"]},
+      {w:"life skill", pos:"n", a:"مهارة حياتية",
+       d:["إمكانية الوصول والاستفادة - صلاحية الدخول إلى","بروفة - تدريب قبل العرض","موضع التحكم - مركز التحكم"]},
+      {w:"psychological", pos:"adj", a:"نفسي - ذهني",
+       d:["جسدي - بدني","تنافسي","استمتاع"]}
+    ]
+  },
+  {
+    id:"lesson4-5-unit2",
+    name:"امتحان ليسون ٤ و ٥ – يونت ٢",
+    en:"Lessons 4 & 5 – Unit 2",
+    words:[
+      {w:"achievement", pos:"n", a:"إنجاز",
+       d:["شعور بالإنجاز","بريق خافت","ضغطة بدال"]},
+      {w:"insist (ed) on", pos:"v", a:"يصر",
+       d:["يستمر - يواصل","يكافح - يناضل","ينسحب - يبتعد - يسحب"]},
+      {w:"keep going (= carry on)", pos:"phr", a:"يستمر - يواصل",
+       d:["يصر","يمضي ببطء","ينسحب - يبتعد - يسحب"]},
+      {w:"pedal stroke", pos:"n", a:"ضغطة بدال",
+       d:["شعور - إحساس","إنجاز","بريق خافت"]},
+      {w:"sense", pos:"n", a:"شعور - إحساس",
+       d:["شعور بالإنجاز","ضغطة بدال","يلمع بخفوت - بريق خافت"]},
+      {w:"sense of achievement", pos:"n", a:"شعور بالإنجاز",
+       d:["إنجاز","ضغطة بدال","بريق خافت"]},
+      {w:"shimmer (ed)", pos:"v-n", a:"يلمع بخفوت - بريق خافت",
+       d:["يمضي ببطء","يكافح - يناضل","يصر"]},
+      {w:"struggle (d)", pos:"v", a:"يكافح - يناضل",
+       d:["يلمع بخفوت - بريق خافت","يمضي ببطء","يستمر - يواصل"]},
+      {w:"struggle to keep up", pos:"phr", a:"يكافح لمجاراة الآخرين",
+       d:["يكافح - يناضل","يصر","إنجاز"]},
+      {w:"wear on", pos:"phr. v", a:"يمضي ببطء",
+       d:["يستمر - يواصل","ينسحب - يبتعد - يسحب","ضغطة بدال"]}
+    ]
+  },
+  {
+    id:"lesson1-unit3",
+    name:"امتحان ليسون ١ – يونت ٣",
+    en:"Lesson 1 – Unit 3",
+    words:[
+      {w:"accumulated", pos:"adj", a:"متراكم",
+       d:["منقوش - محفور","مرمز - مشفر","ضخم - هائل"]},
+      {w:"devotion", pos:"n", a:"تفان - إخلاص",
+       d:["متراكم","ممثل - نائب","ضخم - هائل"]},
+      {w:"encoded", pos:"adj", a:"مرمز - مشفر",
+       d:["منقوش - محفور","متراكم","تفان - إخلاص"]},
+      {w:"inscribed", pos:"adj", a:"منقوش - محفور",
+       d:["مرمز - مشفر","متراكم","ممثل - نائب"]},
+      {w:"massive", pos:"adj", a:"ضخم - هائل",
+       d:["متراكم","منقوش - محفور","تفان - إخلاص"]},
+      {w:"ram-headed sphinx", pos:"n", a:"أبو الهول برأس كبش",
+       d:["ممثل - نائب","منقوش - محفور","ضخم - هائل"]},
+      {w:"representative", pos:"n", a:"ممثل - نائب",
+       d:["أبو الهول برأس كبش","تفان - إخلاص","مرمز - مشفر"]}
+    ]
+  },
+  {
+    id:"lesson2-unit3",
+    name:"امتحان ليسون ٢ – يونت ٣",
+    en:"Lesson 2 – Unit 3",
+    words:[
+      {w:"accessible", pos:"adj", a:"في متناول الجميع",
+       d:["قطعة أثرية","أمين متحف","متعدد اللغات"]},
+      {w:"artifact", pos:"n", a:"قطعة أثرية",
+       d:["الأسرة الحاكمة","في متناول الجميع","الصون - الحفاظ"]},
+      {w:"chronological", pos:"adj", a:"زمني - تسلسلي",
+       d:["متعدد اللغات","قطعة أثرية","الانتقاء والتنظيم والعرض بعناية"]},
+      {w:"conservation", pos:"n", a:"الصون - الحفاظ",
+       d:["الأسرة الحاكمة","زمني - تسلسلي","أمين متحف"]},
+      {w:"curator", pos:"n", a:"أمين متحف",
+       d:["الانتقاء والتنظيم والعرض بعناية","قطعة أثرية","الصون - الحفاظ"]},
+      {w:"curation", pos:"n", a:"الانتقاء والتنظيم والعرض بعناية",
+       d:["أمين متحف","الصون - الحفاظ","زمني - تسلسلي"]},
+      {w:"dynasty", pos:"n", a:"الأسرة الحاكمة",
+       d:["قطعة أثرية","في متناول الجميع","متعدد اللغات"]},
+      {w:"multilingual", pos:"adj", a:"متعدد اللغات",
+       d:["زمني - تسلسلي","في متناول الجميع","أمين متحف"]}
+    ]
+  },
+  {
+    id:"lesson3-unit3",
+    name:"امتحان ليسون ٣ – يونت ٣",
+    en:"Lesson 3 – Unit 3",
+    words:[
+      {w:"claim", pos:"n", a:"ادعاء / رأي",
+       d:["حنين للماضي","فخر","أولوية"]},
+      {w:"consistently", pos:"adv", a:"باستمرار / بثبات",
+       d:["بشكل عشوائي","حنين للماضي","يعطي الأولوية"]},
+      {w:"media literacy", pos:"n", a:"الوعي الإعلامي",
+       d:["ادعاء / رأي","هام - ذو مغزى","يتحقق من"]},
+      {w:"nostalgia", pos:"n", a:"حنين للماضي",
+       d:["فخر","أولوية","الوعي الإعلامي"]},
+      {w:"pride", pos:"n", a:"فخر",
+       d:["حنين للماضي","ادعاء / رأي","أولوية"]},
+      {w:"priority", pos:"n", a:"أولوية",
+       d:["يعطي الأولوية","فخر","الوعي الإعلامي"]},
+      {w:"prioritize (d)", pos:"v", a:"يعطي الأولوية",
+       d:["أولوية","يتحقق من","باستمرار / بثبات"]},
+      {w:"significant", pos:"adj", a:"هام - ذو مغزى",
+       d:["ادعاء / رأي","فخر","باستمرار / بثبات"]},
+      {w:"verify (ied)", pos:"v", a:"يتحقق من",
+       d:["يعطي الأولوية","هام - ذو مغزى","ادعاء / رأي"]}
+    ]
+  },
+  {
+    id:"lesson4-5-unit3",
+    name:"امتحان ليسون ٤ و ٥ – يونت ٣",
+    en:"Lessons 4 & 5 – Unit 3",
+    words:[
+      {w:"accuracy", pos:"n", a:"دقة",
+       d:["توثيق","صحافة المواطن","تنقيب"]},
+      {w:"citizen journalism", pos:"n", a:"صحافة المواطن",
+       d:["توثيق","دقة","مغمور بالماء"]},
+      {w:"documentation", pos:"n", a:"توثيق",
+       d:["موثق","دقة","تنقيب"]},
+      {w:"documented", pos:"adj", a:"موثق",
+       d:["توثيق","مدهش / ملحوظ","هش / قابل للكسر"]},
+      {w:"excavation", pos:"n", a:"تنقيب",
+       d:["توثيق","مغمور بالماء","دقة"]},
+      {w:"fragile", pos:"adj", a:"هش / قابل للكسر",
+       d:["مغمور بالماء","مدهش / ملحوظ","دقة"]},
+      {w:"remarkable", pos:"adj", a:"مدهش / ملحوظ",
+       d:["هش / قابل للكسر","مغمور بالماء","صحافة المواطن"]},
+      {w:"submerged", pos:"adj", a:"مغمور بالماء",
+       d:["تنقيب","هش / قابل للكسر","موثق"]}
+    ]
+  },
+  {
+    id:"lesson1-unit4",
+    name:"امتحان ليسون ١ – يونت ٤",
+    en:"Lesson 1 – Unit 4",
+    words:[
+      {w:"confusion", pos:"n", a:"التباس - ارتباك",
+       d:["تخزين","كرم","تفضيل"]},
+      {w:"generosity", pos:"n", a:"كرم",
+       d:["التباس - ارتباك","توصية - اقتراح","انتماء"]},
+      {w:"leftover", pos:"n", a:"طعام متبقٍ",
+       d:["تخزين","كرم","شعار"]},
+      {w:"storage", pos:"n", a:"تخزين",
+       d:["طعام متبقٍ","كرم","تفضيل"]},
+      {w:"recommendation", pos:"n", a:"توصية - اقتراح",
+       d:["تخزين","كرم","تركيز"]},
+      {w:"reduce (d)", pos:"v", a:"يُقَلِّل - يُخفض",
+       d:["يقاوم","يمرر المحتوى","بشكل ملحوظ"]},
+      {w:"significantly", pos:"adv", a:"بشكل ملحوظ",
+       d:["يُقَلِّل - يُخفض","كرم","تخزين"]}
+    ]
+  },
+  {
+    id:"lesson2-unit4",
+    name:"امتحان ليسون ٢ – يونت ٤",
+    en:"Lesson 2 – Unit 4",
+    words:[
+      {w:"belonging", pos:"n", a:"انتماء",
+       d:["ولاء","شعار","تفضيل"]},
+      {w:"brand", pos:"n", a:"علامة تجارية",
+       d:["شعار","انتماء","تخزين"]},
+      {w:"logo", pos:"n", a:"شعار",
+       d:["علامة تجارية","ولاء","انتماء"]},
+      {w:"loyalty", pos:"n", a:"ولاء",
+       d:["انتماء","تفضيل","شعار"]},
+      {w:"preference", pos:"n", a:"تفضيل",
+       d:["انتماء","ولاء","كرم"]},
+      {w:"resist (ed)", pos:"v", a:"يقاوم",
+       d:["يُقَلِّل - يُخفض","يمرر المحتوى","يعطي الأولوية"]}
+    ]
+  },
+  {
+    id:"lesson3-unit4",
+    name:"امتحان ليسون ٣ – يونت ٤",
+    en:"Lesson 3 – Unit 4",
+    words:[
+      {w:"app (= application)", pos:"n", a:"تطبيق",
+       d:["تركيز","إشعار - تنبيه","شعار"]},
+      {w:"concentration", pos:"n", a:"تركيز",
+       d:["إشعار - تنبيه","تطبيق","انتماء"]},
+      {w:"notification", pos:"n", a:"إشعار - تنبيه",
+       d:["تركيز","تطبيق","تخزين"]},
+      {w:"scroll (ed)", pos:"v", a:"يمرر المحتوى",
+       d:["يقاوم","يُقَلِّل - يُخفض","يعطي الأولوية"]}
+    ]
+  },
+  {
+    id:"lesson4-5-unit4",
+    name:"امتحان ليسون ٤ و ٥ – يونت ٤",
+    en:"Lessons 4 & 5 – Unit 4",
+    words:[
+      {w:"aversion", pos:"n", a:"تجنُّب",
+       d:["خسارة","خدعة","عدّ تنازلي"]},
+      {w:"countdown", pos:"n", a:"عدّ تنازلي",
+       d:["تجنُّب","إلحاح - استعجال","خدعة"]},
+      {w:"fall (fell – fallen) for", pos:"v", a:"ينخدع بـ",
+       d:["يشتري","يقاوم","يتحقق من"]},
+      {w:"loss", pos:"n", a:"خسارة",
+       d:["تجنُّب الخسارة","تجنُّب","خدعة"]},
+      {w:"loss aversion", pos:"n", a:"تجنُّب الخسارة",
+       d:["خسارة","تجنُّب","إلحاح - استعجال"]},
+      {w:"purchase (d)", pos:"v", a:"يشتري",
+       d:["ينخدع بـ","يقاوم","يُقَلِّل - يُخفض"]},
+      {w:"trick", pos:"n", a:"خدعة",
+       d:["عدّ تنازلي","خسارة","إلحاح - استعجال"]},
+      {w:"urgency", pos:"n", a:"إلحاح - استعجال",
+       d:["خدعة","خسارة","تجنُّب"]}
+    ]
+  },
+  {
+    id:"lesson1-unit5",
+    name:"امتحان ليسون ١ – يونت ٥",
+    en:"Lesson 1 – Unit 5",
+    words:[
+      {w:"acidification", pos:"n", a:"تحمُّض - تحميض",
+       d:["تنوّع حيوي","فقدان اللون (وتحوله إلى الأبيض)","شدة"]},
+      {w:"alarming", pos:"adj", a:"مُرعب - مُقلق",
+       d:["مُعدّل مُقلق","خصب","تهديد"]},
+      {w:"alarming rate", pos:"n", a:"مُعدّل مُقلق",
+       d:["مُرعب - مُقلق","معدل - نسبة","إعصار"]},
+      {w:"biodiversity", pos:"n", a:"تنوّع حيوي",
+       d:["تحمُّض - تحميض","إجماع / اتفاق عام","كسر - جزء صغير"]},
+      {w:"bleaching", pos:"n", a:"فقدان اللون (وتحوله إلى الأبيض)",
+       d:["تنوّع حيوي","تحمُّض - تحميض","شدة"]},
+      {w:"consensus", pos:"n", a:"إجماع / اتفاق عام",
+       d:["تهديد","تنوّع حيوي","كسر - جزء صغير"]},
+      {w:"fertile", pos:"adj", a:"خصب",
+       d:["مُرعب - مُقلق","معدل - نسبة","شدة"]},
+      {w:"fraction", pos:"n", a:"كسر - جزء صغير",
+       d:["معدل - نسبة","شدة","إعصار"]},
+      {w:"hurricane", pos:"n", a:"إعصار",
+       d:["شدة","تهديد","خصب"]},
+      {w:"intensity", pos:"n", a:"شدة",
+       d:["معدل - نسبة","إعصار","مُعدّل مُقلق"]},
+      {w:"rate", pos:"n", a:"معدل - نسبة",
+       d:["شدة","كسر - جزء صغير","مُعدّل مُقلق"]},
+      {w:"threat", pos:"n", a:"تهديد",
+       d:["إعصار","خصب","إجماع / اتفاق عام"]}
+    ]
+  },
+  {
+    id:"lesson2-unit5",
+    name:"امتحان ليسون ٢ – يونت ٥",
+    en:"Lesson 2 – Unit 5",
+    words:[
+      {w:"achievable", pos:"adj", a:"قابل للتحقيق",
+       d:["اقتصادي","متجدد","قابل للتخزين"]},
+      {w:"advocate (d)", pos:"v", a:"يدافع عن - يؤيد",
+       d:["يخفف من - يحد من","يشتري","يقاوم"]},
+      {w:"battery storage", pos:"n", a:"تخزين البطاريات",
+       d:["استثمار","مصادر الطاقة المتجددة","التقطع - عدم الاستمرارية"]},
+      {w:"economic", pos:"adj", a:"اقتصادي",
+       d:["كهرومائي","متجدد","قابل للتحقيق"]},
+      {w:"hydroelectric", pos:"adj", a:"كهرومائي",
+       d:["اقتصادي","وقود أحفوري","متجدد"]},
+      {w:"mitigate (d)", pos:"v", a:"يخفف من - يحد من",
+       d:["يدافع عن - يؤيد","يشتري","يقاوم"]},
+      {w:"fossil fuel", pos:"n", a:"وقود أحفوري",
+       d:["مصادر الطاقة المتجددة","تخزين البطاريات","استثمار"]},
+      {w:"intermittency", pos:"n", a:"التقطع - عدم الاستمرارية",
+       d:["استثمار","تخزين البطاريات","متجدد"]},
+      {w:"investment", pos:"n", a:"استثمار",
+       d:["تخزين البطاريات","التقطع - عدم الاستمرارية","مصادر الطاقة المتجددة"]},
+      {w:"renewable", pos:"adj", a:"متجدد",
+       d:["اقتصادي","وقود أحفوري","قابل للتحقيق"]},
+      {w:"renewables", pos:"n", a:"مصادر الطاقة المتجددة",
+       d:["وقود أحفوري","استثمار","متجدد"]}
+    ]
+  },
+  {
+    id:"lesson3-unit5",
+    name:"امتحان ليسون ٣ – يونت ٥",
+    en:"Lesson 3 – Unit 5",
+    words:[
+      {w:"awareness", pos:"n", a:"وعي",
+       d:["كفاءة","انبعاث","مبادرة"]},
+      {w:"efficiency", pos:"n", a:"كفاءة",
+       d:["وعي","استدامة","انبعاث"]},
+      {w:"emission", pos:"n", a:"انبعاث",
+       d:["وعي","إعادة تدوير","مبادرة"]},
+      {w:"initiative", pos:"n", a:"مبادرة",
+       d:["استدامة","انبعاث","كفاءة"]},
+      {w:"recycling", pos:"n", a:"إعادة تدوير",
+       d:["استدامة","مبادرة","وعي"]},
+      {w:"sustainability", pos:"n", a:"استدامة",
+       d:["إعادة تدوير","كفاءة","انبعاث"]}
+    ]
+  },
+  {
+    id:"lesson4-5-unit5",
+    name:"امتحان ليسون ٤ و ٥ – يونت ٥",
+    en:"Lessons 4 & 5 – Unit 5",
+    words:[
+      {w:"affordable", pos:"adj", a:"ميسور التكلفة - في المتناول",
+       d:["لا يُنسى","مُتموضع - مُتمركز","بسرعة"]},
+      {w:"commitment", pos:"n", a:"التزام",
+       d:["عزيمة - إصرار","ابتكار","مشارك"]},
+      {w:"determination", pos:"n", a:"عزيمة - إصرار",
+       d:["التزام","مبتكر","بشكل مُميَّز"]},
+      {w:"innovation", pos:"n", a:"ابتكار",
+       d:["مبتكر","التزام","مشارك"]},
+      {w:"innovator", pos:"n", a:"مبتكر",
+       d:["ابتكار","مشارك","عزيمة - إصرار"]},
+      {w:"memorable", pos:"adj", a:"لا يُنسى",
+       d:["ميسور التكلفة - في المتناول","في موقع مميز","بسرعة"]},
+      {w:"participant", pos:"n", a:"مشارك",
+       d:["مبتكر","التزام","مُتموضع - مُتمركز"]},
+      {w:"positioned", pos:"adj", a:"مُتموضع - مُتمركز",
+       d:["في موقع مميز","مشارك","لا يُنسى"]},
+      {w:"rapidly", pos:"adv", a:"بسرعة",
+       d:["بشكل مُميَّز","ميسور التكلفة - في المتناول","في موقع مميز"]},
+      {w:"specially", pos:"adv", a:"بشكل مُميَّز",
+       d:["بسرعة","في موقع مميز","التزام"]},
+      {w:"specially positioned", pos:"adj", a:"في موقع مميز",
+       d:["مُتموضع - مُتمركز","بشكل مُميَّز","بسرعة"]}
+    ]
+  }
+];
+
+var AR_DIGITS = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
+function arNum(n){
+  return String(n).split('').map(function(c){
+    return (c >= '0' && c <= '9') ? AR_DIGITS[+c] : c;
+  }).join('');
+}
+
+function examName(s){
+  if(s.name){ return s.name; }
+  return 'امتحان ليسون ' + arNum(s.lesson) + ' – يونت ' + arNum(s.unit);
+}
+
+var app = document.getElementById('app');
+var prog = document.getElementById('prog');
+var pill = document.getElementById('pill');
+
+var exam = null;   /* {title, sub, words} */
+var order = [];
+var idx = 0;
+var score = 0;
+var locked = false;
+
+function shuffle(a){
+  for(var i=a.length-1;i>0;i--){
+    var j = Math.floor(Math.random()*(i+1));
+    var t = a[i]; a[i]=a[j]; a[j]=t;
+  }
+  return a;
+}
+
+function allWords(){
+  var pool = [];
+  for(var i=0;i<SETS.length;i++){
+    for(var k=0;k<SETS[i].words.length;k++){ pool.push(SETS[i].words[k]); }
+  }
+  return pool;
+}
+
+function wordCountLabel(n){
+  if(n === 1){ return 'كلمة واحدة'; }
+  if(n === 2){ return 'كلمتين'; }
+  if(n >= 3 && n <= 10){ return arNum(n) + ' كلمات'; }
+  return arNum(n) + ' كلمة';
+}
+function pillCount(){
+  var exams = SETS.length + (allWords().length ? 1 : 0) + (allWords().length ? 1 : 0);
+  if(mistakeWords().length){ exams++; }
+  if(exams === 1){ return 'امتحان واحد'; }
+  if(exams === 2){ return 'امتحانين'; }
+  if(exams <= 10){ return arNum(exams) + ' امتحانات'; }
+  return arNum(exams) + ' امتحان';
+}
+
+
+/* ===== mistakes review, progress, dictionary ===== */
+var KEY_M = 'vocab-mistakes-v1';
+var KEY_P = 'vocab-progress-v1';
+var memStore = {};
+function storeGet(k){
+  try{ var v = window.localStorage.getItem(k); return v ? JSON.parse(v) : null; }
+  catch(e){ return memStore[k] || null; }
+}
+function storeSet(k,v){
+  try{ window.localStorage.setItem(k, JSON.stringify(v)); }
+  catch(e){ memStore[k] = v; }
+}
+var MISTAKES = storeGet(KEY_M) || {};
+var PROGRESS = storeGet(KEY_P) || {words:{}, exams:{}};
+if(!PROGRESS.words){ PROGRESS.words = {}; }
+if(!PROGRESS.exams){ PROGRESS.exams = {}; }
+
+function setUnit(s){
+  if(s.unit){ return s.unit; }
+  var m = /unit(\d+)/.exec(s.id);
+  return m ? parseInt(m[1],10) : 0;
+}
+function setLessonLabel(s){
+  if(s.lesson){ return arNum(s.lesson); }
+  var m = /lesson([0-9]+-[0-9]+)-unit/.exec(s.id);
+  if(m){ return m[1].split('-').map(function(x){ return arNum(x); }).join(' و '); }
+  return '';
+}
+function setPlace(s){
+  return 'ليسون ' + setLessonLabel(s) + ' – يونت ' + arNum(setUnit(s));
+}
+
+var WORDS = [];
+var BY_KEY = {};
+(function buildIndex(){
+  for(var i=0;i<SETS.length;i++){
+    var s = SETS[i];
+    var unit = setUnit(s);
+    var place = setPlace(s);
+    for(var k=0;k<s.words.length;k++){
+      var w = s.words[k];
+      var rec = {key:s.id + '::' + w.w, w:w.w, pos:w.pos, a:w.a, d:w.d,
+                 setId:s.id, setName:examName(s), place:place, unit:unit, setIdx:i};
+      rec.__key = rec.key;
+      w.__key = rec.key;
+      WORDS.push(rec);
+      BY_KEY[rec.key] = rec;
+    }
+  }
+})();
+
+function mistakeWords(){
+  var out = [];
+  for(var key in MISTAKES){
+    if(BY_KEY[key]){ out.push(BY_KEY[key]); }
+  }
+  return out;
+}
+function wordDone(key){
+  var p = PROGRESS.words[key];
+  return !!(p && p.c > 0);
+}
+function doneCount(list){
+  var n = 0;
+  for(var i=0;i<list.length;i++){ if(wordDone(list[i].key)){ n++; } }
+  return n;
+}
+function pct(a,b){ return b ? Math.round(a/b*100) : 0; }
+function meter(p){
+  return '<div class="meter"><i style="width:' + p + '%"></i></div>';
+}
+
+function recordAnswer(key, ok, mode){
+  if(!BY_KEY[key]){ return; }
+  var pw = PROGRESS.words[key] || {c:0, w:0};
+  if(ok){ pw.c++; } else { pw.w++; }
+  PROGRESS.words[key] = pw;
+  if(!ok){
+    MISTAKES[key] = {n:(MISTAKES[key] ? MISTAKES[key].n : 0) + 1, ts:(new Date()).getTime()};
+  } else if(mode === 'review'){
+    delete MISTAKES[key];
+  }
+  storeSet(KEY_P, PROGRESS);
+  storeSet(KEY_M, MISTAKES);
+}
+function recordExam(key, sc, total){
+  var e = PROGRESS.exams[key] || {best:0, total:total, plays:0};
+  e.plays++;
+  e.total = total;
+  if(sc > e.best){ e.best = sc; }
+  PROGRESS.exams[key] = e;
+  storeSet(KEY_P, PROGRESS);
+}
+
+function pickVoice(){
+  try{
+    var vs = window.speechSynthesis.getVoices() || [];
+    for(var i=0;i<vs.length;i++){ if(/^en/i.test(vs[i].lang)){ return vs[i]; } }
+  }catch(e){}
+  return null;
+}
+function speak(text){
+  try{
+    if(!('speechSynthesis' in window)){ return; }
+    var u = new SpeechSynthesisUtterance(text);
+    u.lang = 'en-US';
+    u.rate = 0.9;
+    var v = pickVoice();
+    if(v){ u.voice = v; }
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(u);
+  }catch(e){}
+}
+
+function renderHome(){
+  exam = null;
+  prog.style.width = '0%';
+  pill.setAttribute('dir','rtl');pill.textContent = pillCount();
+
+  var mlist = mistakeWords();
+  var html = '<div class="card home">';
+  html += '<h1>اختار الامتحان</h1>';
+  html += '<p>كل امتحان لوحده على اللي ذاكرته، وفي الآخر امتحان شامل على المنهج كله.</p>';
+  html += '<div class="sets">';
+
+  if(mlist.length){
+    html += '<button class="setbtn review" type="button" data-exam="review">'
+         +  '<span class="meta">'
+         +  '<span class="title">مراجعة الغلط</span>'
+         +  '<span class="sub">الكلمات اللي غلطت فيها بس</span>'
+         +  '</span>'
+         +  '<span class="cnt">' + wordCountLabel(mlist.length) + '</span>'
+         +  '</button>';
+  } else {
+    html += '<div class="note">لسه مفيش كلمات غلط. أول ما تغلط في كلمة هتلاقيها هنا عشان تراجعها.</div>';
+  }
+
+  html += '<div class="navrow">'
+       +  '<button class="navbtn" type="button" id="goprogress">شوامل اليونيت</button>'
+       +  '<button class="navbtn" type="button" id="godict">القاموس</button>'
+       +  '</div>';
+
+  if(mlist.length){
+    html += '<button class="ghost wide" type="button" id="clearM">امسح كل الغلط</button>';
+  }
+
+  html += '<div class="divider"></div>';
+
+  html += '<button class="setbtn quick" type="button" data-exam="quick">'
+       +  '<span class="meta">'
+       +  '<span class="title">امتحان سريع</span>'
+       +  '<span class="sub">10 random words · whole book</span>'
+       +  '</span>'
+       +  '<span class="cnt">' + wordCountLabel(10) + '</span>'
+       +  '</button>';
+
+  for(var i=0;i<SETS.length;i++){
+    var s = SETS[i];
+    html += '<button class="setbtn" type="button" data-exam="set:' + i + '">'
+         +  '<span class="meta">'
+         +  '<span class="title">' + examName(s) + '</span>'
+         +  '<span class="sub">' + s.en + '</span>'
+         +  '</span>'
+         +  '<span class="cnt">' + wordCountLabel(s.words.length) + '</span>'
+         +  '</button>';
+  }
+
+  var pool = allWords();
+  if(pool.length){
+    html += '<div class="divider"></div>';
+    html += '<button class="setbtn all" type="button" data-exam="all">'
+         +  '<span class="meta">'
+         +  '<span class="title">امتحان شامل على المنهج كله</span>'
+         +  '<span class="sub">All lessons · mixed</span>'
+         +  '</span>'
+         +  '<span class="cnt">' + wordCountLabel(pool.length) + '</span>'
+         +  '</button>';
+  }
+
+  html += '</div></div>';
+  app.innerHTML = html;
+
+  var btns = app.querySelectorAll('.setbtn');
+  for(var b=0;b<btns.length;b++){
+    btns[b].addEventListener('click', function(e){
+      var v = e.currentTarget.getAttribute('data-exam');
+      if(v === 'review'){
+        startExam({
+          key:'review',
+          mode:'review',
+          title:'مراجعة الغلط',
+          sub:'الكلمات اللي غلطت فيها بس',
+          words: mistakeWords()
+        });
+      } else if(v === 'quick'){
+        startExam({
+          key:'quick',
+          mode:'quick',
+          title:'امتحان سريع',
+          sub:'10 random words · whole book',
+          words: shuffle(allWords().slice()).slice(0,10)
+        });
+      } else if(v === 'all'){
+        startExam({
+          key:'all',
+          title:'امتحان شامل على المنهج كله',
+          sub:'All lessons · mixed',
+          words: allWords()
+        });
+      } else {
+        var s = SETS[parseInt(v.split(':')[1], 10)];
+        startExam({
+          key:s.id,
+          title: examName(s),
+          sub: s.en,
+          words: s.words.slice()
+        });
+      }
+    });
+  }
+
+  var gp = document.getElementById('goprogress');
+  if(gp){ gp.addEventListener('click', renderProgress); }
+  var gd = document.getElementById('godict');
+  if(gd){ gd.addEventListener('click', renderDictionary); }
+  var cm = document.getElementById('clearM');
+  if(cm){
+    var armed = false;
+    cm.addEventListener('click', function(){
+      if(!armed){
+        armed = true;
+        cm.textContent = 'متأكد؟ اضغط تاني للمسح';
+        setTimeout(function(){ armed = false; cm.textContent = 'امسح كل الغلط'; }, 4000);
+        return;
+      }
+      MISTAKES = {};
+      storeSet(KEY_M, MISTAKES);
+      renderHome();
+    });
+  }
+}
+
+function renderProgress(){
+  exam = null;
+  prog.style.width = '0%';
+  pill.setAttribute('dir','rtl');pill.textContent = 'شوامل اليونيت';
+
+  var total = WORDS.length;
+  var done = doneCount(WORDS);
+  var html = '<div class="setline"><span class="lbl">شوامل اليونيت</span>'
+       + '<button class="back" type="button" id="home">الامتحانات</button></div>';
+  html += '<div class="card">';
+  html += '<h1 class="h2">شوامل اليونيت</h1>';
+  html += '<p class="lead">كل وحدة لوحدها: عدد كلماتها، قد إيه خلصتها، وأحسن نتيجة في كل امتحان.</p>';
+  html += '<div class="overall"><div class="big2">' + arNum(done) + '<small> من ' + arNum(total) + '</small></div>'
+       +  '<div class="sub2">كلمة عدت صح مرة على الأقل · ' + arNum(pct(done,total)) + '% من المنهج</div>'
+       +  meter(pct(done,total)) + '</div>';
+
+  for(var u=1;u<=5;u++){
+    var uwords = [];
+    for(var i=0;i<SETS.length;i++){
+      if(setUnit(SETS[i]) !== u){ continue; }
+      for(var k=0;k<SETS[i].words.length;k++){
+        uwords.push({key:SETS[i].words[k].__key});
+      }
+    }
+    if(!uwords.length){ continue; }
+    var udone = doneCount(uwords);
+    html += '<div class="unitblock">';
+    html += '<div class="unithead">شوامل اليونيت ' + arNum(u) + '</div>';
+    html += '<div class="unitline"><span>' + wordCountLabel(uwords.length) + ' · خلصت ' + arNum(udone) + '</span>'
+         +  '<span>' + arNum(pct(udone,uwords.length)) + '%</span></div>';
+    html += meter(pct(udone,uwords.length));
+    for(var j=0;j<SETS.length;j++){
+      var s = SETS[j];
+      if(setUnit(s) !== u){ continue; }
+      var e = PROGRESS.exams[s.id];
+      html += '<div class="scoreline"><span class="sl-name">' + examName(s) + '</span>'
+           +  '<span class="sl-val">' + (e && e.plays ? arNum(e.best) + ' من ' + arNum(e.total) : 'لسه') + '</span></div>';
+    }
+    html += '</div>';
+  }
+
+  var ea = PROGRESS.exams['all'];
+  html += '<div class="unitblock"><div class="unithead">امتحان شامل على المنهج كله</div>'
+       +  '<div class="scoreline"><span class="sl-name">أحسن نتيجة</span><span class="sl-val">'
+       +  (ea && ea.plays ? arNum(ea.best) + ' من ' + arNum(ea.total) : 'لسه') + '</span></div></div>';
+
+  var eq = PROGRESS.exams['quick'];
+  html += '<div class="unitblock"><div class="unithead">امتحان سريع</div>'
+       +  '<div class="scoreline"><span class="sl-name">أحسن نتيجة</span><span class="sl-val">'
+       +  (eq && eq.plays ? arNum(eq.best) + ' من ' + arNum(eq.total) : 'لسه') + '</span></div></div>';
+  html += '</div>';
+
+  app.innerHTML = html;
+  document.getElementById('home').addEventListener('click', renderHome);
+}
+
+function normSearch(s){
+  if(!s){ return ''; }
+  var t = String(s).toLowerCase();
+  /* Arabic diacritics, tatweel, Quranic marks */
+  t = t.replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '');
+  /* unify alef forms, alef maqsura, hamza carriers, ta marbuta */
+  t = t.replace(/[\u0622\u0623\u0625\u0671\u0627]/g, '\u0627');
+  t = t.replace(/\u0649/g, '\u064A');
+  t = t.replace(/\u0626/g, '\u064A');
+  t = t.replace(/\u0624/g, '\u0648');
+  t = t.replace(/\u0629/g, '\u0647');
+  t = t.replace(/\u0621/g, '');
+  t = t.replace(/[\u200E\u200F\u061C\u00A0]/g, ' ');
+  t = t.replace(/[-\u2013\u2014_.,;:!?()\[\]\/\\|\u00AB\u00BB"'\u2019\u2018]+/g, ' ');
+  t = t.replace(/\s+/g, ' ').trim();
+  return t;
+}
+function dictMatch(blob, q){
+  if(!blob || !q){ return false; }
+  if(blob.indexOf(q) >= 0){ return true; }
+  var toks = q.split(' '), used = 0;
+  for(var i=0;i<toks.length;i++){
+    if(toks[i].length < 2){ continue; }
+    used++;
+    if(blob.indexOf(toks[i]) < 0){ return false; }
+  }
+  return used > 0;
+}
+function resultWord(n){
+  if(n === 1){ return 'نتيجة واحدة'; }
+  if(n === 2){ return 'نتيجتين'; }
+  if(n >= 3 && n <= 10){ return arNum(n) + ' نتائج'; }
+  return arNum(n) + ' نتيجة';
+}
+function dictApply(){
+  var card = document.getElementById('dictcard');
+  var dq = document.getElementById('dq');
+  if(!card || !dq){ return; }
+  var q = normSearch(dq.value);
+  var rows = card.querySelectorAll('.dictrow');
+  var shown = 0, i;
+  for(i=0;i<rows.length;i++){
+    if(!q || dictMatch(rows[i].getAttribute('data-blob'), q)){
+      rows[i].removeAttribute('hidden'); shown++;
+    } else {
+      rows[i].setAttribute('hidden','');
+    }
+  }
+  var groups = card.querySelectorAll('.dictgroup');
+  for(i=0;i<groups.length;i++){
+    if(groups[i].querySelector('.dictrow:not([hidden])')){ groups[i].removeAttribute('hidden'); }
+    else { groups[i].setAttribute('hidden',''); }
+  }
+  var heads = card.querySelectorAll('.unithead');
+  for(i=0;i<heads.length;i++){
+    var n = heads[i].nextElementSibling, any = false;
+    while(n && !n.classList.contains('unithead')){
+      if(n.classList.contains('dictgroup') && !n.hasAttribute('hidden')){ any = true; break; }
+      n = n.nextElementSibling;
+    }
+    if(any){ heads[i].removeAttribute('hidden'); } else { heads[i].setAttribute('hidden',''); }
+  }
+  if(q){ card.classList.add('searching'); } else { card.classList.remove('searching'); }
+  var cnt = document.getElementById('dcount');
+  if(cnt){ cnt.textContent = q ? resultWord(shown) : wordCountLabel(WORDS.length); }
+  var nb = document.getElementById('dnores');
+  if(nb){
+    if(q && !shown){
+      var nq = document.getElementById('dnoq');
+      if(nq){ nq.textContent = dq.value.trim(); }
+      nb.classList.add('show');
+    } else {
+      nb.classList.remove('show');
+    }
+  }
+  var dc = document.getElementById('dclear');
+  if(dc){
+    if(q){ dc.removeAttribute('hidden'); } else { dc.setAttribute('hidden',''); }
+  }
+}
+
+function renderDictionary(){
+  exam = null;
+  prog.style.width = '0%';
+  pill.setAttribute('dir','rtl');pill.textContent = 'القاموس';
+
+  var html = '<div class="setline"><span class="lbl">القاموس</span>'
+       + '<button class="back" type="button" id="home">الامتحانات</button></div>';
+  html += '<div class="card" id="dictcard">';
+  html += '<h1 class="h2">القاموس</h1>';
+  html += '<p class="lead">كل كلمات المنهج. دوس على ▶ تسمع الكلمة، وعلى ⓘ يفتحلك معناها بالعربي. ولو بتدور على كلمة، اكتبها بالعربي أو بالإنجليزي.</p>';
+  html += '<div class="searchwrap">'
+       +  '<input id="dq" type="search" inputmode="search" autocomplete="off" spellcheck="false"'
+       +  ' aria-label="ابحث في القاموس بالعربي أو بالإنجليزي" placeholder="ابحث بالعربي أو بالإنجليزي">'
+       +  '<div class="searchmeta"><span id="dcount">' + wordCountLabel(WORDS.length) + '</span>'
+       +  '<button class="clearbtn" type="button" id="dclear" hidden>امسح البحث</button></div>'
+       +  '</div>';
+  html += '<div class="nores" id="dnores">مفيش كلمة مطابقة لـ «<span id="dnoq"></span>». جرّب جزء من الكلمة، بالعربي أو بالإنجليزي.</div>';
+
+  for(var u=1;u<=5;u++){
+    var any = false;
+    for(var i=0;i<SETS.length;i++){ if(setUnit(SETS[i]) === u){ any = true; break; } }
+    if(!any){ continue; }
+    html += '<div class="unithead">يونيت ' + arNum(u) + '</div>';
+    for(var j=0;j<SETS.length;j++){
+      var s = SETS[j];
+      if(setUnit(s) !== u){ continue; }
+      html += '<div class="dictgroup"><div class="dgname">' + examName(s) + '</div>';
+      for(var k=0;k<s.words.length;k++){
+        var w = s.words[k];
+        html += '<div class="dictrow" data-blob="' + normSearch(w.w + ' ' + w.a + ' ' + (w.pos || '')) + '">'
+             +  '<div class="dmain"><div class="dw">' + w.w + '</div><div class="da">' + w.a + '</div>'
+             +  '<div class="dplace">' + setPlace(s) + '</div></div>'
+             +  '<div class="dacts">'
+             +  '<button class="iconbtn" type="button" data-say="' + w.__key + '" aria-label="اسمع الكلمة">▶</button>'
+             +  '<button class="iconbtn" type="button" data-info="' + w.__key + '" aria-label="شرح الكلمة">ⓘ</button>'
+             +  '</div></div>';
+      }
+      html += '</div>';
+    }
+  }
+
+  html += '</div>';
+  app.innerHTML = html;
+
+  var says = app.querySelectorAll('[data-say]');
+  for(var a=0;a<says.length;a++){
+    says[a].addEventListener('click', function(e){
+      var rec = BY_KEY[e.currentTarget.getAttribute('data-say')];
+      if(rec){ speak(rec.w); }
+    });
+  }
+  var infos = app.querySelectorAll('[data-info]');
+  for(var b=0;b<infos.length;b++){
+    infos[b].addEventListener('click', function(e){
+      var rec = BY_KEY[e.currentTarget.getAttribute('data-info')];
+      if(rec){ openInfo(rec); }
+    });
+  }
+
+  var dq = document.getElementById('dq');
+  dq.addEventListener('input', dictApply);
+  dq.addEventListener('keydown', function(e){
+    if(e.key === 'Escape'){ dq.value = ''; dictApply(); }
+  });
+  document.getElementById('dclear').addEventListener('click', function(){
+    dq.value = ''; dictApply(); dq.focus();
+  });
+
+  document.getElementById('home').addEventListener('click', renderHome);
+}
+
+function closeModal(){
+  var m = document.getElementById('modal');
+  if(m && m.parentNode){ m.parentNode.removeChild(m); }
+}
+function openInfo(rec){
+  closeModal();
+  var m = document.createElement('div');
+  m.className = 'modal';
+  m.id = 'modal';
+  m.innerHTML = '<div class="modalcard" role="dialog" aria-modal="true" aria-label="شرح الكلمة">'
+    + '<div class="mword">' + rec.w + '</div>'
+    + '<div class="mtop"><span class="pos">' + rec.pos + '</span></div>'
+    + '<div class="mmean">' + rec.a + '</div>'
+    + '<div class="mplace">' + rec.place + '</div>'
+    + '<div class="macts">'
+    + '<button class="iconbtn" type="button" id="msay" aria-label="اسمع الكلمة">▶</button>'
+    + '<button class="ghost" type="button" id="mclose">قفل</button>'
+    + '</div></div>';
+  document.body.appendChild(m);
+  m.addEventListener('click', function(e){ if(e.target === m){ closeModal(); } });
+  document.getElementById('mclose').addEventListener('click', closeModal);
+  document.getElementById('msay').addEventListener('click', function(){ speak(rec.w); });
+  document.getElementById('mclose').focus();
+}
+document.addEventListener('keydown', function(e){ if(e.key === 'Escape'){ closeModal(); } });
+
+function startExam(e){
+  exam = e;
+  order = [];
+  for(var i=0;i<exam.words.length;i++){ order.push(i); }
+  shuffle(order);
+  idx = 0; score = 0; locked = false;
+  render();
+}
+
+function render(){
+  if(idx >= exam.words.length){ return renderResult(); }
+  locked = false;
+
+  var total = exam.words.length;
+  var item = exam.words[order[idx]];
+  prog.style.width = (idx/total*100) + '%';
+  pill.setAttribute('dir','ltr');pill.textContent = arNum(idx+1) + '\u200E / \u200E' + arNum(total);
+
+  var opts = [{t:item.a, ok:true}];
+  for(var i=0;i<item.d.length;i++){ opts.push({t:item.d[i], ok:false}); }
+  shuffle(opts);
+
+  var html = '';
+  html += '<div class="setline">';
+  html += '  <span class="lbl">' + exam.title + '</span>';
+  html += '  <button class="back" type="button" id="home">الامتحانات</button>';
+  html += '</div>';
+  html += '<div class="card">';
+  html += '  <div class="qhead">';
+  html += '    <span class="step">السؤال ' + arNum(idx+1) + ' من ' + arNum(total) + '</span>';
+  html += '    <span class="pos">' + item.pos + '</span>';
+  html += '  </div>';
+  html += '  <div class="word">' + item.w + '</div>';
+  html += '  <div class="ask">معنى هذه الكلمة إيه؟</div>';
+  html += '  <div class="opts" id="opts">';
+  for(var k=0;k<opts.length;k++){
+    html += '<button class="opt" type="button" data-ok="' + (opts[k].ok ? '1':'0') + '">'
+         +  '<span class="txt">' + opts[k].t + '</span>'
+         +  '<span class="mark"></span></button>';
+  }
+  html += '  </div>';
+  html += '  <button class="next" id="next" type="button" hidden>'
+       +  (idx === total-1 ? 'النتيجة' : 'السؤال اللي بعده')
+       +  '</button>';
+  html += '</div>';
+
+  app.innerHTML = html;
+
+  var buttons = app.querySelectorAll('.opt');
+  for(var b=0;b<buttons.length;b++){
+    buttons[b].addEventListener('click', onPick);
+  }
+  document.getElementById('next').addEventListener('click', onNext);
+  document.getElementById('home').addEventListener('click', renderHome);
+}
+
+function onPick(e){
+  if(locked) return;
+  locked = true;
+
+  var chosen = e.currentTarget;
+  var isRight = chosen.getAttribute('data-ok') === '1';
+  var answered = exam.words[order[idx]];
+  if(answered && answered.__key){ recordAnswer(answered.__key, isRight, exam.mode); }
+  var buttons = app.querySelectorAll('.opt');
+
+  for(var i=0;i<buttons.length;i++){
+    var btn = buttons[i];
+    btn.disabled = true;
+    var right = btn.getAttribute('data-ok') === '1';
+    var mark = btn.querySelector('.mark');
+    if(right){
+      btn.classList.add('correct');
+      mark.textContent = 'صح';
+    } else if(btn === chosen){
+      btn.classList.add('wrong');
+      mark.textContent = 'غلط';
+    } else {
+      btn.classList.add('dim');
+    }
+  }
+
+  if(isRight){ score++; }
+  document.getElementById('next').hidden = false;
+}
+
+function onNext(){
+  idx++;
+  render();
+}
+
+function renderResult(){
+  var total = exam.words.length;
+  prog.style.width = '100%';
+  pill.setAttribute('dir','rtl');pill.textContent = 'النتيجة';
+  if(!exam.counted){
+    recordExam(exam.key || 'set', score, total);
+    exam.counted = true;
+  }
+  var pct = Math.round(score / total * 100);
+  var msg, sub;
+  if(score === total){
+    msg = 'كامل الدرجة. حفظت المفردات كلها.';
+    sub = 'جرّب تاني بعد شوية عشان تثبّتها.';
+  } else if(pct >= 80){
+    msg = 'ممتاز. فاضل شوية كلمات بس.';
+    sub = 'راجع الكلمات اللي غلطت فيها وابدأ من جديد.';
+  } else if(pct >= 60){
+    msg = 'كويس. محتاج مراجعة على الكلمات المتشابهة.';
+    sub = 'زي bias و biased و biased language.';
+  } else {
+    msg = 'محتاج مراجعة تانية للكلمات.';
+    sub = 'اقرا الكلمات من الكتاب مرة كمان وبعدين جرّب.';
+  }
+
+  app.innerHTML =
+    '<div class="setline">'
+    + '  <span class="lbl">' + exam.title + '</span>'
+    + '</div>'
+    + '<div class="card result">'
+    + '<div class="big">' + score + '<small> / ' + total + '</small></div>'
+    + '<div class="msg">' + msg + '</div>'
+    + '<div class="sub">' + pct + '% صح · ' + sub + '</div>'
+    + '<button class="again" type="button" id="again">جرّب الامتحان تاني</button>'
+    + '<button class="ghost" type="button" id="home">اختار امتحان تاني</button>'
+    + '<button class="ghost" type="button" id="goprog">شوامل اليونيت</button>'
+    + '</div>';
+
+  document.getElementById('again').addEventListener('click', function(){
+    if(exam.mode === 'quick'){
+      startExam({key:'quick', mode:'quick', title:exam.title, sub:exam.sub,
+                 words: shuffle(allWords().slice()).slice(0,10)});
+      return;
+    }
+    if(exam.mode === 'review'){
+      var ml = mistakeWords();
+      if(!ml.length){ renderHome(); return; }
+      startExam({key:'review', mode:'review', title:exam.title, sub:exam.sub, words:ml});
+      return;
+    }
+    startExam({key:exam.key, mode:exam.mode, title:exam.title, sub:exam.sub, words:exam.words});
+  });
+  document.getElementById('home').addEventListener('click', renderHome);
+  var g2 = document.getElementById('goprog');
+  if(g2){ g2.addEventListener('click', renderProgress); }
+}
+
+renderHome();
+</script>
+</body>
+</html>
