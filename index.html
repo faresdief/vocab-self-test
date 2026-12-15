@@ -1329,6 +1329,8 @@ function wordBucket(x){
 function bucketCounts(){
   var all = wordStats(), n = {solid:0, learning:0, weak:0, fresh:0};
   for(var i=0;i<all.length;i++){ n[wordBucket(all[i])]++; }
+  n.fresh = all.length - (n.solid + n.learning + n.weak);
+  n.total = all.length;
   return n;
 }
 function weakScore(x){
@@ -1847,6 +1849,7 @@ function renderTrack(){
          +  '</div>';
   }
 
+  html += '<div class="note" id="buckettotal">المجموع ' + arNum(n.solid + n.learning + n.weak + n.fresh) + ' كلمة · كل كلمة في المنهج في خانة واحدة</div>';
   html += '<div class="unitblock"><div class="unithead">أضعف عشر كلمات</div>';
   if(!weak.length){
     html += '<div class="note">لسه مفيش كلمات جربتها. أول ما تحل أي امتحان هتظهر هنا.</div>';
@@ -2190,6 +2193,33 @@ function examReport(){
   return html;
 }
 
+function resultHeadline(score, total){
+  var pct = Math.round(score / total * 100);
+  var grade = gradeOf(pct);
+  var msg, sub;
+  if(score === total){
+    msg = 'كامل الدرجة. حفظت المفردات كلها.';
+    sub = 'جرّب تاني بعد شوية عشان تثبّتها.';
+  } else if(grade === 'امتياز'){
+    msg = 'امتياز. حفظت المفردات كلها تقريباً.';
+    sub = 'راجع الكلمات اللي غلطت فيها وابدأ من جديد.';
+  } else if(grade === 'جيد جداً'){
+    msg = 'جيد جداً. فاضل شوية كلمات بس.';
+    sub = 'راجع الكلمات اللي غلطت فيها وابدأ من جديد.';
+  } else if(grade === 'جيد'){
+    msg = 'جيد. محتاج مراجعة على الكلمات المتشابهة.';
+    sub = 'زي bias و biased و biased language.';
+  } else if(grade === 'مقبول'){
+    msg = 'مقبول. محتاج تراجع الكلمات اللي غلطت فيها.';
+    sub = 'اقرا الكلمات من الكتاب مرة كمان وبعدين جرّب.';
+  } else {
+    msg = 'محتاج مراجعة تانية للكلمات.';
+    sub = 'اقرا الكلمات من الكتاب مرة كمان وبعدين جرّب.';
+  }
+
+  return {msg:msg, sub:sub, pct:pct, grade:grade};
+}
+
 function renderResult(){
   var total = exam.words.length;
   prog.style.width = '100%';
@@ -2200,22 +2230,9 @@ function renderResult(){
   }
   var dueLeft = exam.mode === 'due' ? srsDue().length : 0;
   stopTimer();
-  var pct = Math.round(score / total * 100);
-  var msg, sub;
-  if(score === total){
-    msg = 'كامل الدرجة. حفظت المفردات كلها.';
-    sub = 'جرّب تاني بعد شوية عشان تثبّتها.';
-  } else if(pct >= 80){
-    msg = 'ممتاز. فاضل شوية كلمات بس.';
-    sub = 'راجع الكلمات اللي غلطت فيها وابدأ من جديد.';
-  } else if(pct >= 60){
-    msg = 'كويس. محتاج مراجعة على الكلمات المتشابهة.';
-    sub = 'زي bias و biased و biased language.';
-  } else {
-    msg = 'محتاج مراجعة تانية للكلمات.';
-    sub = 'اقرا الكلمات من الكتاب مرة كمان وبعدين جرّب.';
-  }
-
+  var hd = resultHeadline(score, total);
+  var pct = hd.pct;
+  var msg = hd.msg, sub = hd.sub;
   app.innerHTML =
     '<div class="setline">'
     + '  <span class="lbl">' + exam.title + '</span>'
