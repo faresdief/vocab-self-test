@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0d1117">
-<meta name="build" content="BAC-PLATFORM-BUILD-2026-12-16-04">
+<meta name="build" content="BAC-PLATFORM-BUILD-2026-12-16-06">
 <title>منصة الصف الثاني الثانوي</title>
-<!-- BAC-PLATFORM-BUILD-2026-12-16-04 -->
+<!-- BAC-PLATFORM-BUILD-2026-12-16-06 -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -21,26 +21,20 @@
 (function(){
   "use strict";
   var KEY = 'bac-profile-v1';
-  var BUILD = 'BAC-PLATFORM-BUILD-2026-12-16-04';
+  var BUILD = 'BAC-PLATFORM-BUILD-2026-12-16-06';
 
-  var YEARS = [
-    {id:'g10', name:'الصف الأول الثانوي',  ready:false},
-    {id:'g11', name:'الصف الثاني الثانوي', ready:true},
-    {id:'g12', name:'الصف الثالث الثانوي', ready:false}
-  ];
-
-  /* كل مسار: صفحته، ولونه، ومادتين بيختار منهم واحدة */
+  /* كل مسار: صفحته، ومادتين بيختار واحدة منهم. */
   var TRACKS = [
-    {id:'med',  name:'الطب وعلوم الحياة',   pair:['الفيزياء','الرياضيات']},
-    {id:'eng',  name:'الهندسة وعلوم الحاسب', pair:['الكيمياء','البرمجة والذكاء الاصطناعي']},
-    {id:'biz',  name:'الأعمال',              pair:['المحاسبة','إدارة الأعمال']},
-    {id:'arts', name:'الآداب والفنون',       pair:['علم النفس','اللغة الأجنبية الثانية']}
+    {id:'med',  name:'الطب وعلوم الحياة',   pair:[{id:'phys',name:'الفيزياء'},{id:'math',name:'الرياضيات'}]},
+    {id:'eng',  name:'الهندسة وعلوم الحاسب', pair:[{id:'chem',name:'الكيمياء'},{id:'prog',name:'البرمجة والذكاء الاصطناعي'}]},
+    {id:'biz',  name:'الأعمال',              pair:[{id:'acc',name:'المحاسبة'},{id:'bizadm',name:'إدارة الأعمال'}]},
+    {id:'arts', name:'الآداب والفنون',       pair:[{id:'psy',name:'علم النفس'},{id:'fl2',name:'اللغة الأجنبية الثانية'}]}
   ];
 
   var root = document.getElementById('root');
   var foot = document.getElementById('foot');
   var p = load();
-  var step = 'year';
+  var step = 'track';
   var pick = null;
 
   function load(){
@@ -62,14 +56,13 @@
     return null;
   }
 
-  /* لو الطالب اختار قبل كده، بندخّله على صفحة مساره على طول.
+  /* لو اختار قبل كده، بندخّله على صفحة مساره على طول.
      ?pick=1 معناها إنه جاي يغيّر، فبنوريه الاختيار. */
   var forcing = location.search.indexOf('pick=1') >= 0;
   if(!forcing && p.track && trackById(p.track)){
     location.replace('track-' + p.track + '.html');
     return;
   }
-  if(forcing && p.track && trackById(p.track)){ step = 'track'; }
 
   function steps(active){
     return '<div class="stepwrap"><span class="steptxt">خطوة ' + arNum(active) + ' من ' + arNum(2) + '</span>'
@@ -78,80 +71,80 @@
 
   function render(){
     document.documentElement.setAttribute('data-theme', (pick || p.track || 'eng'));
+    var t = pick ? trackById(pick) : null;
     var h = '<header><div class="brand"><b>منصة الصف الثاني الثانوي</b>'
-      + '<span>' + (step === 'year' ? 'خطوتين وتبدأ' : 'اختار مسارك') + '</span></div></header>';
+      + '<span>' + (step === 'track' ? 'اختار مسارك' : t.name) + '</span></div></header>';
 
-    if(step === 'year'){
+    if(step === 'track'){
       h += '<div class="card">' + steps(1);
-      h += '<h1>إنت في سنة كام؟</h1>';
-      h += '<p class="lead">اختار السنة الأول، وبعدها المسار. الاختيار بيتحفظ على الجهاز، وممكن تغيّره في أي وقت.</p>';
-      h += '<div class="list">';
-      for(var i=0;i<YEARS.length;i++){
-        var y = YEARS[i];
-        if(y.ready){
-          h += '<button class="opt" type="button" data-year="' + y.id + '">'
-            +  '<span class="meta"><span class="ttl">' + y.name + '</span></span>'
-            +  '<span class="chip ok">متاح</span></button>';
-        }else{
-          h += '<div class="opt" aria-disabled="true">'
-            +  '<span class="meta"><span class="ttl">' + y.name + '</span></span>'
-            +  '<span class="chip soon">لسه مش متاح</span></div>';
-        }
-      }
-      h += '</div></div>';
-    }else{
-      h += '<div class="card">' + steps(2);
       h += '<h1>إنت في أي مسار؟</h1>';
-      h += '<p class="lead">كل مسار له صفحته، وفيه مادتين بتختار واحدة منهم بس، ومعاهم تلات مواد أساسية في كل المسارات.</p>';
+      h += '<p class="lead">اختار مسارك، وبعدها على نفس الصفحة تختار مادتك الاختيارية من مادتين. الاختيار بيتحفظ على الجهاز وممكن تغيّره في أي وقت.</p>';
       h += '<div class="list">';
-      for(var t=0;t<TRACKS.length;t++){
-        var tr = TRACKS[t];
+      for(var i=0;i<TRACKS.length;i++){
+        var tr = TRACKS[i];
         var on = (pick === tr.id || (!pick && p.track === tr.id));
+        var names = [];
+        for(var j=0;j<tr.pair.length;j++){ names.push(tr.pair[j].name); }
         h += '<button class="opt' + (on?' sel':'') + '" type="button" data-track="' + tr.id + '">'
           +  '<span class="meta"><span class="ttl">' + tr.name + '</span>'
-          +  '<span class="sm">' + tr.pair.join(' أو ') + '</span></span>'
+          +  '<span class="sm">' + names.join(' أو ') + '</span></span>'
           +  (on ? '<span class="chip pick">مختار</span>' : '')
           +  '</button>';
       }
       h += '</div></div>';
+    }else{
+      h += '<div class="card">' + steps(2);
+      h += '<h1>مادتك الاختيارية إيه؟</h1>';
+      h += '<p class="lead">في مسار ' + t.name + ' مادتين، وإنت بتاخد واحدة منهم بس. اختار واحدة وهنوديك على صفحة مسارك.</p>';
+      h += '<div class="list">';
+      for(var k=0;k<t.pair.length;k++){
+        var sp = t.pair[k];
+        var on2 = (p.track === t.id && p.subj === sp.id);
+        h += '<button class="opt' + (on2?' sel':'') + '" type="button" data-subj="' + sp.id + '">'
+          +  '<span class="meta"><span class="ttl">' + sp.name + '</span></span>'
+          +  (on2 ? '<span class="chip pick">مختارة</span>' : '')
+          +  '</button>';
+      }
+      h += '</div>';
+      h += '<div style="margin-top:14px"><button class="pill sm" type="button" id="back" style="width:100%">رجوع للمسارات</button></div>';
+      h += '</div>';
     }
 
     h += '<div class="card soft"><p class="mini">الإنجليزي شغال على طول: <a href="english.html">امتحانات المفردات</a></p></div>';
     root.innerHTML = h;
 
-    var yb = root.querySelectorAll('[data-year]');
-    for(var b=0;b<yb.length;b++){ yb[b].addEventListener('click', onYear); }
     var tb = root.querySelectorAll('[data-track]');
-    for(var c=0;c<tb.length;c++){ tb[c].addEventListener('click', onTrack); }
+    for(var b=0;b<tb.length;b++){ tb[b].addEventListener('click', onTrack); }
+    var sb = root.querySelectorAll('[data-subj]');
+    for(var c=0;c<sb.length;c++){ sb[c].addEventListener('click', onSubj); }
+    var back = document.getElementById('back');
+    if(back){ back.addEventListener('click', function(){ step='track'; render(); }); }
 
     foot.innerHTML = '<p>الأسئلة بتتضاف مادة مادة من كتب الوزارة.</p>';
   }
 
-  function onYear(e){
-    var id = e.currentTarget.getAttribute('data-year');
-    p = load(); p.year = id; p.at = Date.now(); save(p);
-    step = 'track';
+  function onTrack(e){
+    pick = e.currentTarget.getAttribute('data-track');
+    step = 'pair';
     render();
   }
 
-  function onTrack(e){
-    var id = e.currentTarget.getAttribute('data-track');
-    p = load();
-    p.year = p.year || 'g11';
-    p.track = id;
-    if(trackById(id).pair.indexOf(p.subj) < 0){ delete p.subj; }
-    p.at = Date.now();
-    save(p);
-    location.href = 'track-' + id + '.html';
+  function onSubj(e){
+    var id = e.currentTarget.getAttribute('data-subj');
+    var t = trackById(pick);
+    var next = {year:(p.year || 'g11'), track:pick, subj:id, at:Date.now()};
+    save(next);
+    p = next;
+    location.href = 'track-' + t.id + '.html';
   }
 
   render();
 
   window.__SIGNIN = {
     build: BUILD,
-    years: YEARS,
     tracks: TRACKS,
     get step(){ return step; },
+    get pick(){ return pick; },
     get profile(){ return p; }
   };
 })();

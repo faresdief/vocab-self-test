@@ -1,11 +1,12 @@
 /* منصة الصف الثاني الثانوي — المحرّك المشترك لكل صفحات المسارات.
-   الصفحة بتحط window.TRACK قبل الملف ده، والمحرّك بيرسم صفحة المسار.
+   الصفحة بتحط window.TRACK قبل الملف ده، والمحرّك بيرسم صفحة المسار كلها:
+   المواد الأربعة، وفتح أي مادة جوه نفس الصفحة ونفس اللينك.
    المواد الأساسية معرّفة هنا مرة واحدة وكل المسارات بتستخدمها. */
 (function () {
   "use strict";
 
   var KEY = 'bac-profile-v1';
-  var BUILD = 'BAC-ENGINE-BUILD-2026-12-16-03';
+  var BUILD = 'BAC-ENGINE-BUILD-2026-12-16-05';
 
   /* المواد الأساسية في كل المسارات — مصدر واحد. */
   var CORE = [
@@ -19,6 +20,7 @@
 
   var root = document.getElementById('root');
   var foot = document.getElementById('foot');
+  var choosing = false;
 
   function load() {
     try {
@@ -34,18 +36,33 @@
     var d = '٠١٢٣٤٥٦٧٨٩';
     return String(n).replace(/[0-9]/g, function (c) { return d.charAt(+c); });
   }
-  function chosen() {
-    var p = load();
-    if (p.track === T.id && T.pair.indexOf(p.subj) >= 0) { return p.subj; }
+  function pairById(id) {
+    for (var i = 0; i < T.pair.length; i++) { if (T.pair[i].id === id) { return T.pair[i]; } }
     return null;
   }
-  function pickSubj(name) {
+  function chosenId() {
+    var p = load();
+    if (p.track === T.id && pairById(p.subj)) { return p.subj; }
+    return null;
+  }
+  function allSubjects() {
+    var out = CORE.slice();
+    for (var i = 0; i < T.pair.length; i++) { out.push({ id: T.pair[i].id, name: T.pair[i].name }); }
+    return out;
+  }
+  function subjectById(id) {
+    var all = allSubjects();
+    for (var i = 0; i < all.length; i++) { if (all[i].id === id) { return all[i]; } }
+    return null;
+  }
+  function choose(id) {
     var p = load();
     p.year = p.year || 'g11';
     p.track = T.id;
-    p.subj = name;
+    p.subj = id;
     p.at = Date.now();
     save(p);
+    choosing = false;
     render();
   }
   /* أحسن نتيجة في الشامل، من نفس تخزين صفحة المفردات. */
@@ -58,58 +75,63 @@
     return null;
   }
 
-  function englishRow() {
-    return '<a class="row" href="english.html">'
-      + '<span><span class="ttl">اللغة الأجنبية الأولى</span>'
-      + '<span class="sm latin">Key Vocabulary · 169 words</span></span>'
-      + '<span class="chip ok">متاح</span></a>';
+  function route() {
+    var h = (location.hash || '').replace('#', '');
+    return h === '' || h === 'subjects' ? null : h;
   }
 
-  function subjectRow(name) {
-    return '<div class="row"><span><span class="ttl">' + name + '</span></span>'
-      + '<span class="chip soon">لسه مش جاهز</span></div>';
+  function header(right, sub) {
+    return '<header><div class="brand"><b>' + right + '</b><span>' + sub + '</span></div>'
+      + '<a class="pill" href="index.html?pick=1">تغيير المسار</a></header>';
   }
 
-  function render() {
-    var subj = chosen();
+  function subjectRow(s) {
+    var chip = s.ready ? '<span class="chip ok">متاح</span>' : '<span class="chip soon">لسه مش جاهز</span>';
+    var sub = s.ready
+      ? '<span class="sm latin">Key Vocabulary · 169 words</span>'
+      : '<span class="sm">الأسئلة لسه بتتضاف</span>';
+    return '<a class="row" href="#' + s.id + '"><span><span class="ttl">' + s.name + '</span>' + sub + '</span>' + chip + '</a>';
+  }
+
+  function renderSubjects() {
+    var cid = chosenId();
     var best = engBest();
+    var h = header(T.name, 'الصف الثاني الثانوي');
 
-    var h = '';
-    h += '<header><div class="brand"><b>' + T.name + '</b><span>الصف الثاني الثانوي</span></div>'
-      + '<a class="pill" href="index.html?pick=1" style="text-decoration:none;display:inline-flex;align-items:center">تغيير المسار</a></header>';
-
-    /* الإنجليزية: مادة أساسية في كل المسارات، وعلى بعد لمسة واحدة من هنا */
+    /* الإنجليزية: مادة أساسية، وبتتفتح جوه نفس الصفحة */
     h += '<div class="card hero">';
-    h += '<div class="top"><span class="chip ok">متاح</span><span class="latin" style="font-size:.875rem;color:#cfdae8">Key Vocabulary</span></div>';
+    h += '<div class="top"><span class="chip ok">متاح</span><span class="latin" style="font-size:.875rem;color:#243049">Key Vocabulary</span></div>';
     h += '<h1>اللغة الأجنبية الأولى</h1>';
     h += '<p class="lead" style="margin:0">امتحان على كل ليسون، وامتحان شامل على المنهج كله · ١٦٩ كلمة.</p>';
     h += '<div class="meta">' + (best
       ? 'أحسن نتيجة في الشامل: ' + arNum(best.best) + ' من ' + arNum(best.total) + ' · محاولة ' + arNum(best.plays)
       : 'لسه مابدأتش الشامل') + '</div>';
-    h += '<a class="cta" href="english.html">افتح امتحانات المفردات</a>';
+    h += '<a class="cta" href="#fl1">افتح امتحانات المفردات</a>';
     h += '</div>';
 
-    /* اختيار المادة الاختيارية من مادتين */
-    h += '<div class="seclbl"><span>مادتك الاختيارية <span class="tag">· بتاخد واحدة منهم بس</span></span></div>';
-    h += '<div class="list">';
-    for (var i = 0; i < T.pair.length; i++) {
-      var nm = T.pair[i];
-      var on = (subj === nm);
-      h += '<button class="opt' + (on ? ' sel' : '') + '" type="button" data-subj="' + nm + '" aria-pressed="' + (on ? 'true' : 'false') + '">'
-        + '<span class="meta"><span class="ttl">' + nm + '</span></span>'
-        + (on ? '<span class="chip pick">مختارة</span>' : '')
-        + '</button>';
+    /* اختيار المادة الاختيارية: بيظهر لو لسه ماختارش، أو لو طلب يغيّر */
+    if (!cid || choosing) {
+      h += '<div class="seclbl"><span>مادتك الاختيارية <span class="tag">· بتاخد واحدة منهم بس</span></span></div>';
+      h += '<div class="list">';
+      for (var i = 0; i < T.pair.length; i++) {
+        var p = T.pair[i];
+        var on = (cid === p.id);
+        h += '<button class="opt' + (on ? ' sel' : '') + '" type="button" data-subj="' + p.id + '" aria-pressed="' + (on ? 'true' : 'false') + '">'
+          + '<span class="meta"><span class="ttl">' + p.name + '</span></span>'
+          + (on ? '<span class="chip pick">مختارة</span>' : '')
+          + '</button>';
+      }
+      h += '</div>';
     }
-    h += '</div>';
 
-    /* المواد الأربعة */
-    h += '<div class="seclbl"><span>موادك <span class="tag">· ٣ أساسية + اختياريتك</span></span></div>';
+    /* المواد */
+    h += '<div class="seclbl"><span>موادك <span class="tag">· ٣ أساسية + اختياريتك</span></span>'
+      + (cid && !choosing ? '<button class="pill sm" type="button" id="chgsubj">تغيير</button>' : '')
+      + '</div>';
     h += '<div class="list">';
-    for (var k = 0; k < CORE.length; k++) {
-      h += CORE[k].ready ? englishRow() : subjectRow(CORE[k].name);
-    }
-    if (subj) {
-      h += subjectRow(subj);
+    for (var k = 0; k < CORE.length; k++) { h += subjectRow(CORE[k]); }
+    if (cid) {
+      h += subjectRow(pairById(cid));
     } else {
       h += '<div class="row empty"><span><span class="ttl">مادتك الاختيارية</span>'
         + '<span class="sm">اختار من فوق وهتظهر هنا</span></span></div>';
@@ -120,17 +142,41 @@
 
     var btns = root.querySelectorAll('[data-subj]');
     for (var b = 0; b < btns.length; b++) {
-      btns[b].addEventListener('click', function (e) {
-        pickSubj(e.currentTarget.getAttribute('data-subj'));
-      });
+      btns[b].addEventListener('click', function (e) { choose(e.currentTarget.getAttribute('data-subj')); });
     }
+    var chg = document.getElementById('chgsubj');
+    if (chg) { chg.addEventListener('click', function () { choosing = true; render(); }); }
 
     foot.innerHTML = '<p>الأسئلة بتتضاف مادة مادة من كتب الوزارة. المادة اللي عليها «لسه مش جاهز» لسه ملهاش أسئلة، ومفيش فيها درجات ولا تقدم.</p>';
-
     document.title = T.name + ' · منصة الصف الثاني الثانوي';
-    document.documentElement.setAttribute('data-theme', T.id);
   }
 
+  function renderSubject(id) {
+    var s = subjectById(id);
+    if (!s) { location.hash = 'subjects'; return; }
+
+    var h = '<header><div class="brand"><b>' + s.name + '</b><span>' + T.name + '</span></div>'
+      + '<a class="pill" href="#subjects">رجوع</a></header>';
+
+    if (s.ready) {
+      h += '<iframe class="frame" src="' + s.href + '" title="' + s.name + '"></iframe>';
+    } else {
+      h += '<div class="card"><h1>المادة دي لسه مش جاهزة</h1>'
+        + '<p class="lead">مفيش أسئلة ولا درجات ولا تقدم للمادة دي لحد دلوقتي. أول ما الأسئلة تتحضّر من كتاب الوزارة هتظهر هنا، في نفس الصفحة.</p>'
+        + '<a class="cta" href="#subjects">رجوع للمواد</a></div>';
+    }
+    root.innerHTML = h;
+    foot.innerHTML = '';
+    document.title = s.name + ' · ' + T.name;
+  }
+
+  function render() {
+    document.documentElement.setAttribute('data-theme', T.id);
+    var r = route();
+    if (r) { renderSubject(r); } else { renderSubjects(); }
+  }
+
+  window.addEventListener('hashchange', render);
   render();
 
   /* للمراجعة والاختبار */
@@ -138,7 +184,8 @@
     build: BUILD,
     track: T,
     core: CORE,
-    get subj() { return chosen(); },
-    get profile() { return load(); }
+    get subj() { return chosenId(); },
+    get profile() { return load(); },
+    get view() { return route() ? 'subject' : 'subjects'; }
   };
 })();
