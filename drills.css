@@ -30,7 +30,7 @@ p.lead{margin:0;color:var(--dim);font-size:.9375rem;line-height:1.6}
 .unit .ttl{font-size:1rem;font-weight:800;line-height:1.35}
 .unit .cnt{display:inline-flex;align-items:baseline;gap:5px;font-size:.875rem;font-weight:700;color:#3a4795;
   background:#eef1fb;border:1px solid #c9d0ee;border-radius:999px;padding:4px 10px;white-space:nowrap}
-.unit .cnt b{font-size:1.125rem;font-weight:800;color:#16205e;font-variant-numeric:tabular-nums}
+.unit .cnt b{font-size:1.375rem;font-weight:800;color:#16205e;font-variant-numeric:tabular-nums;letter-spacing:.04em}
 .unit .cnt .pc{font-size:.875rem;font-weight:800;color:#4a5bd0}
 .unit .cnt .pc.full{color:#0f7a4f}
 .unit .sub{font-size:.875rem;color:var(--dim)}
