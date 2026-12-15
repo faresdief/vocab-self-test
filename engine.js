@@ -12,7 +12,7 @@
   var CORE = [
     { id: 'ar',   name: 'اللغة العربية', ready: true, href: 'arabic.html' },
     { id: 'fl1',  name: 'اللغة الأجنبية الأولى', ready: true, href: 'english.html' },
-    { id: 'hist', name: 'التاريخ المصري' }
+    { id: 'hist', name: 'التاريخ المصري', ready: true, href: 'history.html' }
   ];
 
   var T = window.TRACK;
@@ -94,6 +94,8 @@
         + '<span class="sm">' + (b ? 'أحسن نتيجة في الشامل: ' + arNum(b.best) + ' من ' + arNum(b.total) : 'لسه مابدأتش الشامل') + '</span>';
     } else if (s.id === 'ar') {
       sub = '<span class="sm">تدريبات المفردات · وحدة وحدة</span>';
+    } else if (s.id === 'hist') {
+      sub = '<span class="sm">تدريبات على المنهج · وحدة وحدة</span>';
     }
     return '<a class="row" href="#' + s.id + '"><span><span class="ttl">' + s.name + '</span>' + sub + '</span>' + chip + '</a>';
   }
