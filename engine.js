@@ -10,7 +10,7 @@
 
   /* المواد الأساسية في كل المسارات — مصدر واحد. */
   var CORE = [
-    { id: 'ar',   name: 'اللغة العربية' },
+    { id: 'ar',   name: 'اللغة العربية', ready: true, href: 'arabic.html' },
     { id: 'fl1',  name: 'اللغة الأجنبية الأولى', ready: true, href: 'english.html' },
     { id: 'hist', name: 'التاريخ المصري' }
   ];
@@ -87,27 +87,20 @@
 
   function subjectRow(s) {
     var chip = s.ready ? '<span class="chip ok">متاح</span>' : '<span class="chip soon">لسه مش جاهز</span>';
-    var sub = s.ready
-      ? '<span class="sm latin">Key Vocabulary · 169 words</span>'
-      : '<span class="sm">الأسئلة لسه بتتضاف</span>';
+    var sub = '<span class="sm">الأسئلة لسه بتتضاف</span>';
+    if (s.id === 'fl1') {
+      var b = engBest();
+      sub = '<span class="sm latin">Key Vocabulary · 169 words</span>'
+        + '<span class="sm">' + (b ? 'أحسن نتيجة في الشامل: ' + arNum(b.best) + ' من ' + arNum(b.total) : 'لسه مابدأتش الشامل') + '</span>';
+    } else if (s.id === 'ar') {
+      sub = '<span class="sm">تدريبات المفردات · وحدة وحدة</span>';
+    }
     return '<a class="row" href="#' + s.id + '"><span><span class="ttl">' + s.name + '</span>' + sub + '</span>' + chip + '</a>';
   }
 
   function renderSubjects() {
     var cid = chosenId();
-    var best = engBest();
     var h = header(T.name, 'الصف الثاني الثانوي');
-
-    /* الإنجليزية: مادة أساسية، وبتتفتح جوه نفس الصفحة */
-    h += '<div class="card hero">';
-    h += '<div class="top"><span class="chip ok">متاح</span><span class="latin" style="font-size:.875rem;color:#243049">Key Vocabulary</span></div>';
-    h += '<h1>اللغة الأجنبية الأولى</h1>';
-    h += '<p class="lead" style="margin:0">امتحان على كل ليسون، وامتحان شامل على المنهج كله · ١٦٩ كلمة.</p>';
-    h += '<div class="meta">' + (best
-      ? 'أحسن نتيجة في الشامل: ' + arNum(best.best) + ' من ' + arNum(best.total) + ' · محاولة ' + arNum(best.plays)
-      : 'لسه مابدأتش الشامل') + '</div>';
-    h += '<a class="cta" href="#fl1">افتح امتحانات المفردات</a>';
-    h += '</div>';
 
     /* اختيار المادة الاختيارية: بيظهر لو لسه ماختارش، أو لو طلب يغيّر */
     if (!cid || choosing) {
