@@ -4,35 +4,37 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b1220">
-<meta name="build" content="VOCAB-SELFTEST-BUILD-2026-12-15-E1">
+<meta name="build" content="VOCAB-SELFTEST-BUILD-2026-12-15-R1">
 <title>امتحانات المفردات · Key Vocabulary</title>
-<!-- VOCAB-SELFTEST-BUILD-2026-12-15-E1 -->
+<!-- VOCAB-SELFTEST-BUILD-2026-12-15-R1 -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg:#0b1220;
-    --bg2:#111c31;
-    --card:#152238;
-    --card2:#1b2b46;
-    --line:rgba(255,255,255,.09);
-    --txt:#eef3fb;
-    --dim:#9db0cc;
-    --ok:#17b978;
-    --okbg:rgba(23,185,120,.16);
-    --bad:#ef4a5a;
-    --badbg:rgba(239,74,90,.15);
-    --accent:#5b8cff;
+    --bg:#0d1117;
+    --bg2:#131a24;
+    --card:#161e2a;
+    --card2:#1a2331;
+    --line:rgba(255,255,255,.10);
+    --edge:#626d7c;
+    --txt:#e9eff7;
+    --dim:#a2aebf;
+    --ok:#5aa78a;
+    --okbg:rgba(90,167,138,.14);
+    --oktxt:#d6ecdf;
+    --bad:#bf7272;
+    --badbg:rgba(191,114,114,.14);
+    --badtxt:#f0dcdc;
+    --accent:#8fa8c8;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;padding:0}
   body{
     min-height:100dvh;
     background:
-      radial-gradient(1100px 520px at 80% -10%, rgba(91,140,255,.22), transparent 60%),
-      radial-gradient(900px 480px at 0% 105%, rgba(23,185,120,.14), transparent 60%),
-      linear-gradient(170deg,var(--bg) 0%, var(--bg2) 100%);
+      radial-gradient(1200px 620px at 50% -18%, rgba(143,168,200,.10), transparent 72%),
+      linear-gradient(180deg,var(--bg) 0%, var(--bg2) 100%);
     background-attachment:fixed;
     color:var(--txt);
     font-family:"Cairo","Segoe UI",Tahoma,"Noto Naskh Arabic",Arial,sans-serif;
@@ -46,65 +48,65 @@
   header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 2px 0}
   .brand{display:flex;flex-direction:column;gap:2px;min-width:0}
   .brand b{font-size:1.02rem;font-weight:800;letter-spacing:.2px}
-  .brand span{font-size:.78rem;color:var(--dim)}
+  .brand span{font-size:.875rem;color:var(--dim)}
   .pill{
-    font-size:.8rem;font-weight:700;color:#cfe0ff;background:rgba(91,140,255,.16);
-    border:1px solid rgba(91,140,255,.3);border-radius:999px;padding:7px 12px;white-space:nowrap
+    font-size:.875rem;font-weight:700;color:#cfdae8;background:rgba(143,168,200,.12);
+    border:1px solid rgba(143,168,200,.38);border-radius:999px;padding:7px 12px;white-space:nowrap
   }
 
   .bar{height:7px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
-  .bar>i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#5b8cff,#17b978);transition:width .35s ease}
+  .bar>i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#8fa8c8,#5aa78a);transition:width .35s ease}
 
   .card{
     background:linear-gradient(180deg,var(--card2),var(--card));
     border:1px solid var(--line);
     border-radius:22px;
     padding:18px 16px;
-    box-shadow:0 18px 40px -22px rgba(0,0,0,.9);
+    box-shadow:0 18px 40px -26px rgba(0,0,0,.85);
   }
 
   /* chooser */
   .home h1{font-size:1.18rem;font-weight:800;margin:2px 0 4px}
-  .home p{margin:0 0 14px;color:var(--dim);font-size:.86rem;line-height:1.6}
+  .home p{margin:0 0 14px;color:var(--dim);font-size:.875rem;line-height:1.6}
   .sets{display:flex;flex-direction:column;gap:10px}
   .setbtn{
     display:flex;align-items:center;justify-content:space-between;gap:12px;
     width:100%;min-height:72px;padding:14px 16px;
     font-family:inherit;text-align:right;color:var(--txt);
-    background:rgba(255,255,255,.055);border:1.5px solid var(--line);border-radius:16px;
+    background:rgba(255,255,255,.035);border:1.5px solid var(--edge);border-radius:16px;
     cursor:pointer;touch-action:manipulation;transition:transform .12s ease, background .18s ease, border-color .18s ease;
   }
-  .setbtn:active{transform:scale(.985);background:rgba(91,140,255,.12);border-color:rgba(91,140,255,.45)}
+  .setbtn:active{transform:scale(.985);background:rgba(143,168,200,.10);border-color:#8fa8c8}
   .setbtn .meta{display:flex;flex-direction:column;gap:3px;min-width:0}
-  .setbtn .title{font-size:1.02rem;font-weight:800;line-height:1.35}
+  .setbtn .title{font-size:1.02rem;font-weight:800;line-height:1.35;text-wrap:balance}
   .setbtn .sub{
-    direction:ltr;text-align:left;font-size:.76rem;color:#a9bcd8;font-weight:600;
+    direction:ltr;text-align:left;font-size:.875rem;color:#93a3b8;font-weight:600;
     font-family:"Segoe UI",-apple-system,BlinkMacSystemFont,Roboto,Arial,sans-serif;
   }
-  .setbtn .cnt{flex:0 0 auto;font-size:.76rem;font-weight:700;color:#bcd0f0;background:rgba(255,255,255,.08);border-radius:999px;padding:4px 10px;white-space:nowrap}
+  .setbtn .cnt{flex:0 0 auto;font-size:.875rem;font-weight:700;color:#c3cfdf;background:rgba(255,255,255,.07);border-radius:999px;padding:4px 10px;white-space:nowrap}
 
   .setbtn.all{
-    background:linear-gradient(135deg, rgba(91,140,255,.22), rgba(23,185,120,.16));
-    border-color:rgba(91,140,255,.5);
+    background:linear-gradient(135deg, rgba(143,168,200,.16), rgba(90,167,138,.10));
+    border-color:rgba(143,168,200,.45);
   }
   .setbtn.all .title{font-size:1.06rem}
   .divider{height:1px;background:var(--line);margin:4px 2px}
 
   .setline{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 2px}
   .setline .lbl{
-    font-size:.82rem;font-weight:700;color:#c7d6ef;
+    font-size:.875rem;font-weight:700;color:#c3cfdf;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis
   }
   .back{
-    font-family:inherit;font-size:.78rem;font-weight:700;color:#b9c9e6;
+    font-family:inherit;font-size:.875rem;font-weight:700;color:#bcc8d8;
     background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:999px;
     padding:6px 12px;cursor:pointer;touch-action:manipulation;white-space:nowrap
   }
-  .back:active{background:rgba(255,255,255,.12)}
+  .back:active{background:rgba(255,255,255,.10)}
 
   .qhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
-  .qhead .step{font-size:.8rem;color:var(--dim);font-weight:600}
-  .pos{font-size:.74rem;color:#bcd0f0;background:rgba(255,255,255,.07);border-radius:8px;padding:3px 9px}
+  .qhead .step{font-size:.875rem;color:var(--dim);font-weight:600}
+  .pos{font-size:.875rem;color:#bcc8d8;background:rgba(255,255,255,.06);border-radius:8px;padding:3px 9px}
 
   .word{
     direction:ltr;text-align:center;
@@ -127,8 +129,8 @@
     font-size:1.06rem;font-weight:600;line-height:1.45;
     text-align:right;
     color:var(--txt);
-    background:rgba(255,255,255,.055);
-    border:1.5px solid var(--line);
+    background:rgba(255,255,255,.035);
+    border:1.5px solid var(--edge);
     border-radius:15px;
     cursor:pointer;
     transition:transform .12s ease, background .18s ease, border-color .18s ease;
@@ -141,10 +143,10 @@
     flex:0 0 auto;font-size:.95rem;font-weight:800;padding:3px 10px;border-radius:999px;
     opacity:0;transform:scale(.7);transition:opacity .18s ease, transform .18s ease;
   }
-  .opt.correct{background:var(--okbg);border-color:var(--ok);color:#d8ffee}
-  .opt.correct .mark{opacity:1;transform:scale(1);background:var(--ok);color:#04281a}
-  .opt.wrong{background:var(--badbg);border-color:var(--bad);color:#ffe2e5}
-  .opt.wrong .mark{opacity:1;transform:scale(1);background:var(--bad);color:#2a0408}
+  .opt.correct{background:var(--okbg);border-color:var(--ok);color:var(--oktxt)}
+  .opt.correct .mark{opacity:1;transform:scale(1);background:var(--ok);color:#0b1a14}
+  .opt.wrong{background:var(--badbg);border-color:var(--bad);color:var(--badtxt)}
+  .opt.wrong .mark{opacity:1;transform:scale(1);background:var(--bad);color:#1d0f0f}
   .opt.dim{opacity:.62}
   .opt[disabled]{cursor:default}
   .opt[disabled]:active{transform:none}
@@ -152,9 +154,9 @@
   .next{
     width:100%;min-height:56px;margin-top:14px;
     font-family:inherit;font-size:1.05rem;font-weight:800;
-    color:#04121f;background:linear-gradient(180deg,#8fb2ff,#5b8cff);
+    color:#0d1117;background:#8fa8c8;
     border:0;border-radius:15px;cursor:pointer;touch-action:manipulation;
-    box-shadow:0 12px 26px -14px rgba(91,140,255,.9);
+    box-shadow:0 10px 24px -18px rgba(0,0,0,.9);
     transition:opacity .2s ease, transform .12s ease;
   }
   .next:active{transform:scale(.985)}
@@ -168,19 +170,26 @@
   .again{
     width:100%;min-height:56px;margin-top:18px;
     font-family:inherit;font-size:1.05rem;font-weight:800;
-    color:#04121f;background:linear-gradient(180deg,#5ee6a8,#17b978);
+    color:#0d1117;background:#5aa78a;
     border:0;border-radius:15px;cursor:pointer;touch-action:manipulation;
-    box-shadow:0 12px 26px -14px rgba(23,185,120,.9);
+    box-shadow:0 10px 24px -18px rgba(0,0,0,.9);
   }
   .again:active{transform:scale(.985)}
   .ghost{
     width:100%;min-height:52px;margin-top:10px;
     font-family:inherit;font-size:.95rem;font-weight:700;
-    color:#cbd8ee;background:rgba(255,255,255,.06);
+    color:#c3cfdf;background:rgba(255,255,255,.06);
     border:1px solid var(--line);border-radius:15px;cursor:pointer;touch-action:manipulation;
   }
   .ghost:active{background:rgba(255,255,255,.12)}
-  footer{text-align:center;color:#6f83a3;font-size:.74rem;padding:2px 0 6px}
+  footer{text-align:center;color:#7d8a9c;font-size:.875rem;padding:2px 0 6px}
+
+  /* a11y floor: no text under 14px, no control under 44px tall */
+  .setbtn,.setbtn .meta,.setbtn .sub,.setbtn .title{font-size:14px;line-height:1.4}
+  .setbtn .title{font-size:16px}
+  .back,.ghost,.next,.again,.opt{min-height:44px}
+  :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -201,7 +210,7 @@
 </div>
 
 <script>
-/* VOCAB-SELFTEST-BUILD-2026-12-15-E1 */
+/* VOCAB-SELFTEST-BUILD-2026-12-15-R1 */
 /* Each lesson/unit is one set. Add a new object here when he sends a new
    lesson: lesson, unit, and the pairs exactly as written in his book.
    The comprehensive exam is built from every set automatically. */
@@ -293,6 +302,399 @@ var SETS = [
       {w:"structural barrier", pos:"n", a:"عائق بنيوي - حاجز هيكلي",
        d:["حاجز مؤقت","عائق شخصي فقط","موضع التحكم - مركز التحكم"]}
     ]
+  },
+  {
+    id:"lesson4-5-unit1",
+    name:"امتحان ليسون ٤ و ٥ – يونت ١",
+    en:"Lessons 4 & 5 – Unit 1",
+    words:[
+      {w:"collectivist", pos:"adj", a:"جماعي / مؤمن بأهمية الجماعة",
+       d:["فردي / يميل إلى الفردية","حضري - متعلق بالمدينة","ريفي"]},
+      {w:"counseling", pos:"n", a:"الإرشاد النفسي",
+       d:["الإرشاد الدراسي","العلاج الدوائي","الإرشاد المالي"]},
+      {w:"decisive", pos:"adj", a:"حاسم - مؤثر في النتيجة",
+       d:["غير حاسم","متغير","موجه - مستهدف"]},
+      {w:"individualistic", pos:"adj", a:"فردي / يميل إلى الفردية",
+       d:["جماعي / مؤمن بأهمية الجماعة","ريفي","حضري - متعلق بالمدينة"]},
+      {w:"interact (ed)", pos:"v", a:"يتفاعل",
+       d:["يتصرف بمفرده","يرتب - يصنف","يستهدف"]},
+      {w:"rank (ed)", pos:"v", a:"يرتب - يصنف",
+       d:["يستهدف","يتفاعل","يقارن"]},
+      {w:"rural", pos:"adj", a:"ريفي",
+       d:["حضري - متعلق بالمدينة","جماعي / مؤمن بأهمية الجماعة","فردي / يميل إلى الفردية"]},
+      {w:"targeted", pos:"adj", a:"موجه - مستهدف",
+       d:["غير موجه","يرتب - يصنف","حاسم - مؤثر في النتيجة"]},
+      {w:"urban", pos:"adj", a:"حضري - متعلق بالمدينة",
+       d:["ريفي","جماعي / مؤمن بأهمية الجماعة","موجه - مستهدف"]},
+      {w:"variable", pos:"n", a:"متغير",
+       d:["ثابت","حاسم - مؤثر في النتيجة","موجه - مستهدف"]}
+    ]
+  },
+  {
+    id:"lesson1-unit2",
+    name:"امتحان ليسون ١ – يونت ٢",
+    en:"Lesson 1 – Unit 2",
+    words:[
+      {w:"addictive", pos:"adj", a:"مُسبِّب للإدمان",
+       d:["مُسبِّب للقلق","علاج للإدمان","غير ضار"]},
+      {w:"anxiety", pos:"n", a:"قلق",
+       d:["هدوء","إدمان","حدّ - قاعدة"]},
+      {w:"boundary", pos:"n", a:"حدّ - قاعدة",
+       d:["حدّ زمني فقط","تجاوز الحدود","قاعدة نحوية"]},
+      {w:"fulfilling", pos:"adj", a:"مُرضٍ - مُشبع",
+       d:["مُرهق","فارغ","مُقلق"]},
+      {w:"interfere (d)", pos:"v", a:"يتدخل - يعيق",
+       d:["يساعد","ينسحب","يتجاهل"]},
+      {w:"mindful", pos:"adj", a:"واعٍ - منتبه",
+       d:["غافل - غير منتبه","قلق","مُرهق"]},
+      {w:"replicate (d)", pos:"v", a:"ينسخ - يحاكي",
+       d:["يعيق","ينسحب","يقارن"]},
+      {w:"withdraw - withdrew - withdrawn", pos:"v", a:"ينسحب - يبتعد - يسحب",
+       d:["يتدخل - يعيق","ينسخ - يحاكي","يقترب"]}
+    ]
+  },
+  {
+    id:"lesson2-unit2",
+    name:"امتحان ليسون ٢ – يونت ٢",
+    en:"Lesson 2 – Unit 2",
+    words:[
+      {w:"arena", pos:"n", a:"مجال - ساحة - حلبة",
+       d:["بروفة - تدريب قبل العرض","مشاركة","ساحة مغلقة فقط"]},
+      {w:"authentic", pos:"adj", a:"حقيقي - أصيل",
+       d:["مزيف","معرفي - ذهني","مُبالغ فيه"]},
+      {w:"cognitive", pos:"adj", a:"معرفي - ذهني",
+       d:["جسدي","عاطفي","حقيقي - أصيل"]},
+      {w:"engagement", pos:"n", a:"الاندماج - مشاركة",
+       d:["انسحاب","بروفة - تدريب قبل العرض","مرونة"]},
+      {w:"flexibility", pos:"n", a:"مرونة",
+       d:["جمود","مشاركة","حقيقي - أصيل"]},
+      {w:"rehearsal", pos:"n", a:"بروفة - تدريب قبل العرض",
+       d:["أداء نهائي","مشاركة","مجال - ساحة - حلبة"]}
+    ]
+  },
+  {
+    id:"lesson3-unit2",
+    name:"امتحان ليسون ٣ – يونت ٢",
+    en:"Lesson 3 – Unit 2",
+    words:[
+      {w:"access", pos:"n", a:"إمكانية الوصول والاستفادة - صلاحية الدخول إلى",
+       d:["مهارة حياتية","مرونة","حدّ - قاعدة"]},
+      {w:"competitive", pos:"adj", a:"تنافسي",
+       d:["غير نشيط - خامل - كسول","نفسي - ذهني","حاسم - مؤثر في النتيجة"]},
+      {w:"enjoyment", pos:"n", a:"استمتاع",
+       d:["قلق","بروفة - تدريب قبل العرض","شعور بالإنجاز"]},
+      {w:"inactive", pos:"adj", a:"غير نشيط - خامل - كسول",
+       d:["تنافسي","مُرضٍ - مُشبع","متغير"]},
+      {w:"life skill", pos:"n", a:"مهارة حياتية",
+       d:["إمكانية الوصول والاستفادة - صلاحية الدخول إلى","بروفة - تدريب قبل العرض","موضع التحكم - مركز التحكم"]},
+      {w:"psychological", pos:"adj", a:"نفسي - ذهني",
+       d:["جسدي - بدني","تنافسي","استمتاع"]}
+    ]
+  },
+  {
+    id:"lesson4-5-unit2",
+    name:"امتحان ليسون ٤ و ٥ – يونت ٢",
+    en:"Lessons 4 & 5 – Unit 2",
+    words:[
+      {w:"achievement", pos:"n", a:"إنجاز",
+       d:["شعور بالإنجاز","بريق خافت","ضغطة بدال"]},
+      {w:"insist (ed) on", pos:"v", a:"يصر",
+       d:["يستمر - يواصل","يكافح - يناضل","ينسحب - يبتعد - يسحب"]},
+      {w:"keep going (= carry on)", pos:"phr", a:"يستمر - يواصل",
+       d:["يصر","يمضي ببطء","ينسحب - يبتعد - يسحب"]},
+      {w:"pedal stroke", pos:"n", a:"ضغطة بدال",
+       d:["شعور - إحساس","إنجاز","بريق خافت"]},
+      {w:"sense", pos:"n", a:"شعور - إحساس",
+       d:["شعور بالإنجاز","ضغطة بدال","يلمع بخفوت - بريق خافت"]},
+      {w:"sense of achievement", pos:"n", a:"شعور بالإنجاز",
+       d:["إنجاز","ضغطة بدال","بريق خافت"]},
+      {w:"shimmer (ed)", pos:"v-n", a:"يلمع بخفوت - بريق خافت",
+       d:["يمضي ببطء","يكافح - يناضل","يصر"]},
+      {w:"struggle (d)", pos:"v", a:"يكافح - يناضل",
+       d:["يلمع بخفوت - بريق خافت","يمضي ببطء","يستمر - يواصل"]},
+      {w:"struggle to keep up", pos:"phr", a:"يكافح لمجاراة الآخرين",
+       d:["يكافح - يناضل","يصر","إنجاز"]},
+      {w:"wear on", pos:"phr. v", a:"يمضي ببطء",
+       d:["يستمر - يواصل","ينسحب - يبتعد - يسحب","ضغطة بدال"]}
+    ]
+  },
+  {
+    id:"lesson1-unit3",
+    name:"امتحان ليسون ١ – يونت ٣",
+    en:"Lesson 1 – Unit 3",
+    words:[
+      {w:"accumulated", pos:"adj", a:"متراكم",
+       d:["منقوش - محفور","مرمز - مشفر","ضخم - هائل"]},
+      {w:"devotion", pos:"n", a:"تفان - إخلاص",
+       d:["متراكم","ممثل - نائب","ضخم - هائل"]},
+      {w:"encoded", pos:"adj", a:"مرمز - مشفر",
+       d:["منقوش - محفور","متراكم","تفان - إخلاص"]},
+      {w:"inscribed", pos:"adj", a:"منقوش - محفور",
+       d:["مرمز - مشفر","متراكم","ممثل - نائب"]},
+      {w:"massive", pos:"adj", a:"ضخم - هائل",
+       d:["متراكم","منقوش - محفور","تفان - إخلاص"]},
+      {w:"ram-headed sphinx", pos:"n", a:"أبو الهول برأس كبش",
+       d:["ممثل - نائب","منقوش - محفور","ضخم - هائل"]},
+      {w:"representative", pos:"n", a:"ممثل - نائب",
+       d:["أبو الهول برأس كبش","تفان - إخلاص","مرمز - مشفر"]}
+    ]
+  },
+  {
+    id:"lesson2-unit3",
+    name:"امتحان ليسون ٢ – يونت ٣",
+    en:"Lesson 2 – Unit 3",
+    words:[
+      {w:"accessible", pos:"adj", a:"في متناول الجميع",
+       d:["قطعة أثرية","أمين متحف","متعدد اللغات"]},
+      {w:"artifact", pos:"n", a:"قطعة أثرية",
+       d:["الأسرة الحاكمة","في متناول الجميع","الصون - الحفاظ"]},
+      {w:"chronological", pos:"adj", a:"زمني - تسلسلي",
+       d:["متعدد اللغات","قطعة أثرية","الانتقاء والتنظيم والعرض بعناية"]},
+      {w:"conservation", pos:"n", a:"الصون - الحفاظ",
+       d:["الأسرة الحاكمة","زمني - تسلسلي","أمين متحف"]},
+      {w:"curator", pos:"n", a:"أمين متحف",
+       d:["الانتقاء والتنظيم والعرض بعناية","قطعة أثرية","الصون - الحفاظ"]},
+      {w:"curation", pos:"n", a:"الانتقاء والتنظيم والعرض بعناية",
+       d:["أمين متحف","الصون - الحفاظ","زمني - تسلسلي"]},
+      {w:"dynasty", pos:"n", a:"الأسرة الحاكمة",
+       d:["قطعة أثرية","في متناول الجميع","متعدد اللغات"]},
+      {w:"multilingual", pos:"adj", a:"متعدد اللغات",
+       d:["زمني - تسلسلي","في متناول الجميع","أمين متحف"]}
+    ]
+  },
+  {
+    id:"lesson3-unit3",
+    name:"امتحان ليسون ٣ – يونت ٣",
+    en:"Lesson 3 – Unit 3",
+    words:[
+      {w:"claim", pos:"n", a:"ادعاء / رأي",
+       d:["حنين للماضي","فخر","أولوية"]},
+      {w:"consistently", pos:"adv", a:"باستمرار / بثبات",
+       d:["بشكل عشوائي","حنين للماضي","يعطي الأولوية"]},
+      {w:"media literacy", pos:"n", a:"الوعي الإعلامي",
+       d:["ادعاء / رأي","هام - ذو مغزى","يتحقق من"]},
+      {w:"nostalgia", pos:"n", a:"حنين للماضي",
+       d:["فخر","أولوية","الوعي الإعلامي"]},
+      {w:"pride", pos:"n", a:"فخر",
+       d:["حنين للماضي","ادعاء / رأي","أولوية"]},
+      {w:"priority", pos:"n", a:"أولوية",
+       d:["يعطي الأولوية","فخر","الوعي الإعلامي"]},
+      {w:"prioritize (d)", pos:"v", a:"يعطي الأولوية",
+       d:["أولوية","يتحقق من","باستمرار / بثبات"]},
+      {w:"significant", pos:"adj", a:"هام - ذو مغزى",
+       d:["ادعاء / رأي","فخر","باستمرار / بثبات"]},
+      {w:"verify (ied)", pos:"v", a:"يتحقق من",
+       d:["يعطي الأولوية","هام - ذو مغزى","ادعاء / رأي"]}
+    ]
+  },
+  {
+    id:"lesson4-5-unit3",
+    name:"امتحان ليسون ٤ و ٥ – يونت ٣",
+    en:"Lessons 4 & 5 – Unit 3",
+    words:[
+      {w:"accuracy", pos:"n", a:"دقة",
+       d:["توثيق","صحافة المواطن","تنقيب"]},
+      {w:"citizen journalism", pos:"n", a:"صحافة المواطن",
+       d:["توثيق","دقة","مغمور بالماء"]},
+      {w:"documentation", pos:"n", a:"توثيق",
+       d:["موثق","دقة","تنقيب"]},
+      {w:"documented", pos:"adj", a:"موثق",
+       d:["توثيق","مدهش / ملحوظ","هش / قابل للكسر"]},
+      {w:"excavation", pos:"n", a:"تنقيب",
+       d:["توثيق","مغمور بالماء","دقة"]},
+      {w:"fragile", pos:"adj", a:"هش / قابل للكسر",
+       d:["مغمور بالماء","مدهش / ملحوظ","دقة"]},
+      {w:"remarkable", pos:"adj", a:"مدهش / ملحوظ",
+       d:["هش / قابل للكسر","مغمور بالماء","صحافة المواطن"]},
+      {w:"submerged", pos:"adj", a:"مغمور بالماء",
+       d:["تنقيب","هش / قابل للكسر","موثق"]}
+    ]
+  },
+  {
+    id:"lesson1-unit4",
+    name:"امتحان ليسون ١ – يونت ٤",
+    en:"Lesson 1 – Unit 4",
+    words:[
+      {w:"confusion", pos:"n", a:"التباس - ارتباك",
+       d:["تخزين","كرم","تفضيل"]},
+      {w:"generosity", pos:"n", a:"كرم",
+       d:["التباس - ارتباك","توصية - اقتراح","انتماء"]},
+      {w:"leftover", pos:"n", a:"طعام متبقٍ",
+       d:["تخزين","كرم","شعار"]},
+      {w:"storage", pos:"n", a:"تخزين",
+       d:["طعام متبقٍ","كرم","تفضيل"]},
+      {w:"recommendation", pos:"n", a:"توصية - اقتراح",
+       d:["تخزين","كرم","تركيز"]},
+      {w:"reduce (d)", pos:"v", a:"يُقَلِّل - يُخفض",
+       d:["يقاوم","يمرر المحتوى","بشكل ملحوظ"]},
+      {w:"significantly", pos:"adv", a:"بشكل ملحوظ",
+       d:["يُقَلِّل - يُخفض","كرم","تخزين"]}
+    ]
+  },
+  {
+    id:"lesson2-unit4",
+    name:"امتحان ليسون ٢ – يونت ٤",
+    en:"Lesson 2 – Unit 4",
+    words:[
+      {w:"belonging", pos:"n", a:"انتماء",
+       d:["ولاء","شعار","تفضيل"]},
+      {w:"brand", pos:"n", a:"علامة تجارية",
+       d:["شعار","انتماء","تخزين"]},
+      {w:"logo", pos:"n", a:"شعار",
+       d:["علامة تجارية","ولاء","انتماء"]},
+      {w:"loyalty", pos:"n", a:"ولاء",
+       d:["انتماء","تفضيل","شعار"]},
+      {w:"preference", pos:"n", a:"تفضيل",
+       d:["انتماء","ولاء","كرم"]},
+      {w:"resist (ed)", pos:"v", a:"يقاوم",
+       d:["يُقَلِّل - يُخفض","يمرر المحتوى","يعطي الأولوية"]}
+    ]
+  },
+  {
+    id:"lesson3-unit4",
+    name:"امتحان ليسون ٣ – يونت ٤",
+    en:"Lesson 3 – Unit 4",
+    words:[
+      {w:"app (= application)", pos:"n", a:"تطبيق",
+       d:["تركيز","إشعار - تنبيه","شعار"]},
+      {w:"concentration", pos:"n", a:"تركيز",
+       d:["إشعار - تنبيه","تطبيق","انتماء"]},
+      {w:"notification", pos:"n", a:"إشعار - تنبيه",
+       d:["تركيز","تطبيق","تخزين"]},
+      {w:"scroll (ed)", pos:"v", a:"يمرر المحتوى",
+       d:["يقاوم","يُقَلِّل - يُخفض","يعطي الأولوية"]}
+    ]
+  },
+  {
+    id:"lesson4-5-unit4",
+    name:"امتحان ليسون ٤ و ٥ – يونت ٤",
+    en:"Lessons 4 & 5 – Unit 4",
+    words:[
+      {w:"aversion", pos:"n", a:"تجنُّب",
+       d:["خسارة","خدعة","عدّ تنازلي"]},
+      {w:"countdown", pos:"n", a:"عدّ تنازلي",
+       d:["تجنُّب","إلحاح - استعجال","خدعة"]},
+      {w:"fall (fell – fallen) for", pos:"v", a:"ينخدع بـ",
+       d:["يشتري","يقاوم","يتحقق من"]},
+      {w:"loss", pos:"n", a:"خسارة",
+       d:["تجنُّب الخسارة","تجنُّب","خدعة"]},
+      {w:"loss aversion", pos:"n", a:"تجنُّب الخسارة",
+       d:["خسارة","تجنُّب","إلحاح - استعجال"]},
+      {w:"purchase (d)", pos:"v", a:"يشتري",
+       d:["ينخدع بـ","يقاوم","يُقَلِّل - يُخفض"]},
+      {w:"trick", pos:"n", a:"خدعة",
+       d:["عدّ تنازلي","خسارة","إلحاح - استعجال"]},
+      {w:"urgency", pos:"n", a:"إلحاح - استعجال",
+       d:["خدعة","خسارة","تجنُّب"]}
+    ]
+  },
+  {
+    id:"lesson1-unit5",
+    name:"امتحان ليسون ١ – يونت ٥",
+    en:"Lesson 1 – Unit 5",
+    words:[
+      {w:"acidification", pos:"n", a:"تحمُّض - تحميض",
+       d:["تنوّع حيوي","فقدان اللون (وتحوله إلى الأبيض)","شدة"]},
+      {w:"alarming", pos:"adj", a:"مُرعب - مُقلق",
+       d:["مُعدّل مُقلق","خصب","تهديد"]},
+      {w:"alarming rate", pos:"n", a:"مُعدّل مُقلق",
+       d:["مُرعب - مُقلق","معدل - نسبة","إعصار"]},
+      {w:"biodiversity", pos:"n", a:"تنوّع حيوي",
+       d:["تحمُّض - تحميض","إجماع / اتفاق عام","كسر - جزء صغير"]},
+      {w:"bleaching", pos:"n", a:"فقدان اللون (وتحوله إلى الأبيض)",
+       d:["تنوّع حيوي","تحمُّض - تحميض","شدة"]},
+      {w:"consensus", pos:"n", a:"إجماع / اتفاق عام",
+       d:["تهديد","تنوّع حيوي","كسر - جزء صغير"]},
+      {w:"fertile", pos:"adj", a:"خصب",
+       d:["مُرعب - مُقلق","معدل - نسبة","شدة"]},
+      {w:"fraction", pos:"n", a:"كسر - جزء صغير",
+       d:["معدل - نسبة","شدة","إعصار"]},
+      {w:"hurricane", pos:"n", a:"إعصار",
+       d:["شدة","تهديد","خصب"]},
+      {w:"intensity", pos:"n", a:"شدة",
+       d:["معدل - نسبة","إعصار","مُعدّل مُقلق"]},
+      {w:"rate", pos:"n", a:"معدل - نسبة",
+       d:["شدة","كسر - جزء صغير","مُعدّل مُقلق"]},
+      {w:"threat", pos:"n", a:"تهديد",
+       d:["إعصار","خصب","إجماع / اتفاق عام"]}
+    ]
+  },
+  {
+    id:"lesson2-unit5",
+    name:"امتحان ليسون ٢ – يونت ٥",
+    en:"Lesson 2 – Unit 5",
+    words:[
+      {w:"achievable", pos:"adj", a:"قابل للتحقيق",
+       d:["اقتصادي","متجدد","قابل للتخزين"]},
+      {w:"advocate (d)", pos:"v", a:"يدافع عن - يؤيد",
+       d:["يخفف من - يحد من","يشتري","يقاوم"]},
+      {w:"battery storage", pos:"n", a:"تخزين البطاريات",
+       d:["استثمار","مصادر الطاقة المتجددة","التقطع - عدم الاستمرارية"]},
+      {w:"economic", pos:"adj", a:"اقتصادي",
+       d:["كهرومائي","متجدد","قابل للتحقيق"]},
+      {w:"hydroelectric", pos:"adj", a:"كهرومائي",
+       d:["اقتصادي","وقود أحفوري","متجدد"]},
+      {w:"mitigate (d)", pos:"v", a:"يخفف من - يحد من",
+       d:["يدافع عن - يؤيد","يشتري","يقاوم"]},
+      {w:"fossil fuel", pos:"n", a:"وقود أحفوري",
+       d:["مصادر الطاقة المتجددة","تخزين البطاريات","استثمار"]},
+      {w:"intermittency", pos:"n", a:"التقطع - عدم الاستمرارية",
+       d:["استثمار","تخزين البطاريات","متجدد"]},
+      {w:"investment", pos:"n", a:"استثمار",
+       d:["تخزين البطاريات","التقطع - عدم الاستمرارية","مصادر الطاقة المتجددة"]},
+      {w:"renewable", pos:"adj", a:"متجدد",
+       d:["اقتصادي","وقود أحفوري","قابل للتحقيق"]},
+      {w:"renewables", pos:"n", a:"مصادر الطاقة المتجددة",
+       d:["وقود أحفوري","استثمار","متجدد"]}
+    ]
+  },
+  {
+    id:"lesson3-unit5",
+    name:"امتحان ليسون ٣ – يونت ٥",
+    en:"Lesson 3 – Unit 5",
+    words:[
+      {w:"awareness", pos:"n", a:"وعي",
+       d:["كفاءة","انبعاث","مبادرة"]},
+      {w:"efficiency", pos:"n", a:"كفاءة",
+       d:["وعي","استدامة","انبعاث"]},
+      {w:"emission", pos:"n", a:"انبعاث",
+       d:["وعي","إعادة تدوير","مبادرة"]},
+      {w:"initiative", pos:"n", a:"مبادرة",
+       d:["استدامة","انبعاث","كفاءة"]},
+      {w:"recycling", pos:"n", a:"إعادة تدوير",
+       d:["استدامة","مبادرة","وعي"]},
+      {w:"sustainability", pos:"n", a:"استدامة",
+       d:["إعادة تدوير","كفاءة","انبعاث"]}
+    ]
+  },
+  {
+    id:"lesson4-5-unit5",
+    name:"امتحان ليسون ٤ و ٥ – يونت ٥",
+    en:"Lessons 4 & 5 – Unit 5",
+    words:[
+      {w:"affordable", pos:"adj", a:"ميسور التكلفة - في المتناول",
+       d:["لا يُنسى","مُتموضع - مُتمركز","بسرعة"]},
+      {w:"commitment", pos:"n", a:"التزام",
+       d:["عزيمة - إصرار","ابتكار","مشارك"]},
+      {w:"determination", pos:"n", a:"عزيمة - إصرار",
+       d:["التزام","مبتكر","بشكل مُميَّز"]},
+      {w:"innovation", pos:"n", a:"ابتكار",
+       d:["مبتكر","التزام","مشارك"]},
+      {w:"innovator", pos:"n", a:"مبتكر",
+       d:["ابتكار","مشارك","عزيمة - إصرار"]},
+      {w:"memorable", pos:"adj", a:"لا يُنسى",
+       d:["ميسور التكلفة - في المتناول","في موقع مميز","بسرعة"]},
+      {w:"participant", pos:"n", a:"مشارك",
+       d:["مبتكر","التزام","مُتموضع - مُتمركز"]},
+      {w:"positioned", pos:"adj", a:"مُتموضع - مُتمركز",
+       d:["في موقع مميز","مشارك","لا يُنسى"]},
+      {w:"rapidly", pos:"adv", a:"بسرعة",
+       d:["بشكل مُميَّز","ميسور التكلفة - في المتناول","في موقع مميز"]},
+      {w:"specially", pos:"adv", a:"بشكل مُميَّز",
+       d:["بسرعة","في موقع مميز","التزام"]},
+      {w:"specially positioned", pos:"adj", a:"في موقع مميز",
+       d:["مُتموضع - مُتمركز","بشكل مُميَّز","بسرعة"]}
+    ]
   }
 ];
 
@@ -304,6 +706,7 @@ function arNum(n){
 }
 
 function examName(s){
+  if(s.name){ return s.name; }
   return 'امتحان ليسون ' + arNum(s.lesson) + ' – يونت ' + arNum(s.unit);
 }
 
