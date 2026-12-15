@@ -1194,6 +1194,7 @@ function recordAnswer(key, ok, mode){
 }
 function recordExam(key, sc, total){
   var e = PROGRESS.exams[key] || {best:0, total:total, plays:0};
+  e.prevBest = e.best;
   e.plays++;
   e.total = total;
   if(sc > e.best){ e.best = sc; }
@@ -2181,7 +2182,7 @@ function examReport(){
   html += '<div class="statrow"><span>درجتك</span><b>' + arNum(pct) + ' من ١٠٠ · ' + gradeOf(pct) + '</b></div>';
   html += '<div class="statrow"><span>الوقت</span><b>' + fmtClock(secs) + '</b></div>';
   html += '<div class="statrow"><span>المحاولة</span><b>رقم ' + arNum(ea.plays) + '</b></div>';
-  if(ea.best){ html += '<div class="statrow"><span>أحسن درجة قبل كده</span><b>' + arNum(ea.best) + ' من ' + arNum(ea.total) + '</b></div>'; }
+  if(ea.plays > 1 && ea.prevBest){ html += '<div class="statrow"><span>أحسن درجة قبل كده</span><b>' + arNum(ea.prevBest) + ' من ' + arNum(ea.total) + '</b></div>'; }
   html += '</div>';
   return html;
 }
