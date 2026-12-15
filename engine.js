@@ -6,7 +6,7 @@
   "use strict";
 
   var KEY = 'bac-profile-v1';
-  var BUILD = 'BAC-ENGINE-BUILD-2026-12-16-06';
+  var BUILD = 'BAC-ENGINE-BUILD-2026-12-16-07';
 
   /* المواد الأساسية في كل المسارات — مصدر واحد. */
   var CORE = [
@@ -17,7 +17,8 @@
 
   /* المواد الاختيارية اللي بقى ليها تدريبات جاهزة — المفتاح هو id المادة الاختيارية. */
   var PAIR_READY = {
-    chem: { ready: true, href: 'chemistry.html' }
+    chem: { ready: true, href: 'chemistry.html' },
+    prog: { ready: true, href: 'prog.html' }
   };
 
   var T = window.TRACK;
@@ -104,7 +105,7 @@
         + '<span class="sm">' + (b ? 'أحسن نتيجة في الشامل: ' + arNum(b.best) + ' من ' + arNum(b.total) : 'لسه مابدأتش الشامل') + '</span>';
     } else if (s.id === 'ar') {
       sub = '<span class="sm">تدريبات المفردات · وحدة وحدة</span>';
-    } else if (s.id === 'hist' || s.id === 'chem') {
+    } else if (s.id === 'hist' || s.id === 'chem' || s.id === 'prog') {
       sub = '<span class="sm">تدريبات على المنهج · وحدة وحدة</span>';
     }
     return '<a class="row" href="#' + s.id + '"><span><span class="ttl">' + s.name + '</span>' + sub + '</span>' + chip + '</a>';
