@@ -4,7 +4,7 @@
 (function () {
   "use strict";
 
-  var BUILD = 'BAC-DRILLS-BUILD-2026-12-16-02';
+  var BUILD = 'BAC-DRILLS-BUILD-2026-12-16-03';
   var KEY = 'bac-drill-v1';
   var PART = 30;
 
@@ -71,7 +71,13 @@
     return out;
   }
   function partCount(unit) {
-    return Math.max(1, Math.round(unit.items.length / PART));
+    /* أقرب عدد أجزاء بتخلّي الجزء حوالي PART، من غير ما يبقى الجزء أكبر بكتير */
+    var n = unit.items.length, best = 1, bestGap = Math.abs(n - PART);
+    for (var k = 2; k <= Math.ceil(n / PART) + 1; k++) {
+      var gap = Math.abs(n / k - PART);
+      if (gap < bestGap) { bestGap = gap; best = k; }
+    }
+    return best;
   }
   function partSize(unit) {
     return Math.ceil(unit.items.length / partCount(unit));
