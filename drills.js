@@ -4,7 +4,7 @@
 (function () {
   "use strict";
 
-  var BUILD = 'BAC-DRILLS-BUILD-2026-12-16-03';
+  var BUILD = 'BAC-DRILLS-BUILD-2026-12-16-04';
   var KEY = 'bac-drill-v1';
   var PART = 30;
 
@@ -105,7 +105,8 @@
       var pct = Math.round(d / total * 100);
       h += '<button class="unit" type="button" data-unit="' + i + '">'
         + '<span class="top"><span class="ttl">' + u.name + '</span>'
-        + '<span class="cnt">' + arNum(d) + ' من ' + arNum(total) + '</span></span>'
+        + '<span class="cnt"><b>' + arNum(d) + '</b> من ' + arNum(total)
+        + '<span class="pc' + (rest === 0 ? ' full' : '') + '">' + arNum(pct) + '٪</span></span></span>'
         + '<span class="bar"><i style="width:' + pct + '%"></i></span>'
         + '<span class="sub">' + (rest === 0
           ? 'خلصت أسئلة الوحدة'
