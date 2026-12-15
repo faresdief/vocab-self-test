@@ -264,6 +264,8 @@ footer{color:#6b7488}
 .unitblock{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
 .unithead{font-size:16px;font-weight:800;color:#1b2a5e;margin-bottom:6px}
 .unitline{display:flex;justify-content:space-between;font-size:14px;color:var(--dim)}
+.bcount{font-size:18px;font-weight:800;letter-spacing:.3px}
+.bsum{font-size:15px;font-weight:800;color:var(--txt);direction:ltr;unicode-bidi:isolate}
 .scoreline{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:8px 0;border-bottom:1px dashed rgba(15,23,42,.10)}
 .scoreline:last-child{border-bottom:0}
 .sl-name{color:var(--txt);font-weight:600}
@@ -1844,12 +1846,12 @@ function renderTrack(){
     var r = rows[i];
     html += '<div class="unitblock">'
          +  '<div class="unitline"><span>' + r.label + ' · ' + r.hint + '</span>'
-         +  '<span style="color:' + r.color + ';font-weight:800">' + arNum(r.v) + ' من ' + arNum(total) + '</span></div>'
+         +  '<span class="bcount" style="color:' + r.color + '">' + arNum(r.v) + ' من ' + arNum(total) + ' · ' + arNum(pct(r.v, total)) + '٪</span></div>'
          +  meter(pct(r.v, total))
          +  '</div>';
   }
 
-  html += '<div class="note" id="buckettotal">المجموع ' + arNum(n.solid + n.learning + n.weak + n.fresh) + ' كلمة · كل كلمة في المنهج في خانة واحدة</div>';
+  html += '<div class="note" id="buckettotal">المجموع <span class="bsum">' + arNum(n.solid) + ' + ' + arNum(n.learning) + ' + ' + arNum(n.weak) + ' + ' + arNum(n.fresh) + ' = ' + arNum(n.solid + n.learning + n.weak + n.fresh) + '</span> · كل كلمة في المنهج في خانة واحدة</div>';
   html += '<div class="unitblock"><div class="unithead">أضعف عشر كلمات</div>';
   if(!weak.length){
     html += '<div class="note">لسه مفيش كلمات جربتها. أول ما تحل أي امتحان هتظهر هنا.</div>';
