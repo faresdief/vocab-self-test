@@ -78,6 +78,12 @@
   .panel .x{width:44px;height:44px;border-radius:999px;border:1.5px solid #b9c1ea;background:#fff;
     color:#2f3a8f;font-size:1.15rem;font-weight:800;cursor:pointer;line-height:1}
   .panel p{margin:0;font-size:.9375rem;line-height:1.75;color:#243049;font-weight:600}
+  .missed{margin-top:14px;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:#fbfcfe}
+  .missed .mtitle{font-size:.875rem;font-weight:800;color:#55607a;letter-spacing:.3px;text-transform:uppercase}
+  .missed ul{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+  .missed li{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .missed .mw{font-weight:800;font-size:1rem;color:#0f172a;direction:rtl}
+  .missed .mm{font-size:.9375rem;color:#55607a;direction:rtl;text-align:right}
   button:focus-visible,a:focus-visible{outline:3px solid #4a5bd0;outline-offset:3px}
   @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -99,6 +105,7 @@
   var qi = 0;
   var hit = 0;
   var answeredNow = 0;
+  var missed = [];
 
   function load(){
     try{
@@ -181,7 +188,7 @@
     var rest = left(u);
     if(!rest.length){ return; }
     queue = rest.slice(0, PART);
-    qi = 0; hit = 0;
+    qi = 0; hit = 0; missed = [];
     view = 'drill';
     renderQ();
   }
@@ -225,7 +232,7 @@
     st.answered[item.id] = { ok: ok, ts: Date.now() };
     save(st);
     answeredNow++;
-    if(ok){ hit++; }
+    if(ok){ hit++; } else { missed.push({ t: item.t, c: item.c }); }
     var fb = document.getElementById('fb');
     var last = (qi === queue.length - 1);
     fb.innerHTML = '<div class="fb ' + (ok ? 'ok' : 'no') + '">'
@@ -259,21 +266,31 @@
     renderQ();
   }
 
-  /* ---------- نهاية الجزء ---------- */
+  /* ---------- نهاية الجزء: شاشة إنجليزي ---------- */
   function renderPartDone(){
     view = 'partdone';
     var u = UNITS[unitIdx];
     var rest = left(u);
-    var h = '<div class="card">';
-    h += '<h1>خلصت جزء ' + arNum(partNo(u)) + '</h1>';
-    h += '<p class="lead">' + u.name + ' · جبت ' + arNum(hit) + ' من ' + arNum(queue.length) + ' صح.</p>';
+    var perfect = (missed.length === 0);
+    var h = '<div class="card" dir="ltr" style="text-align:left">';
+    h += '<h1 style="font-size:1.35rem">' + (perfect ? 'Perfect run!' : 'Part done!') + '</h1>';
+    h += '<p class="lead">' + (perfect
+      ? 'You answered all ' + queue.length + ' questions right.'
+      : 'You got ' + hit + ' of ' + queue.length + ' right.') + '</p>';
+    if(!perfect){
+      h += '<div class="missed"><div class="mtitle">What you got wrong</div><ul>';
+      for(var i=0;i<missed.length;i++){
+        h += '<li><span class="mw">' + missed[i].t + '</span><span class="mm">' + missed[i].c + '</span></li>';
+      }
+      h += '</ul></div>';
+    }
     h += '<div style="margin-top:14px" class="list">';
     if(rest.length){
-      h += '<button class="next" type="button" id="again">الجزء اللي بعده · ' + arNum(Math.min(rest.length, PART)) + ' سؤال</button>';
+      h += '<button class="next" type="button" id="again">Next part · ' + Math.min(rest.length, PART) + ' questions</button>';
     }else{
-      h += '<div class="fb ok">خلصت كل أسئلة الوحدة دي · ' + arNum(u.items.length) + ' سؤال</div>';
+      h += '<div class="fb ok" style="text-align:center">Unit complete · ' + u.items.length + ' questions</div>';
     }
-    h += '<button class="next ghost" type="button" id="back">رجوع للوحدات</button>';
+    h += '<button class="next ghost" type="button" id="back">Back to units</button>';
     h += '</div></div>';
     root.innerHTML = h;
     var again = document.getElementById('again');
