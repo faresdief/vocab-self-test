@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b1220">
-<meta name="build" content="VOCAB-SELFTEST-BUILD-2026-12-15-E1">
+<meta name="build" content="VOCAB-SELFTEST-BUILD-2026-12-15-F1">
 <title>امتحانات المفردات · Key Vocabulary</title>
-<!-- VOCAB-SELFTEST-BUILD-2026-12-15-E1 -->
+<!-- VOCAB-SELFTEST-BUILD-2026-12-15-F1 -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -307,6 +307,10 @@ footer{color:#6b7488}
 .dictrow[hidden],.dictgroup[hidden],.unithead[hidden]{display:none}
 .setbtn.quick{background:linear-gradient(135deg,#eef1fb,#e9f3fa);border-color:#4a5bd0}
 .setbtn.quick .title{color:#1b2a5e}
+.setbtn.due{background:linear-gradient(135deg,#e9f6ee,#eef1fb);border-color:#0f7a4f}
+.setbtn.due .title{color:#0b4f38}
+.setbtn.due .cnt{color:#0b4f38;background:#e6f5ec;border:1px solid #b9ddc9}
+.note.due{background:#f2faf6;border-color:#b9ddc9}
 </style>
 
 </head>
@@ -863,6 +867,7 @@ function wordCountLabel(n){
 function pillCount(){
   var exams = SETS.length + (allWords().length ? 1 : 0) + (allWords().length ? 1 : 0);
   if(mistakeWords().length){ exams++; }
+  if(srsDue().length){ exams++; }
   if(exams === 1){ return 'امتحان واحد'; }
   if(exams === 2){ return 'امتحانين'; }
   if(exams <= 10){ return arNum(exams) + ' امتحانات'; }
@@ -882,8 +887,10 @@ function storeSet(k,v){
   try{ window.localStorage.setItem(k, JSON.stringify(v)); }
   catch(e){ memStore[k] = v; }
 }
+var KEY_S = 'vocab-srs-v1';
 var MISTAKES = storeGet(KEY_M) || {};
 var PROGRESS = storeGet(KEY_P) || {words:{}, exams:{}};
+var SRS = storeGet(KEY_S) || {};
 if(!PROGRESS.words){ PROGRESS.words = {}; }
 if(!PROGRESS.exams){ PROGRESS.exams = {}; }
 
@@ -954,6 +961,7 @@ function recordAnswer(key, ok, mode){
   }
   storeSet(KEY_P, PROGRESS);
   storeSet(KEY_M, MISTAKES);
+  srsAnswer(key, ok);
 }
 function recordExam(key, sc, total){
   var e = PROGRESS.exams[key] || {best:0, total:total, plays:0};
@@ -962,6 +970,83 @@ function recordExam(key, sc, total){
   if(sc > e.best){ e.best = sc; }
   PROGRESS.exams[key] = e;
   storeSet(KEY_P, PROGRESS);
+}
+
+/* ===== spaced repetition ===== */
+var SRS_LADDER = [3,7,16,35,75,160];   /* days after a right answer */
+var SRS_RESET = 1;                     /* days after a wrong answer */
+var SRS_CAP = 20;                      /* words in one due sitting */
+var AR_MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو',
+                 'يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+
+function dayKey(d){
+  var x = d ? new Date(d) : new Date();
+  var m = x.getMonth() + 1, dd = x.getDate();
+  return x.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (dd < 10 ? '0' : '') + dd;
+}
+function addDays(n){
+  var d = new Date();
+  d.setHours(12,0,0,0);
+  d.setDate(d.getDate() + n);
+  return d;
+}
+function dueLabel(k){
+  var today = dayKey();
+  if(k === today){ return 'النهاردة'; }
+  var a = new Date(today + 'T12:00:00');
+  var b = new Date(k + 'T12:00:00');
+  var diff = Math.round((b - a) / 86400000);
+  if(diff === 1){ return 'بكرة'; }
+  if(diff === 2){ return 'بعد يومين'; }
+  if(diff > 2 && diff <= 10){ return 'بعد ' + arNum(diff) + ' أيام'; }
+  var parts = k.split('-');
+  return 'يوم ' + arNum(parseInt(parts[2],10)) + ' ' + AR_MONTHS[parseInt(parts[1],10) - 1];
+}
+function srsAnswer(key, ok){
+  if(!BY_KEY[key]){ return; }
+  var e = SRS[key] || {iv:0, due:'', n:0};
+  if(ok){
+    var next = SRS_LADDER[0];
+    for(var i=0;i<SRS_LADDER.length;i++){
+      if(e.iv >= SRS_LADDER[i]){ next = SRS_LADDER[Math.min(i+1, SRS_LADDER.length-1)]; }
+    }
+    e.iv = next;
+  } else {
+    e.iv = SRS_RESET;
+  }
+  e.due = dayKey(addDays(e.iv));
+  e.n = (e.n || 0) + 1;
+  e.last = (new Date()).getTime();
+  SRS[key] = e;
+  storeSet(KEY_S, SRS);
+}
+function srsDue(){
+  var today = dayKey();
+  var out = [];
+  for(var k in SRS){
+    if(BY_KEY[k] && SRS[k].due && SRS[k].due <= today){ out.push({rec:BY_KEY[k], due:SRS[k].due}); }
+  }
+  out.sort(function(a,b){ return a.due < b.due ? -1 : (a.due > b.due ? 1 : 0); });
+  return out;
+}
+function srsNextDue(){
+  var best = null;
+  for(var k in SRS){
+    if(SRS[k].due && (!best || SRS[k].due < best)){ best = SRS[k].due; }
+  }
+  return best;
+}
+function srsStateLabel(key){
+  var e = SRS[key];
+  if(!e || !e.due){ return 'لسه مابدأتش'; }
+  if(e.due <= dayKey()){ return 'مستحقة النهاردة'; }
+  return dueLabel(e.due);
+}
+function srsSession(){
+  var d = srsDue();
+  var words = [];
+  for(var i=0;i<d.length && i<SRS_CAP;i++){ words.push(d[i].rec); }
+  return words;
 }
 
 function pickVoice(){
@@ -994,6 +1079,24 @@ function renderHome(){
   html += '<h1>اختار الامتحان</h1>';
   html += '<p>كل امتحان لوحده على اللي ذاكرته، وفي الآخر امتحان شامل على المنهج كله.</p>';
   html += '<div class="sets">';
+
+  var dueList = srsDue();
+  var nextDue = srsNextDue();
+  if(dueList.length){
+    html += '<button class="setbtn due" type="button" data-exam="due">'
+         +  '<span class="meta">'
+         +  '<span class="title">مراجعة النهاردة</span>'
+         +  '<span class="sub">' + (dueList.length > SRS_CAP
+                ? 'spaced repetition · أول ' + arNum(SRS_CAP) + ' من ' + arNum(dueList.length)
+                : 'spaced repetition · الكلمات اللي مستحقة') + '</span>'
+         +  '</span>'
+         +  '<span class="cnt">' + wordCountLabel(dueList.length) + '</span>'
+         +  '</button>';
+  } else {
+    html += '<div class="note due">مفيش كلمات مستحقة النهاردة.'
+         +  (nextDue ? ' أقرب كلمة هترجع ' + dueLabel(nextDue) + '.' : ' أول ما تحل أي امتحان هجدول لك المراجعة.')
+         +  '</div>';
+  }
 
   if(mlist.length){
     html += '<button class="setbtn review" type="button" data-exam="review">'
@@ -1063,6 +1166,14 @@ function renderHome(){
           title:'مراجعة الغلط',
           sub:'الكلمات اللي غلطت فيها بس',
           words: mistakeWords()
+        });
+      } else if(v === 'due'){
+        startExam({
+          key:'due',
+          mode:'due',
+          title:'مراجعة النهاردة',
+          sub:'spaced repetition',
+          words: srsSession()
         });
       } else if(v === 'quick'){
         startExam({
@@ -1334,6 +1445,7 @@ function openInfo(rec){
     + '<div class="mtop"><span class="pos">' + rec.pos + '</span></div>'
     + '<div class="mmean">' + rec.a + '</div>'
     + '<div class="mplace">' + rec.place + '</div>'
+    + '<div class="mplace">المراجعة: ' + srsStateLabel(rec.__key) + '</div>'
     + '<div class="macts">'
     + '<button class="iconbtn" type="button" id="msay" aria-label="اسمع الكلمة">▶</button>'
     + '<button class="ghost" type="button" id="mclose">قفل</button>'
@@ -1442,9 +1554,10 @@ function renderResult(){
   prog.style.width = '100%';
   pill.setAttribute('dir','rtl');pill.textContent = 'النتيجة';
   if(!exam.counted){
-    recordExam(exam.key || 'set', score, total);
+    if(exam.mode !== 'due'){ recordExam(exam.key || 'set', score, total); }
     exam.counted = true;
   }
+  var dueLeft = exam.mode === 'due' ? srsDue().length : 0;
   var pct = Math.round(score / total * 100);
   var msg, sub;
   if(score === total){
@@ -1469,12 +1582,20 @@ function renderResult(){
     + '<div class="big">' + score + '<small> / ' + total + '</small></div>'
     + '<div class="msg">' + msg + '</div>'
     + '<div class="sub">' + pct + '% صح · ' + sub + '</div>'
-    + '<button class="again" type="button" id="again">جرّب الامتحان تاني</button>'
+    + '<button class="again" type="button" id="again">'
+    + (dueLeft ? 'فاضل ' + wordCountLabel(dueLeft) + ' · كمّل' : 'جرّب الامتحان تاني')
+    + '</button>'
     + '<button class="ghost" type="button" id="home">اختار امتحان تاني</button>'
     + '<button class="ghost" type="button" id="goprog">شوامل اليونيت</button>'
     + '</div>';
 
   document.getElementById('again').addEventListener('click', function(){
+    if(exam.mode === 'due'){
+      var dl = srsSession();
+      if(!dl.length){ renderHome(); return; }
+      startExam({key:'due', mode:'due', title:exam.title, sub:exam.sub, words:dl});
+      return;
+    }
     if(exam.mode === 'quick'){
       startExam({key:'quick', mode:'quick', title:exam.title, sub:exam.sub,
                  words: shuffle(allWords().slice()).slice(0,10)});
