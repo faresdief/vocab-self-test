@@ -1824,9 +1824,12 @@ function renderTrack(){
   html += '<h1 class="h2">تقدمك</h1>';
   html += '<p class="lead">إنت فين من المنهج: كام كلمة ثبتت، وكام لسه ضعيفة، وأضعف عشر كلمات عندك.</p>';
 
-  html += '<div class="overall"><div class="big2">' + arNum(streak) + '<small> '
-       + (streak === 1 ? 'يوم ورا بعض' : (streak === 2 ? 'يومين ورا بعض' : 'أيام ورا بعض')) + '</small></div>'
-       + '<div class="sub2">' + (streak ? 'ذاكرت ' + arNum(streak) + ' يوم على التوالي' : 'لسه مابدأتش · أول امتحان يبدأ العداد') + '</div>'
+  var streakBig = (streak === 1 ? 'يوم واحد' : arNum(streak));
+  var streakSmall = (streak === 1 ? 'ورا بعض' : (streak === 2 ? 'يومين ورا بعض' : 'أيام ورا بعض'));
+  var streakSub = streak === 0 ? 'لسه مابدأتش · أول امتحان يبدأ العداد'
+                : (streak === 1 ? 'ذاكرت يوم واحد على التوالي' : 'ذاكرت ' + arNum(streak) + ' أيام على التوالي');
+  html += '<div class="overall"><div class="big2">' + streakBig + '<small> ' + streakSmall + '</small></div>'
+       + '<div class="sub2">' + streakSub + '</div>'
        + '</div>';
 
   var rows = [
