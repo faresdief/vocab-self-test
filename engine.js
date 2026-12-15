@@ -6,7 +6,7 @@
   "use strict";
 
   var KEY = 'bac-profile-v1';
-  var BUILD = 'BAC-ENGINE-BUILD-2026-12-16-05';
+  var BUILD = 'BAC-ENGINE-BUILD-2026-12-16-06';
 
   /* المواد الأساسية في كل المسارات — مصدر واحد. */
   var CORE = [
@@ -14,6 +14,11 @@
     { id: 'fl1',  name: 'اللغة الأجنبية الأولى', ready: true, href: 'english.html' },
     { id: 'hist', name: 'التاريخ المصري', ready: true, href: 'history.html' }
   ];
+
+  /* المواد الاختيارية اللي بقى ليها تدريبات جاهزة — المفتاح هو id المادة الاختيارية. */
+  var PAIR_READY = {
+    chem: { ready: true, href: 'chemistry.html' }
+  };
 
   var T = window.TRACK;
   if (!T) { return; }
@@ -37,7 +42,12 @@
     return String(n).replace(/[0-9]/g, function (c) { return d.charAt(+c); });
   }
   function pairById(id) {
-    for (var i = 0; i < T.pair.length; i++) { if (T.pair[i].id === id) { return T.pair[i]; } }
+    for (var i = 0; i < T.pair.length; i++) {
+      if (T.pair[i].id === id) {
+        var m = PAIR_READY[id] || {};
+        return { id: T.pair[i].id, name: T.pair[i].name, ready: !!m.ready, href: m.href || '' };
+      }
+    }
     return null;
   }
   function chosenId() {
@@ -47,7 +57,7 @@
   }
   function allSubjects() {
     var out = CORE.slice();
-    for (var i = 0; i < T.pair.length; i++) { out.push({ id: T.pair[i].id, name: T.pair[i].name }); }
+    for (var i = 0; i < T.pair.length; i++) { out.push(pairById(T.pair[i].id)); }
     return out;
   }
   function subjectById(id) {
@@ -94,7 +104,7 @@
         + '<span class="sm">' + (b ? 'أحسن نتيجة في الشامل: ' + arNum(b.best) + ' من ' + arNum(b.total) : 'لسه مابدأتش الشامل') + '</span>';
     } else if (s.id === 'ar') {
       sub = '<span class="sm">تدريبات المفردات · وحدة وحدة</span>';
-    } else if (s.id === 'hist') {
+    } else if (s.id === 'hist' || s.id === 'chem') {
       sub = '<span class="sm">تدريبات على المنهج · وحدة وحدة</span>';
     }
     return '<a class="row" href="#' + s.id + '"><span><span class="ttl">' + s.name + '</span>' + sub + '</span>' + chip + '</a>';
@@ -111,8 +121,10 @@
       for (var i = 0; i < T.pair.length; i++) {
         var p = T.pair[i];
         var on = (cid === p.id);
+        var pm = PAIR_READY[p.id] || {};
         h += '<button class="opt' + (on ? ' sel' : '') + '" type="button" data-subj="' + p.id + '" aria-pressed="' + (on ? 'true' : 'false') + '">'
-          + '<span class="meta"><span class="ttl">' + p.name + '</span></span>'
+          + '<span class="meta"><span class="ttl">' + p.name + '</span>'
+          + '<span class="sm">' + (pm.ready ? 'تدريبات جاهزة · وحدة وحدة' : 'الأسئلة لسه بتتضاف') + '</span></span>'
           + (on ? '<span class="chip pick">مختارة</span>' : '')
           + '</button>';
       }
