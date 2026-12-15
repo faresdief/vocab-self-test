@@ -4,7 +4,7 @@
 (function () {
   "use strict";
 
-  var BUILD = 'BAC-DRILLS-BUILD-2026-12-16-01';
+  var BUILD = 'BAC-DRILLS-BUILD-2026-12-16-02';
   var KEY = 'bac-drill-v1';
   var PART = 30;
 
@@ -70,8 +70,14 @@
     for (var i = 0; i < unit.items.length; i++) { if (!st[unit.items[i].id]) { out.push(unit.items[i]); } }
     return out;
   }
+  function partCount(unit) {
+    return Math.max(1, Math.round(unit.items.length / PART));
+  }
+  function partSize(unit) {
+    return Math.ceil(unit.items.length / partCount(unit));
+  }
   function partNo(unit) {
-    return Math.floor(doneCount(unit) / PART) + 1;
+    return Math.floor(doneCount(unit) / partSize(unit)) + 1;
   }
   function shuffle(a) {
     for (var i = a.length - 1; i > 0; i--) {
@@ -110,7 +116,7 @@
     unitIdx = i;
     var rest = unanswered(UNITS[i]);
     if (!rest.length) { return renderUnits(); }
-    queue = rest.slice(0, PART);
+    queue = rest.slice(0, partSize(UNITS[i]));
     qi = 0; hit = 0; missed = [];
     view = 'drill';
     renderQ();
