@@ -4,15 +4,12 @@
 (function () {
   "use strict";
 
-  var BUILD = 'BAC-DRILLS-BUILD-2026-12-16-06';
+  var BUILD = 'BAC-DRILLS-BUILD-2026-12-16-07';
   var KEY = 'bac-drill-v1';
   var PART = 30;
 
   var D = window.DRILL;
   if (!D || !D.items || !D.items.length) { return; }
-
-  /* مادة نصّها إنجليزي: السؤال والاختيارات بتتقرأ من الشمال لليمين */
-  var LTR = (D.dir === 'ltr');
 
   var root = document.getElementById('root');
   var view = 'units';
@@ -101,13 +98,14 @@
     view = 'units';
     var h = '<div class="card"><h1>' + D.subject + '</h1>'
       + '<p class="lead">تدريبات على المنهج. كل وحدة بتتقسم أجزاء، والجزء حوالي ' + arNum(PART)
-      + ' سؤال من اللي لسه محلتهوش.</p></div>';
+      + ' سؤال من اللي لسه محلتهوش.</p>'
+      + (D.note ? '<p class="note">' + D.note + '</p>' : '') + '</div>';
     h += '<div class="list">';
     for (var i = 0; i < UNITS.length; i++) {
       var u = UNITS[i], d = doneCount(u), total = u.items.length, rest = total - d;
       var pct = Math.round(d / total * 100);
       h += '<button class="unit" type="button" data-unit="' + i + '">'
-        + '<span class="top"><span class="ttl">' + u.name + '</span>'
+        + '<span class="top"><span class="ttl" dir="auto">' + u.name + '</span>'
         + '<span class="cnt"><b>' + arNum(d) + '</b> من ' + arNum(total)
         + '<span class="pc' + (rest === 0 ? ' full' : '') + '">' + arNum(pct) + '٪</span></span></span>'
         + '<span class="bar"><i style="width:' + pct + '%"></i></span>'
@@ -147,16 +145,16 @@
       h += '<div class="term">' + item.q + '</div>';
       h += '<div class="ask">إيه معنى الكلمة دي؟</div>';
     } else {
-      h += '<div class="qtext' + (LTR ? ' ltr' : '') + '">' + item.q + '</div>';
+      h += '<div class="qtext" dir="auto">' + item.q + '</div>';
     }
     if (item.p) {
-      h += '<div class="ref">مرجع: ' + (item.ps || 'الكتاب') + '، ص '
+      h += '<div class="ref">مرجع: ' + (item.ps ? item.ps + '، ص ' : 'ص ')
         + '\u200E' + arNum(item.p) + '\u200E</div>';
     }
     h += '<div id="whywrap"></div>';
     h += '<div class="opts" id="opts">';
     for (var i = 0; i < ord.length; i++) {
-      h += '<button class="opt' + (LTR ? ' ltr' : '') + '" type="button" data-i="' + ord[i] + '">' + item.o[ord[i]] + '</button>';
+      h += '<button class="opt" dir="auto" type="button" data-i="' + ord[i] + '">' + item.o[ord[i]] + '</button>';
     }
     h += '</div><div id="fb"></div></div>';
     root.innerHTML = h;

@@ -6,7 +6,7 @@
   "use strict";
 
   var KEY = 'bac-profile-v1';
-  var BUILD = 'BAC-ENGINE-BUILD-2026-12-16-08';
+  var BUILD = 'BAC-ENGINE-BUILD-2026-12-16-09';
 
   /* المواد الأساسية في كل المسارات — مصدر واحد. */
   var CORE = [
@@ -22,9 +22,25 @@
 
   /* المواد الاختيارية اللي بقى ليها تدريبات جاهزة — المفتاح هو id المادة الاختيارية. */
   var PAIR_READY = {
-    chem: { ready: true, href: 'chemistry.html' },
-    prog: { ready: true, href: 'prog.html' }
+    chem:   { ready: true, href: 'chemistry.html' },
+    prog:   { ready: true, href: 'prog.html' },
+    phys:   { ready: true, href: 'physics.html' },
+    math:   { ready: true, href: 'math.html' },
+    acc:    { ready: true, href: 'accounting.html' },
+    bizadm: { ready: true, href: 'business.html' },
+    psy:    { ready: true, href: 'psych.html' },
+    /* اللغة الأجنبية الثانية: مش صفحة واحدة، الطالب بيختار لغته الأول */
+    fl2:    { ready: true, lang: true }
   };
+
+  /* اللغات المتاحة للغة الأجنبية الثانية، وكل واحدة ليها تدريباتها لوحدها. */
+  var LANGS = [
+    { id: 'fr', name: 'الفرنساوي', href: 'french.html',  note: '' },
+    { id: 'it', name: 'الإيطالي',  href: 'italian.html', note: 'الجزء الأول فقط' },
+    { id: 'es', name: 'الإسباني',  href: 'spanish.html', note: 'الجزء الأول فقط' },
+    { id: 'zh', name: 'الصيني',    href: 'chinese.html', note: '' }
+  ];
+  var LANG_GAP = 'الألماني مش متاح: كتابه في المصدر من غير طبقة نص، فمفيش أسئلة منه. الظاهر هنا اللغات اللي اتبنت فعلاً بس.';
 
   var T = window.TRACK;
   if (!T) { return; }
@@ -51,7 +67,7 @@
     for (var i = 0; i < T.pair.length; i++) {
       if (T.pair[i].id === id) {
         var m = PAIR_READY[id] || {};
-        return { id: T.pair[i].id, name: T.pair[i].name, ready: !!m.ready, href: m.href || '' };
+        return { id: T.pair[i].id, name: T.pair[i].name, ready: !!m.ready, href: m.href || '', lang: !!m.lang };
       }
     }
     return null;
@@ -91,6 +107,21 @@
     return null;
   }
 
+  function langById(id) {
+    for (var i = 0; i < LANGS.length; i++) { if (LANGS[i].id === id) { return LANGS[i]; } }
+    return null;
+  }
+  function chosenLang() {
+    var p = load();
+    return langById(p.lang);
+  }
+  function setLang(id) {
+    var p = load();
+    p.lang = id;
+    p.at = Date.now();
+    save(p);
+  }
+
   function route() {
     var h = (location.hash || '').replace('#', '');
     if (h === '' || h === 'subjects') { return null; }
@@ -113,7 +144,13 @@
         + '<span class="sm">' + (b ? 'أحسن نتيجة في الشامل: ' + arNum(b.best) + ' من ' + arNum(b.total) : 'لسه مابدأتش الشامل') + '</span>';
     } else if (s.id === 'ar') {
       sub = '<span class="sm">تدريبات المفردات · وحدة وحدة</span>';
-    } else if (s.id === 'hist' || s.id === 'chem' || s.id === 'prog') {
+    } else if (s.id === 'fl2') {
+      var lg = chosenLang();
+      sub = '<span class="sm">' + (lg
+        ? 'تدريبات على المنهج · ' + lg.name + ' · وحدة وحدة'
+        : 'تدريبات على المنهج · اختار لغتك (فرنساوي · إيطالي · إسباني · صيني)') + '</span>';
+    } else if (s.id === 'hist' || s.id === 'chem' || s.id === 'prog' || s.id === 'phys' || s.id === 'math'
+      || s.id === 'acc' || s.id === 'bizadm' || s.id === 'psy') {
       sub = '<span class="sm">تدريبات على المنهج · وحدة وحدة</span>';
     }
     return '<a class="row" href="#' + s.id + '"><span><span class="ttl">' + s.name + '</span>' + sub + '</span>' + chip + '</a>';
@@ -172,9 +209,60 @@
     return (s && s.href) ? [{ key: '', label: '', href: s.href }] : [];
   }
 
+  function renderLangPick(s) {
+    var lg = chosenLang();
+    var h = '<header><div class="brand"><b>' + s.name + '</b><span>' + T.name + '</span></div>'
+      + '<a class="pill" href="#subjects">رجوع</a></header>';
+    h += '<div class="card"><h1>اختار لغتك التانية</h1>'
+      + '<p class="lead">كل لغة ليها تدريباتها لوحدها على كتاب الوزارة. اختار اللي بتدرسها وهتفتح في نفس الصفحة، وتقدر تغيّرها في أي وقت.</p></div>';
+    h += '<div class="list">';
+    for (var i = 0; i < LANGS.length; i++) {
+      var l = LANGS[i], on = !!(lg && lg.id === l.id);
+      h += '<button class="opt' + (on ? ' sel' : '') + '" type="button" data-lang="' + l.id + '" aria-pressed="' + (on ? 'true' : 'false') + '">'
+        + '<span class="meta"><span class="ttl">' + l.name + '</span>'
+        + '<span class="sm">' + (l.note ? l.note : 'الكتاب كامل') + '</span></span>'
+        + (on ? '<span class="chip pick">مختارة</span>' : '')
+        + '</button>';
+    }
+    h += '<div class="row empty"><span><span class="ttl">الألماني</span>'
+      + '<span class="sm">' + LANG_GAP + '</span></span></div>';
+    h += '</div>';
+    root.innerHTML = h;
+    var btns = root.querySelectorAll('[data-lang]');
+    for (var b = 0; b < btns.length; b++) {
+      btns[b].addEventListener('click', function (e) {
+        var id = e.currentTarget.getAttribute('data-lang');
+        setLang(id);
+        location.hash = '#' + s.id + '/' + id;
+      });
+    }
+    foot.innerHTML = '<p>الإيطالي والإسباني متاح منهم الجزء الأول بس، لأن الجزء الثاني مش موجود في مصدر الوزارة. الألماني مش متاح خالص لأن كتابه من غير طبقة نص.</p>';
+    document.title = s.name + ' · ' + T.name;
+  }
+
+  function renderLangDrills(s, l) {
+    var h = '<header><div class="brand"><b>' + s.name + ' · ' + l.name + '</b><span>' + T.name + '</span></div>'
+      + '<a class="pill" href="#subjects">رجوع</a></header>';
+    h += '<div class="tabs"><a class="on" href="#' + s.id + '/' + l.id + '">' + l.name + '</a>'
+      + '<a href="#' + s.id + '/pick">تغيير اللغة</a></div>';
+    h += '<iframe class="frame" src="' + l.href + '" title="' + s.name + ' · ' + l.name + '"></iframe>';
+    root.innerHTML = h;
+    foot.innerHTML = '<p>' + LANG_GAP + '</p>';
+    document.title = s.name + ' · ' + l.name + ' · ' + T.name;
+  }
+
   function renderSubject(r) {
     var s = subjectById(r.id);
     if (!s) { location.hash = 'subjects'; return; }
+
+    /* اللغة الأجنبية الثانية: اختيار اللغة الأول، وبعدها التدريبات */
+    if (s.lang) {
+      var picked = langById(r.sub);
+      if (picked) { setLang(picked.id); return renderLangDrills(s, picked); }
+      if (r.sub === 'pick' || !chosenLang()) { return renderLangPick(s); }
+      return renderLangDrills(s, chosenLang());
+    }
+
     var tg = targetsOf(s);
     var cur = tg[0] || null;
     for (var i = 0; i < tg.length; i++) { if (tg[i].key === r.sub) { cur = tg[i]; } }
@@ -220,6 +308,8 @@
     track: T,
     core: CORE,
     get subj() { return chosenId(); },
+    get lang() { var l = chosenLang(); return l ? l.id : null; },
+    langs: LANGS,
     get profile() { return load(); },
     get view() { return route() ? 'subject' : 'subjects'; }
   };
