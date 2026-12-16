@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="engine.css?v=b2">
+<link rel="stylesheet" href="engine.css?v=b3">
 </head>
 <body>
 <div class="wrap">
@@ -99,6 +99,7 @@
           +  '<span class="meta"><span class="ttl">' + tr.name + '</span>'
           +  '<span class="sm">' + names.join(' أو ') + '</span></span>'
           +  '<span class="bar"><i style="width:100%"></i></span>'
+          +  '<span class="chiprow">' + (on ? '<span class="chip pick">مختار</span>' : '') + '</span>'
           +  '</button>';
       }
       h += '</div>';
