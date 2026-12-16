@@ -969,74 +969,74 @@ function setPlace(s){
 
 /* ===== what each word means, in English and in Arabic ===== */
 var EXPL = {
-  "absolute word": ["a word that cannot be graded, like dead or unique", "كلمة قاطعة ملهاش درجات، زي «ميت» أو «فريد»."],
-  "bias": ["an unfair leaning for or against something", "ميل غير عادل ناحية حاجة أو ضدها."],
-  "biased": ["showing an unfair leaning", "بيتحيّز، مش محايد."],
-  "biased language": ["words that show an unfair leaning", "كلام فيه تحيّز مش محايد."],
-  "comparison": ["looking at two things to see how they differ", "مقارنة بين حاجتين عشان تشوف الفرق بينهم."],
-  "evaluative": ["judging how good or bad something is", "بيقيّم الحاجة ويحكم إذا كانت حلوة ولا وحشة."],
-  "fast-changing": ["changing quickly", "بيتغير بسرعة."],
-  "hedging word": ["a word that makes a claim softer or less certain", "كلمة بتخفف الكلام وبتقلل تأكيده."],
-  "highlight-reel effect": ["judging a whole life by its best moments", "تحكم على حياة كاملة من أحلى لحظاتها بس."],
-  "intensifier": ["a word that makes a meaning stronger, like very", "كلمة بتقوّي المعنى زي «أوي»."],
-  "neutral language": ["words with no leaning either way", "كلام محايد مافيهوش ميل لحاجة."],
-  "psychiatry": ["the branch of medicine that treats mental illness", "الطب النفسي: الفرع اللي بيعالج الأمراض النفسية."],
-  "reshape": ["to change the shape or form of something", "يعيد تشكيل حاجة ويغيّر شكلها."],
-  "rhetorical question": ["a question asked for effect, not for an answer", "سؤال بيتسأل للتأثير مش عشان حد يرد عليه."],
-  "social": ["about people living and mixing together", "اجتماعي، متعلق بالناس مع بعض."],
+  "absolute word": ["a word that cannot be graded, like dead or unique", "كلمة قاطعة لا درجات فيها، مثل «ميت» أو «فريد»."],
+  "bias": ["an unfair leaning for or against something", "ميل غير عادل نحو شيء ما أو ضده."],
+  "biased": ["showing an unfair leaning", "متحيّز، غير محايد."],
+  "biased language": ["words that show an unfair leaning", "كلام فيه تحيّز، غير محايد."],
+  "comparison": ["looking at two things to see how they differ", "مقارنة بين أمرين لبيان الفرق بينهما."],
+  "evaluative": ["judging how good or bad something is", "يقيّم الأمر ويحكم إن كان حسنًا أو سيئًا."],
+  "fast-changing": ["changing quickly", "يتغيّر بسرعة."],
+  "hedging word": ["a word that makes a claim softer or less certain", "كلمة تخفف الكلام وتقلل تأكيده."],
+  "highlight-reel effect": ["judging a whole life by its best moments", "الحكم على حياة كاملة من أسعد لحظاتها فقط."],
+  "intensifier": ["a word that makes a meaning stronger, like very", "كلمة تقوّي المعنى مثل «جدًا»."],
+  "neutral language": ["words with no leaning either way", "كلام محايد لا ميل فيه إلى شيء."],
+  "psychiatry": ["the branch of medicine that treats mental illness", "الطب النفسي: الفرع الذي يعالج الأمراض النفسية."],
+  "reshape": ["to change the shape or form of something", "يعيد تشكيل شيء ويغيّر هيئته."],
+  "rhetorical question": ["a question asked for effect, not for an answer", "سؤال يُطرح للتأثير، لا ليردّ عليه أحد."],
+  "social": ["about people living and mixing together", "اجتماعي، متعلق بالناس معًا."],
   "self-esteem": ["how good you feel about yourself", "تقديرك لنفسك وشعورك بقيمتك."],
-  "self-image": ["the picture you have of yourself", "الصورة اللي انت شايفها عن نفسك."],
-  "measurable": ["able to be measured", "قابل للقياس، ينفع تقيسه."],
-  "mindfulness": ["paying calm attention to the present moment", "اليقظة الذهنية: تركيز هادي في اللحظة اللي انت فيها."],
-  "nutritionist": ["a person who advises on food and diet", "أخصائي تغذية بينصح بالأكل الصحي."],
-  "well-being": ["feeling healthy and comfortable", "الرفاهية: إنك تكون بصحة ومرتاح."],
+  "self-image": ["the picture you have of yourself", "الصورة التي تراها عن نفسك."],
+  "measurable": ["able to be measured", "قابل للقياس."],
+  "mindfulness": ["paying calm attention to the present moment", "اليقظة الذهنية: تركيز هادئ في اللحظة الحالية."],
+  "nutritionist": ["a person who advises on food and diet", "أخصائي تغذية يقدّم النصح في التغذية الصحية."],
+  "well-being": ["feeling healthy and comfortable", "الرفاهية: أن تكون في صحة وراحة."],
   "process(ed)": ["changed by an industrial process", "مُعالج في مصنع."],
-  "processed food": ["food changed in a factory before you eat it", "طعام مصنّع في مصنع قبل ما تاكله."],
-  "sedentary": ["sitting most of the time, not moving much", "قليل الحركة، قاعد معظم الوقت."],
-  "underestimated": ["judged as less important than it really is", "مستهان بيه، بيتقيّم أقل من قيمته الحقيقية."],
-  "agency": ["the power to choose and act for yourself", "قدرتك تختار وتتصرف بنفسك."],
-  "disempowering": ["taking away someone's power or confidence", "بيضعف قدرتك ويثبطك."],
-  "locus of control": ["whether you think you or outside forces run your life", "مين بيمسك حياتك: انت ولا الظروف اللي حواليك."],
-  "nudge": ["a gentle push towards a choice", "توجيه لطيف يخليك تختار حاجة."],
-  "resilience": ["the ability to recover after hardship", "المرونة: قدرتك ترجع تقف تاني بعد الصعوبات."],
-  "self-efficacy": ["believing you can do what you set out to do", "إيمانك إنك تقدر تعمل اللي عايزه."],
-  "structural barrier": ["an obstacle built into the system itself", "عائق جوه النظام نفسه مش في الشخص."],
-  "collectivist": ["believing the group matters more than the individual", "بيأمن إن الجماعة أهم من الفرد."],
-  "counseling": ["talking with a trained person about your problems", "الإرشاد النفسي: كلام مع متخصص عن مشاكلك."],
-  "decisive": ["making a choice quickly and firmly", "حاسم، بياخد قرار بسرعة وثبات."],
-  "individualistic": ["believing the individual matters more than the group", "بيميل للفردية، الفرد أهم من الجماعة."],
-  "interact (ed)": ["to act together with someone or something", "يتفاعل مع حد أو مع حاجة."],
-  "rank (ed)": ["to put things in order of importance", "يرتب الحاجات حسب الأهمية."],
+  "processed food": ["food changed in a factory before you eat it", "طعام مصنّع في مصنع قبل تناوله."],
+  "sedentary": ["sitting most of the time, not moving much", "قليل الحركة، يجلس معظم الوقت."],
+  "underestimated": ["judged as less important than it really is", "مُستهان به، يُقيَّم بأقل من قيمته الحقيقية."],
+  "agency": ["the power to choose and act for yourself", "قدرتك على الاختيار والتصرف بنفسك."],
+  "disempowering": ["taking away someone's power or confidence", "يُضعف قدرتك ويثبط عزيمتك."],
+  "locus of control": ["whether you think you or outside forces run your life", "من يمسك بحياتك: أنت أم الظروف المحيطة بك."],
+  "nudge": ["a gentle push towards a choice", "توجيه لطيف يدفعك إلى اختيار أمر ما."],
+  "resilience": ["the ability to recover after hardship", "المرونة: قدرتك على النهوض من جديد بعد الصعوبات."],
+  "self-efficacy": ["believing you can do what you set out to do", "إيمانك بأنك قادر على فعل ما تريده."],
+  "structural barrier": ["an obstacle built into the system itself", "عائق داخل النظام نفسه، لا في الشخص."],
+  "collectivist": ["believing the group matters more than the individual", "يؤمن بأن الجماعة أهم من الفرد."],
+  "counseling": ["talking with a trained person about your problems", "الإرشاد النفسي: حديث مع متخصص عن مشكلاتك."],
+  "decisive": ["making a choice quickly and firmly", "حاسم، يتخذ قراره بسرعة وثبات."],
+  "individualistic": ["believing the individual matters more than the group", "يميل إلى الفردية، فالفرد أهم من الجماعة."],
+  "interact (ed)": ["to act together with someone or something", "يتفاعل مع شخص أو مع شيء."],
+  "rank (ed)": ["to put things in order of importance", "يرتب الأمور حسب الأهمية."],
   "rural": ["in the countryside", "ريفي، في الريف."],
   "targeted": ["aimed at one particular person or group", "موجّه لشخص أو جماعة معينة."],
   "urban": ["in the city", "حضري، في المدينة."],
-  "variable": ["something that can change", "متغير، حاجة بتتغير."],
-  "addictive": ["hard to stop doing once you start", "مسبب للإدمان، صعب تبطل تعمله."],
+  "variable": ["something that can change", "متغير، شيء يمكن أن يتغير."],
+  "addictive": ["hard to stop doing once you start", "مسبب للإدمان، يصعب الإقلاع عنه."],
   "anxiety": ["a strong feeling of worry", "قلق وتوتر شديد."],
-  "boundary": ["a limit you set for yourself or others", "حد أو قاعدة بتحطها لنفسك أو للناس."],
-  "fulfilling": ["making you feel satisfied and complete", "مُرضي ومُشبع، بيخليك راضي."],
-  "interfere (d)": ["to get in the way of something", "يتدخل ويعيق حاجة."],
-  "mindful": ["aware and paying attention", "واعي ومنتبه."],
-  "replicate (d)": ["to copy or repeat something exactly", "ينسخ أو يحاكي حاجة زي ما هي."],
+  "boundary": ["a limit you set for yourself or others", "حدّ أو قاعدة يضعها المرء لنفسه أو للآخرين."],
+  "fulfilling": ["making you feel satisfied and complete", "مُرضٍ ومُشبِع، يجعلك راضيًا."],
+  "interfere (d)": ["to get in the way of something", "يتدخل ويعيق أمرًا."],
+  "mindful": ["aware and paying attention", "واعٍ ومنتبه."],
+  "replicate (d)": ["to copy or repeat something exactly", "ينسخ أو يحاكي شيئًا كما هو."],
   "withdraw - withdrew - withdrawn": ["to pull back or leave", "ينسحب ويبعد."],
   "arena": ["a place or field where something happens", "مجال أو ساحة أو حلبة."],
   "authentic": ["real and true to itself", "حقيقي وأصيل."],
   "cognitive": ["about thinking and the mind", "معرفي، متعلق بالتفكير والذهن."],
   "engagement": ["being involved and interested", "الاندماج والمشاركة."],
-  "flexibility": ["the ability to bend or change easily", "مرونة، قدرة تغيّر أو تنثني بسهولة."],
+  "flexibility": ["the ability to bend or change easily", "مرونة، قدرة على التغير أو الانثناء بسهولة."],
   "rehearsal": ["practice before a real performance", "بروفة وتدريب قبل العرض الحقيقي."],
   "access": ["the ability to reach or use something", "إمكانية الوصول والاستفادة."],
-  "competitive": ["wanting to win against others", "تنافسي، بيحب يكسب على غيره."],
-  "enjoyment": ["the feeling of enjoying something", "استمتاع بمتعة الحاجة."],
+  "competitive": ["wanting to win against others", "تنافسي، يحب الفوز على غيره."],
+  "enjoyment": ["the feeling of enjoying something", "استمتاع بمتعة الشيء."],
   "inactive": ["not moving or not working", "غير نشيط وخامل."],
-  "life skill": ["a skill you need in daily life", "مهارة حياتية تحتاجها كل يوم."],
+  "life skill": ["a skill you need in daily life", "مهارة حياتية تُحتاج يوميًا."],
   "psychological": ["about the mind and feelings", "نفسي، متعلق بالذهن والمشاعر."],
-  "achievement": ["something you succeed in doing", "إنجاز بتعمله بنجاح."],
-  "insist (ed) on": ["to say firmly that something must happen", "يصر إن حاجة تحصل."],
+  "achievement": ["something you succeed in doing", "إنجاز يُنجَز بنجاح."],
+  "insist (ed) on": ["to say firmly that something must happen", "يصر على أن يحدث أمر ما."],
   "keep going (= carry on)": ["to continue doing something", "يستمر ويواصل."],
-  "pedal stroke": ["one push of a bicycle pedal", "ضغطة واحدة على بدال العجلة."],
+  "pedal stroke": ["one push of a bicycle pedal", "ضغطة واحدة على دوّاسة العجلة."],
   "sense": ["a feeling or a meaning", "شعور أو إحساس."],
-  "sense of achievement": ["the feeling that you did something well", "شعور إنك عملت حاجة كويسة."],
+  "sense of achievement": ["the feeling that you did something well", "شعور بأنك أنجزت عملًا جيدًا."],
   "shimmer (ed)": ["to shine with a soft moving light", "بريق خافت متحرك."],
   "struggle (d)": ["to try hard against difficulty", "يكافح ويناضل."],
   "struggle to keep up": ["finding it hard to stay level with others", "يكافح لمجاراة الآخرين."],
@@ -1044,29 +1044,29 @@ var EXPL = {
   "accumulated": ["collected over time", "متراكم مع الوقت."],
   "devotion": ["great care and loyalty for something", "تفانٍ وإخلاص."],
   "encoded": ["put into a code or a form", "مرمز أو مشفر."],
-  "inscribed": ["cut or written into a surface", "منقوش ومحفور على حاجة."],
+  "inscribed": ["cut or written into a surface", "منقوش ومحفور على سطح."],
   "massive": ["very large", "ضخم وهائل."],
   "ram-headed sphinx": ["a sphinx with a ram's head", "أبو الهول برأس كبش."],
   "representative": ["someone who speaks for a group", "ممثل أو نائب عن جماعة."],
   "accessible": ["easy for everyone to reach or use", "في متناول الجميع."],
-  "artifact": ["an object made by people long ago", "قطعة أثرية صنعها الناس زمان."],
+  "artifact": ["an object made by people long ago", "قطعة أثرية صنعها الإنسان قديمًا."],
   "chronological": ["in order of time", "زمني وتسلسلي حسب الوقت."],
-  "conservation": ["protecting something from damage", "الصون والحفاظ على الحاجة من التلف."],
+  "conservation": ["protecting something from damage", "الصون والحفاظ على الشيء من التلف."],
   "curator": ["the person in charge of a museum collection", "أمين متحف مسؤول عن المقتنيات."],
   "curation": ["choosing and arranging things with care", "الانتقاء والتنظيم والعرض بعناية."],
   "dynasty": ["a family that rules for generations", "الأسرة الحاكمة على مدى أجيال."],
   "multilingual": ["using several languages", "متعدد اللغات."],
-  "claim": ["something said as true before it is proved", "ادعاء أو رأي لسه مش متأكد منه."],
+  "claim": ["something said as true before it is proved", "ادعاء أو رأي لم يتأكد بعد."],
   "consistently": ["always in the same way", "باستمرار وبثبات."],
-  "media literacy": ["the skill of reading media critically", "الوعي الإعلامي: تفهم الإعلام وتنقده."],
-  "nostalgia": ["a warm longing for the past", "حنين دافي للماضي."],
+  "media literacy": ["the skill of reading media critically", "الوعي الإعلامي: فهم الإعلام ونقده."],
+  "nostalgia": ["a warm longing for the past", "حنين دافئ إلى الماضي."],
   "pride": ["pleasure in what you or others did", "فخر بإنجازك أو بإنجاز غيرك."],
-  "priority": ["the thing you must do first", "أولوية، الحاجة الأهم اللي تتعمل الأول."],
-  "prioritize (d)": ["to put things in order of importance", "يعطي الأولوية لحاجة على غيرها."],
+  "priority": ["the thing you must do first", "أولوية: الأمر الأهم الذي يُنجَز أولًا."],
+  "prioritize (d)": ["to put things in order of importance", "يعطي الأولوية لأمر على غيره."],
   "significant": ["important or large enough to matter", "هام وذو مغزى."],
-  "verify (ied)": ["to check that something is true", "يتحقق من صحة حاجة."],
-  "accuracy": ["how correct something is", "دقة، قد إيه الحاجة صح."],
-  "citizen journalism": ["news reported by ordinary people", "صحافة المواطن: ناس عادية بتنقل الأخبار."],
+  "verify (ied)": ["to check that something is true", "يتحقق من صحة أمر ما."],
+  "accuracy": ["how correct something is", "دقة، مقدار صحة الأمر."],
+  "citizen journalism": ["news reported by ordinary people", "صحافة المواطن: مواطنون عاديون ينقلون الأخبار."],
   "documentation": ["written or recorded proof of something", "توثيق، إثبات مكتوب أو مسجل."],
   "documented": ["recorded and proved", "موثق ومسجل."],
   "excavation": ["digging up a site to find old things", "تنقيب في مكان للآثار."],
@@ -1075,8 +1075,8 @@ var EXPL = {
   "submerged": ["under water", "مغمور تحت الماء."],
   "confusion": ["not being able to understand clearly", "التباس وارتباك."],
   "generosity": ["giving freely to others", "كرم وعطاء."],
-  "leftover": ["food left after a meal", "طعام متبقٍ بعد الأكل."],
-  "storage": ["keeping things until you need them", "تخزين الحاجات لحد ما تحتاجها."],
+  "leftover": ["food left after a meal", "طعام متبقٍ بعد تناول الطعام."],
+  "storage": ["keeping things until you need them", "تخزين الأشياء إلى حين الحاجة إليها."],
   "recommendation": ["a suggestion that something is good", "توصية أو اقتراح."],
   "reduce (d)": ["to make smaller or less", "يقلل ويخفض."],
   "significantly": ["in a way that clearly matters", "بشكل ملحوظ."],
@@ -1084,17 +1084,17 @@ var EXPL = {
   "brand": ["the name and image of a product", "علامة تجارية."],
   "logo": ["the symbol of a brand", "شعار."],
   "loyalty": ["staying faithful to someone or something", "ولاء وثبات."],
-  "preference": ["what you like more than the rest", "تفضيل، الحاجة اللي بتحبها أكتر."],
+  "preference": ["what you like more than the rest", "تفضيل: الأمر الذي تُفضّله أكثر."],
   "resist (ed)": ["to fight against doing something", "يقاوم."],
-  "app (= application)": ["a program you run on a phone", "تطبيق على الموبايل."],
-  "concentration": ["full attention on one thing", "تركيز كامل على حاجة واحدة."],
+  "app (= application)": ["a program you run on a phone", "تطبيق على الهاتف."],
+  "concentration": ["full attention on one thing", "تركيز كامل على شيء واحد."],
   "notification": ["a message that alerts you", "إشعار أو تنبيه."],
   "scroll (ed)": ["to move through content on a screen", "يمرر المحتوى على الشاشة."],
   "aversion": ["a strong dislike that makes you avoid it", "تجنّب ونفور شديد."],
   "countdown": ["counting down the time that is left", "عد تنازلي للوقت الباقي."],
-  "fall (fell – fallen) for": ["to be tricked by something", "ينخدع بحاجة."],
+  "fall (fell – fallen) for": ["to be tricked by something", "ينخدع بأمر ما."],
   "loss": ["losing something you had", "خسارة."],
-  "loss aversion": ["hating a loss more than loving a gain", "تجنّب الخسارة أكتر من حب المكسب."],
+  "loss aversion": ["hating a loss more than loving a gain", "تجنّب الخسارة أكثر من حب المكسب."],
   "purchase (d)": ["to buy something", "يشتري."],
   "trick": ["something meant to deceive you", "خدعة."],
   "urgency": ["the feeling that you must act now", "إلحاح واستعجال."],
@@ -1102,28 +1102,28 @@ var EXPL = {
   "alarming": ["frightening and worrying", "مقلق ومخيف."],
   "alarming rate": ["a speed that frightens you", "معدل سريع ومقلق."],
   "biodiversity": ["the variety of living things", "التنوع الحيوي."],
-  "bleaching": ["losing colour and turning white", "فقدان اللون والتحول للأبيض."],
+  "bleaching": ["losing colour and turning white", "فقدان اللون والتحول إلى الأبيض."],
   "consensus": ["general agreement", "إجماع واتفاق عام."],
-  "fertile": ["able to grow plants well", "خصب، بيطلع نبات كتير."],
+  "fertile": ["able to grow plants well", "خصب، يُنبت نباتًا كثيرًا."],
   "fraction": ["a small part of something", "كسر أو جزء صغير."],
   "hurricane": ["a violent storm with strong winds", "إعصار برياح قوية."],
   "intensity": ["how strong something is", "شدة."],
   "rate": ["how fast or how often something happens", "معدل ونسبة."],
   "threat": ["a danger to something", "تهديد."],
   "achievable": ["possible to reach", "قابل للتحقيق."],
-  "advocate (d)": ["to speak in support of something", "يدافع عن حاجة ويؤيدها."],
+  "advocate (d)": ["to speak in support of something", "يدافع عن أمر ويؤيده."],
   "battery storage": ["keeping power in batteries for later", "تخزين الطاقة في بطاريات."],
-  "economic": ["about money and trade", "اقتصادي، متعلق بالفلوس والتجارة."],
-  "hydroelectric": ["electricity made by moving water", "كهرومائي، كهربا من الميه."],
+  "economic": ["about money and trade", "اقتصادي، متعلق بالمال والتجارة."],
+  "hydroelectric": ["electricity made by moving water", "كهرومائي، كهرباء من الماء."],
   "mitigate (d)": ["to make something less harmful", "يخفف ويحد من الضرر."],
-  "fossil fuel": ["coal, oil or gas taken from the ground", "وقود أحفوري زي الفحم والبترول."],
+  "fossil fuel": ["coal, oil or gas taken from the ground", "وقود أحفوري مثل الفحم والبترول."],
   "intermittency": ["stopping and starting instead of being steady", "التقطع وعدم الاستمرارية."],
-  "investment": ["money put in to get more later", "استثمار فلوس عشان تكسب بعدين."],
+  "investment": ["money put in to get more later", "استثمار مال لتحقيق عائد لاحقًا."],
   "renewable": ["can be replaced naturally", "متجدد."],
   "renewables": ["energy sources that never run out", "مصادر الطاقة المتجددة."],
   "awareness": ["knowing that something exists", "وعي ومعرفة."],
   "efficiency": ["doing something with little waste", "كفاءة."],
-  "emission": ["gas sent out into the air", "انبعاث غاز في الهوا."],
+  "emission": ["gas sent out into the air", "انبعاث غاز في الهواء."],
   "initiative": ["a plan started to fix something", "مبادرة."],
   "recycling": ["using old things again as new", "إعادة تدوير."],
   "sustainability": ["keeping something going without using it up", "استدامة."],
@@ -1230,7 +1230,7 @@ function addDays(n){
 }
 function dueLabel(k){
   var today = dayKey();
-  if(k === today){ return 'النهاردة'; }
+  if(k === today){ return 'اليوم'; }
   var a = new Date(today + 'T12:00:00');
   var b = new Date(k + 'T12:00:00');
   var diff = Math.round((b - a) / 86400000);
@@ -1284,15 +1284,15 @@ function srsNextDue(){
 }
 function srsStateLabel(key){
   var e = SRS[key];
-  if(!e || !e.due){ return 'لسه مابدأتش'; }
-  if(e.due <= dayKey()){ return 'مستحقة النهاردة'; }
+  if(!e || !e.due){ return 'لم تبدأ بعد'; }
+  if(e.due <= dayKey()){ return 'مستحقة اليوم'; }
   return dueLabel(e.due);
 }
 function srsLearned(key){
   var e = SRS[key];
   return !!(e && e.days && e.days.length >= SRS_LEARNED_DAYS);
 }
-/* الأرقام اللي بتظهر في سطر واحد: اتحفظت · في الدوران · مستحقة النهاردة */
+/* الأرقام التي تظهر في سطر واحد: محفوظة · في الدوران · مستحقة اليوم */
 function srsStats(){
   var today = dayKey();
   var learned = 0, rotation = 0, due = 0, fresh = 0;
@@ -1304,7 +1304,7 @@ function srsStats(){
   }
   return {learned:learned, rotation:rotation, due:due, fresh:fresh};
 }
-/* الجلسة: المستحق النهاردة الأول، وبعده شوية كلمات جديدة */
+/* الجلسة: المستحق اليوم أولًا، ثم بعض الكلمات الجديدة */
 function srsSession(){
   var d = srsDue();
   var words = [];
@@ -1471,14 +1471,14 @@ function renderHome(){
 
   var mlist = mistakeWords();
   var html = '<div class="card home">';
-  html += '<h1>اختار الامتحان</h1>';
-  html += '<p>كل امتحان لوحده على اللي ذاكرته، وفي الآخر امتحان شامل على المنهج كله.</p>';
+  html += '<h1>اختر الامتحان</h1>';
+  html += '<p>كل امتحان مستقل عن المادة التي ذاكرتها، وفي الختام امتحان شامل على المنهج كله.</p>';
   html += '<div class="sets">';
 
   var st = srsStats();
   html += '<div class="srcline">اتحفظت <b>' + arNum(st.learned) + '</b> كلمة'
        +  ' · في الدوران <b>' + arNum(st.rotation) + '</b>'
-       +  ' · مستحقة النهاردة <b>' + arNum(st.due) + '</b></div>';
+       +  ' · مستحقة اليوم <b>' + arNum(st.due) + '</b></div>';
 
   var dueList = srsDue();
   var nextDue = srsNextDue();
@@ -1487,34 +1487,34 @@ function renderHome(){
     var freshCount = sessWords.length - Math.min(dueList.length, SRS_CAP);
     var sub = dueList.length
       ? (freshCount > 0
-          ? 'اللي مستحق النهاردة (' + arNum(Math.min(dueList.length, SRS_CAP)) + ') وكلمات جديدة (' + arNum(freshCount) + ')'
+          ? 'المستحق اليوم (' + arNum(Math.min(dueList.length, SRS_CAP)) + ') وكلمات جديدة (' + arNum(freshCount) + ')'
           : (dueList.length > SRS_CAP
               ? 'أول ' + arNum(SRS_CAP) + ' من ' + arNum(dueList.length) + ' كلمة مستحقة'
-              : 'الكلمات اللي مستحقة النهاردة'))
-      : 'كلمات جديدة تبدأ بيها';
+              : 'الكلمات المستحقة اليوم'))
+      : 'كلمات جديدة تبدأ بها';
     html += '<button class="setbtn due" type="button" data-exam="due">'
          +  '<span class="meta">'
-         +  '<span class="title">مراجعة النهاردة</span>'
+         +  '<span class="title">مراجعة اليوم</span>'
          +  '<span class="sub">' + sub + '</span>'
          +  '</span>'
          +  '<span class="cnt">' + wordCountLabel(sessWords.length) + '</span>'
          +  '</button>';
   } else {
-    html += '<div class="note due">مفيش كلمات مستحقة النهاردة.'
-         +  (nextDue ? ' أقرب كلمة هترجع ' + dueLabel(nextDue) + '.' : ' أول ما تحل أي امتحان هجدول لك المراجعة.')
+    html += '<div class="note due">لا توجد كلمات مستحقة اليوم.'
+         +  (nextDue ? ' أقرب كلمة تعود ' + dueLabel(nextDue) + '.' : ' عند حل أول امتحان سأضع لك جدول المراجعة.')
          +  '</div>';
   }
 
   if(mlist.length){
     html += '<button class="setbtn review" type="button" data-exam="review">'
          +  '<span class="meta">'
-         +  '<span class="title">مراجعة الغلط</span>'
-         +  '<span class="sub">الكلمات اللي غلطت فيها بس</span>'
+         +  '<span class="title">مراجعة الأخطاء</span>'
+         +  '<span class="sub">الكلمات التي أخطأت فيها فقط</span>'
          +  '</span>'
          +  '<span class="cnt">' + wordCountLabel(mlist.length) + '</span>'
          +  '</button>';
   } else {
-    html += '<div class="note">لسه مفيش كلمات غلط. أول ما تغلط في كلمة هتلاقيها هنا عشان تراجعها.</div>';
+    html += '<div class="note">لا توجد كلمات خاطئة بعد. عند أول خطأ ستجد الكلمة هنا لمراجعتها.</div>';
   }
 
   html += '<div class="navrow">'
@@ -1561,8 +1561,8 @@ function renderHome(){
          +  '<span class="title">امتحان شامل على المنهج كله</span>'
          +  '<span class="sub">All lessons · mixed</span>'
          +  '<span class="subx">' + (tries
-                ? 'محاولة ' + arNum(tries) + ' · أحسن ' + arNum(ea.best) + ' من ' + arNum(ea.total)
-                : 'لسه ماجربتش · بوقت ودرجة') + '</span>'
+                ? 'محاولة ' + arNum(tries) + ' · أفضل ' + arNum(ea.best) + ' من ' + arNum(ea.total)
+                : 'لم تُجرَّب بعد · بوقت ودرجة') + '</span>'
          +  '</span>'
          +  '<span class="cnt">' + wordCountLabel(pool.length) + '</span>'
          +  '</button>';
@@ -1579,15 +1579,15 @@ function renderHome(){
         startExam({
           key:'review',
           mode:'review',
-          title:'مراجعة الغلط',
-          sub:'الكلمات اللي غلطت فيها بس',
+          title:'مراجعة الأخطاء',
+          sub:'الكلمات التي أخطأت فيها فقط',
           words: mistakeWords()
         });
       } else if(v === 'due'){
         startExam({
           key:'due',
           mode:'due',
-          title:'مراجعة النهاردة',
+          title:'مراجعة اليوم',
           sub:'spaced repetition',
           words: srsSession()
         });
@@ -1632,7 +1632,7 @@ function renderHome(){
     cm.addEventListener('click', function(){
       if(!armed){
         armed = true;
-        cm.textContent = 'متأكد؟ اضغط تاني للمسح';
+        cm.textContent = 'متأكد؟ اضغط مرة أخرى للمسح';
         setTimeout(function(){ armed = false; cm.textContent = 'امسح كل الغلط'; }, 4000);
         return;
       }
@@ -1655,7 +1655,7 @@ function renderProgress(){
        + '<button class="back" type="button" id="home">الامتحانات</button></div>';
   html += '<div class="card">';
   html += '<h1 class="h2">شوامل اليونيت</h1>';
-  html += '<p class="lead">كل وحدة لوحدها: عدد كلماتها، قد إيه خلصتها، وأحسن نتيجة في كل امتحان.</p>';
+  html += '<p class="lead">كل وحدة على حدة: عدد كلماتها، ونسبة إنجازها، وأفضل نتيجة في كل امتحان.</p>';
   html += '<div class="overall"><div class="big2">' + arNum(done) + '<small> من ' + arNum(total) + '</small></div>'
        +  '<div class="sub2">كلمة عدت صح مرة على الأقل · ' + arNum(pct(done,total)) + '٪ من المنهج</div>'
        +  meter(pct(done,total)) + '</div>';
@@ -1680,20 +1680,20 @@ function renderProgress(){
       if(setUnit(s) !== u){ continue; }
       var e = PROGRESS.exams[s.id];
       html += '<div class="scoreline"><span class="sl-name">' + examName(s) + '</span>'
-           +  '<span class="sl-val">' + (e && e.plays ? arNum(e.best) + ' من ' + arNum(e.total) : 'لسه') + '</span></div>';
+           +  '<span class="sl-val">' + (e && e.plays ? arNum(e.best) + ' من ' + arNum(e.total) : 'لم تُجرَّب') + '</span></div>';
     }
     html += '</div>';
   }
 
   var ea = PROGRESS.exams['all'];
   html += '<div class="unitblock"><div class="unithead">امتحان شامل على المنهج كله</div>'
-       +  '<div class="scoreline"><span class="sl-name">أحسن نتيجة</span><span class="sl-val">'
-       +  (ea && ea.plays ? arNum(ea.best) + ' من ' + arNum(ea.total) : 'لسه') + '</span></div></div>';
+       +  '<div class="scoreline"><span class="sl-name">أفضل نتيجة</span><span class="sl-val">'
+       +  (ea && ea.plays ? arNum(ea.best) + ' من ' + arNum(ea.total) : 'لم تُجرَّب') + '</span></div></div>';
 
   var eq = PROGRESS.exams['quick'];
   html += '<div class="unitblock"><div class="unithead">امتحان سريع</div>'
-       +  '<div class="scoreline"><span class="sl-name">أحسن نتيجة</span><span class="sl-val">'
-       +  (eq && eq.plays ? arNum(eq.best) + ' من ' + arNum(eq.total) : 'لسه') + '</span></div></div>';
+       +  '<div class="scoreline"><span class="sl-name">أفضل نتيجة</span><span class="sl-val">'
+       +  (eq && eq.plays ? arNum(eq.best) + ' من ' + arNum(eq.total) : 'لم تُجرَّب') + '</span></div></div>';
   html += '</div>';
 
   app.innerHTML = html;
@@ -1791,14 +1791,14 @@ function renderDictionary(){
        + '<button class="back" type="button" id="home">الامتحانات</button></div>';
   html += '<div class="card" id="dictcard">';
   html += '<h1 class="h2">القاموس</h1>';
-  html += '<p class="lead">كل كلمات المنهج. EN تسمّعك الكلمة بالإنجليزي، وع تسمّعك معناها بالعربي، وⓘ يفتحلك شرحها بالإنجليزي والعربي. ولو بتدور على كلمة، اكتبها بالعربي أو بالإنجليزي.</p>';
+  html += '<p class="lead">كل كلمات المنهج. EN تُسمعك الكلمة بالإنجليزية، و«ع» تُسمعك معناها بالعربية، وⓘ يفتح شرحها بالإنجليزية والعربية. وإن كنت تبحث عن كلمة، فاكتبها بالعربية أو الإنجليزية.</p>';
   html += '<div class="searchwrap">'
        +  '<input id="dq" type="search" inputmode="search" autocomplete="off" spellcheck="false"'
        +  ' aria-label="ابحث في القاموس بالعربي أو بالإنجليزي" placeholder="ابحث بالعربي أو بالإنجليزي">'
        +  '<div class="searchmeta"><span id="dcount">' + wordCountLabel(WORDS.length) + '</span>'
        +  '<button class="clearbtn" type="button" id="dclear" hidden>امسح البحث</button></div>'
        +  '</div>';
-  html += '<div class="nores" id="dnores">مفيش كلمة مطابقة لـ «<span id="dnoq"></span>». جرّب جزء من الكلمة، بالعربي أو بالإنجليزي.</div>';
+  html += '<div class="nores" id="dnores">لا توجد كلمة مطابقة لـ «<span id="dnoq"></span>». جرّب جزءًا من الكلمة، بالعربية أو الإنجليزية.</div>';
 
   for(var u=1;u<=5;u++){
     var any = false;
@@ -1876,21 +1876,21 @@ function renderTrack(){
        + '<button class="back" type="button" id="home">الامتحانات</button></div>';
   html += '<div class="card">';
   html += '<h1 class="h2">تقدمك</h1>';
-  html += '<p class="lead">إنت فين من المنهج: كام كلمة ثبتت، وكام لسه ضعيفة، وأضعف عشر كلمات عندك.</p>';
+  html += '<p class="lead">أين أنت من المنهج: كم كلمة ثبتت، وكم كلمة لا تزال ضعيفة، وأضعف عشر كلمات لديك.</p>';
 
   var streakBig = (streak === 1 ? 'يوم واحد' : arNum(streak));
-  var streakSmall = (streak === 1 ? 'ورا بعض' : (streak === 2 ? 'يومين ورا بعض' : 'أيام ورا بعض'));
-  var streakSub = streak === 0 ? 'لسه مابدأتش · أول امتحان يبدأ العداد'
-                : (streak === 1 ? 'ذاكرت يوم واحد على التوالي' : 'ذاكرت ' + arNum(streak) + ' أيام على التوالي');
+  var streakSmall = (streak === 1 ? 'على التوالي' : (streak === 2 ? 'يومان على التوالي' : 'أيام على التوالي'));
+  var streakSub = streak === 0 ? 'لم تبدأ بعد · أول امتحان يبدأ العداد'
+                : (streak === 1 ? 'ذاكرت يومًا واحدًا على التوالي' : 'ذاكرت ' + arNum(streak) + ' أيام على التوالي');
   html += '<div class="overall"><div class="big2">' + streakBig + '<small> ' + streakSmall + '</small></div>'
        + '<div class="sub2">' + streakSub + '</div>'
        + '</div>';
 
   var rows = [
-    {k:'solid', label:'كلمات ثابتة', hint:'رجعت بعد ١٦ يوم أو أكتر', v:n.solid, color:'#0f7a4f'},
-    {k:'learning', label:'بتتثبت', hint:'بترجع بعد ٣ أو ٧ أيام', v:n.learning, color:'#4a5bd0'},
-    {k:'weak', label:'كلمات ضعيفة', hint:'غلطت فيها أو لسه بادئة', v:n.weak, color:'#b03a2e'},
-    {k:'fresh', label:'لسه ماشوفتهاش', hint:'مستنية أول امتحان', v:n.fresh, color:'#7d8798'}
+    {k:'solid', label:'كلمات ثابتة', hint:'تعود بعد ١٦ يومًا أو أكثر', v:n.solid, color:'#0f7a4f'},
+    {k:'learning', label:'في طور التثبيت', hint:'تعود بعد ٣ أو ٧ أيام', v:n.learning, color:'#4a5bd0'},
+    {k:'weak', label:'كلمات ضعيفة', hint:'أخطأت فيها أو لم تترسّخ بعد', v:n.weak, color:'#b03a2e'},
+    {k:'fresh', label:'لم تُشاهد بعد', hint:'بانتظار أول امتحان', v:n.fresh, color:'#7d8798'}
   ];
   for(var i=0;i<rows.length;i++){
     var r = rows[i];
@@ -1904,7 +1904,7 @@ function renderTrack(){
   html += '<div class="note" id="buckettotal">المجموع <span class="bsum">' + arNum(n.solid) + ' + ' + arNum(n.learning) + ' + ' + arNum(n.weak) + ' + ' + arNum(n.fresh) + ' = ' + arNum(n.solid + n.learning + n.weak + n.fresh) + '</span> · كل كلمة في المنهج في خانة واحدة</div>';
   html += '<div class="unitblock"><div class="unithead">أضعف عشر كلمات</div>';
   if(!weak.length){
-    html += '<div class="note">لسه مفيش كلمات جربتها. أول ما تحل أي امتحان هتظهر هنا.</div>';
+    html += '<div class="note">لا توجد كلمات جُرّبت بعد. عند حل أي امتحان ستظهر هنا.</div>';
   } else {
     for(var j=0;j<weak.length;j++){
       var x = weak[j];
@@ -1955,14 +1955,14 @@ function renderSheet(){
        + '<button class="back" type="button" id="home">الامتحانات</button></div>';
   html += '<div class="card">';
   html += '<h1 class="h2 noprint">ورقة مراجعة</h1>';
-  html += '<p class="lead noprint">أضعف عشرين كلمة عندك، بمعناها وشرحها بالعربي، في ورقة تطبعها أو تذاكر منها على الموبايل. من قائمة الطباعة اختار «حفظ كـ PDF».</p>';
+  html += '<p class="lead noprint">أضعف عشرين كلمة لديك، بمعناها وشرحها بالعربية، في ورقة تطبعها أو تذاكر منها على الهاتف. من قائمة الطباعة اختر «حفظ كـ PDF».</p>';
   html += '<button class="next noprint" type="button" id="doprint">طباعة / حفظ PDF</button>';
 
   html += '<div id="sheet">';
   html += '<div class="sheethead">ورقة مراجعة — أضعف الكلمات</div>';
   html += '<div class="sheetdate">' + dateTxt + ' · ' + (list.length ? wordCountLabel(list.length) : '') + '</div>';
   if(!list.length){
-    html += '<div class="note noprint">لسه مفيش كلمات جربتها، فمفيش حاجة أطبعها. حل امتحان واحد الأول.</div>';
+    html += '<div class="note noprint">لا توجد كلمات جُرّبت بعد، فلا شيء للطباعة. حلّ امتحانًا واحدًا أولًا.</div>';
   } else {
     for(var i=0;i<list.length;i++){
       var x = list[i];
@@ -2230,7 +2230,7 @@ function render(){
   }
   html += '  </div>';
   html += '  <button class="next" id="next" type="button" hidden>'
-       +  (idx === total-1 ? 'النتيجة' : 'السؤال اللي بعده')
+       +  (idx === total-1 ? 'النتيجة' : 'السؤال التالي')
        +  '</button>';
   html += '</div>';
 
@@ -2305,7 +2305,7 @@ function examReport(){
   html += '<div class="statrow"><span>درجتك</span><b>' + arNum(pct) + ' من ١٠٠ · ' + gradeOf(pct) + '</b></div>';
   html += '<div class="statrow"><span>الوقت</span><b>' + fmtClock(secs) + '</b></div>';
   html += '<div class="statrow"><span>المحاولة</span><b>رقم ' + arNum(ea.plays) + '</b></div>';
-  if(ea.plays > 1 && ea.prevBest){ html += '<div class="statrow"><span>أحسن درجة قبل كده</span><b>' + arNum(ea.prevBest) + ' من ' + arNum(ea.total) + '</b></div>'; }
+  if(ea.plays > 1 && ea.prevBest){ html += '<div class="statrow"><span>أفضل درجة سابقة</span><b>' + arNum(ea.prevBest) + ' من ' + arNum(ea.total) + '</b></div>'; }
   html += '</div>';
   return html;
 }
@@ -2315,23 +2315,23 @@ function resultHeadline(score, total){
   var grade = gradeOf(pct);
   var msg, sub;
   if(score === total){
-    msg = 'كامل الدرجة. حفظت المفردات كلها.';
-    sub = 'جرّب تاني بعد شوية عشان تثبّتها.';
+    msg = 'الدرجة كاملة. حفظت المفردات كلها.';
+    sub = 'أعد المحاولة بعد قليل لتثبيتها.';
   } else if(grade === 'امتياز'){
     msg = 'امتياز. حفظت المفردات كلها تقريباً.';
-    sub = 'راجع الكلمات اللي غلطت فيها وابدأ من جديد.';
+    sub = 'راجع الكلمات التي أخطأت فيها وابدأ من جديد.';
   } else if(grade === 'جيد جداً'){
-    msg = 'جيد جداً. فاضل شوية كلمات بس.';
-    sub = 'راجع الكلمات اللي غلطت فيها وابدأ من جديد.';
+    msg = 'جيد جدًا. بقيت كلمات قليلة.';
+    sub = 'راجع الكلمات التي أخطأت فيها وابدأ من جديد.';
   } else if(grade === 'جيد'){
     msg = 'جيد. محتاج مراجعة على الكلمات المتشابهة.';
-    sub = 'زي bias و biased و biased language.';
+    sub = 'مثل bias و biased و biased language.';
   } else if(grade === 'مقبول'){
-    msg = 'مقبول. محتاج تراجع الكلمات اللي غلطت فيها.';
-    sub = 'اقرا الكلمات من الكتاب مرة كمان وبعدين جرّب.';
+    msg = 'مقبول. تحتاج إلى مراجعة الكلمات التي أخطأت فيها.';
+    sub = 'اقرأ الكلمات من الكتاب مرة أخرى ثم أعد المحاولة.';
   } else {
-    msg = 'محتاج مراجعة تانية للكلمات.';
-    sub = 'اقرا الكلمات من الكتاب مرة كمان وبعدين جرّب.';
+    msg = 'تحتاج مراجعة أخرى للكلمات.';
+    sub = 'اقرأ الكلمات من الكتاب مرة أخرى ثم أعد المحاولة.';
   }
 
   return {msg:msg, sub:sub, pct:pct, grade:grade};
@@ -2360,9 +2360,9 @@ function renderResult(){
     + '<div class="sub">' + arNum(pct) + '٪ صح · ' + sub + '</div>'
     + (exam.key === 'all' ? examReport() : '')
     + '<button class="again" type="button" id="again">'
-    + (dueLeft ? 'فاضل ' + wordCountLabel(dueLeft) + ' · كمّل' : 'جرّب الامتحان تاني')
+    + (dueLeft ? 'يتبقى ' + wordCountLabel(dueLeft) + ' · كمّل' : 'أعد الامتحان')
     + '</button>'
-    + '<button class="ghost" type="button" id="home">اختار امتحان تاني</button>'
+    + '<button class="ghost" type="button" id="home">اختر امتحانًا آخر</button>'
     + '<button class="ghost" type="button" id="goprog">شوامل اليونيت</button>'
     + '</div>';
 
