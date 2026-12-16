@@ -172,3 +172,6 @@ button:focus-visible,a:focus-visible{outline:3px solid #4a5bd0;outline-offset:3p
   .band{margin:-10px -10px 2px;padding:16px 14px 18px;border-radius:0 0 24px 24px}
   .unit{padding:13px}
 }
+
+/* على الموبايل الضيق: سيب الجزء والسؤال بس */
+@media (max-width:360px){.qhead .uname{display:none}}

@@ -4,7 +4,7 @@
 (function () {
   "use strict";
 
-  var BUILD = 'BAC-DRILLS-BUILD-2026-12-16-08';
+  var BUILD = 'BAC-DRILLS-BUILD-2026-12-16-09';
   var KEY = 'bac-drill-v1';
   var PART = 30;
 
@@ -164,7 +164,7 @@
 
     var h = '<div class="card">';
     h += '<div class="qhead"><button class="back" type="button" id="quit">الوحدات</button>'
-      + '<span class="step"><bdi' + (EN ? ' class="ci" dir="ltr"' : '') + '>' + u.name + '</bdi> · الجزء ' + arNum(partNo(u)) + ' · سؤال ' + arNum(qi + 1) + ' من ' + arNum(queue.length) + '</span></div>'
+      + '<span class="step"><span class="uname"><bdi' + (EN ? ' class="ci" dir="ltr"' : '') + '>' + u.name + '</bdi> · </span>الجزء ' + arNum(partNo(u)) + ' · سؤال ' + arNum(qi + 1) + ' من ' + arNum(queue.length) + '</span></div>'
       + '<div class="bar qbar"><i style="width:' + Math.round((qi + 1) / queue.length * 100) + '%"></i></div>';
     if (D.kind === 'term') {
       h += '<div class="term">' + item.q + '</div>';
@@ -184,6 +184,10 @@
     h += '</div><div id="fb"></div></div>';
     root.innerHTML = h;
     document.getElementById('quit').addEventListener('click', renderUnits);
+    var cardEl = root.querySelector('.card');
+    if (cardEl && cardEl.scrollIntoView) {
+      try { cardEl.scrollIntoView({ block: 'start' }); } catch (e) { window.scrollTo(0, 0); }
+    }
     var opts = root.querySelectorAll('.opt');
     for (var k = 0; k < opts.length; k++) { opts[k].addEventListener('click', onPick); }
   }
@@ -204,10 +208,12 @@
 
     var last = (qi === queue.length - 1);
     var fb = document.getElementById('fb');
+    /* a long answer is already sitting in green above: don't print it again in red */
+    var cLong = String(item.c || '').length > 40;
     var fbHtml = EN
-      ? '<div class="fb fbrow ' + (ok ? 'ok' : 'no') + '"><span>' + (ok ? 'صح' : 'غلط · الصح:') + '</span>'
-        + (ok ? '' : '<span class="ci" dir="ltr">' + tx(item.c) + '</span>') + '</div>'
-      : '<div class="fb ' + (ok ? 'ok' : 'no') + '">' + (ok ? 'صح' : 'غلط · الصح: ' + isoText(item.c)) + '</div>';
+      ? '<div class="fb fbrow ' + (ok ? 'ok' : 'no') + '"><span>' + (ok ? 'صح' : (cLong ? 'غلط' : 'غلط · الصح:')) + '</span>'
+        + ((ok || cLong) ? '' : '<span class="ci" dir="ltr">' + tx(item.c) + '</span>') + '</div>'
+      : '<div class="fb ' + (ok ? 'ok' : 'no') + '">' + (ok ? 'صح' : (cLong ? 'غلط' : 'غلط · الصح: ' + isoText(item.c))) + '</div>';
     fb.innerHTML = fbHtml
       + '<button class="next" type="button" id="nx">' + (last ? 'خلصت الجزء' : 'اللي بعده') + '</button>';
     if (!ok && item.e) {
