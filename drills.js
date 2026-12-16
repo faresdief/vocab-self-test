@@ -33,11 +33,19 @@
   /* محتوى إنجليزي جوه صفحة عربية: كل نص إنجليزي بيتحط في جزيرة LTR لوحده
      (dir=ltr + isolate) عشان العربي اللي جنبه ميعيدش ترتيبه بالعربي اللي جنبه. */
   var EN = D.lang === 'en';
-  var RX_ISO = /[0-9A-Za-z\u0660-\u0669\u06F0-\u06F9°%^\/=+\-×·.,()]+(?:[ \t]+[0-9A-Za-z\u0660-\u0669\u06F0-\u06F9°%^\/=+\-×·.,()]+)*/g;
+  /* المقاطع الرياضية جوه نص عربي: أرقام وحروف وأسطر وأسس وعلامات حساب.
+     بنلفّها كلها في جزيرة LTR واحدة، وإلا الأس والأقواس والإشارات بتتقلب. */
+  var MCH = '0-9A-Za-z\u0660-\u0669\u06F0-\u06F9'
+    + '\u00B0%^\/=+\-\u2212\u00D7\u00F7\u00B7\u2022.,()\[\]{}'
+    + '\u00B2\u00B3\u00B9\u2070-\u209F\u207A-\u207F'
+    + '\u221A\u03C0\u2264\u2265\u2260\u2248\u221E';
+  var RX_ISO = new RegExp('[' + MCH + ']+(?:[ \t]+[' + MCH + ']+)*', 'g');
+  var RX_MATHY = new RegExp('[0-9A-Za-z\u0660-\u0669\u00B2\u00B3\u00B9\u2070-\u209F'
+    + '\u2212\u00D7\u00F7\u221A\u03C0\u2264\u2265\u2260\u2248\u221E%^\/=+\-]');
   function isoText(v) {
     if (EN) { return v; }
     return String(v).replace(RX_ISO, function (m) {
-      if (!/[0-9A-Za-z\u0660-\u0669°%^\/=+\-]/.test(m)) { return m; }
+      if (!RX_MATHY.test(m)) { return m; }
       return '<span class="ci" dir="ltr">' + m + '</span>';
     });
   }
