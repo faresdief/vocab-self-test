@@ -6,7 +6,7 @@
   "use strict";
 
   var KEY = 'bac-profile-v1';
-  var BUILD = 'BAC-ENGINE-BUILD-2026-12-16-10';
+  var BUILD = 'BAC-ENGINE-BUILD-2026-12-16-11';
 
   /* المواد الأساسية في كل المسارات — مصدر واحد. */
   var CORE = [
@@ -75,6 +75,21 @@
     }
     return null;
   }
+  /* الترم: محفوظ في نفس البروفايل اللي index.html بيكتبه (part: p1 / p2).
+     لو مش متسجل، بنعتبره الجزء الأول — والمفتاح ظاهر في الهيدر عشان يغيّره في أي وقت. */
+  function term() {
+    var p = load();
+    return p.part === 'p2' ? 'p2' : 'p1';
+  }
+  function termName() { return term() === 'p2' ? 'الترم التاني' : 'الترم الأول'; }
+  function flipTerm() {
+    var p = load();
+    p.part = (term() === 'p2') ? 'p1' : 'p2';
+    p.at = Date.now();
+    save(p);
+    render();
+  }
+
   /* لغة الأسئلة: ar أو en. الواجهة عربي في الحالتين، المحتوى بس هو اللي بيتغيّر. */
   function med() {
     var p = load();
@@ -139,7 +154,9 @@
 
   function header(right, sub) {
     return '<header><div class="brand"><b>' + right + '</b><span>' + sub + '</span></div>'
-      + '<a class="pill" href="index.html?pick=1">تغيير المسار</a></header>';
+      + '<span class="pills">'
+      + '<button class="pill term" type="button" id="chgterm" aria-label="غيّر الترم">' + termName() + '</button>'
+      + '<a class="pill" href="index.html?pick=1">تغيير المسار</a></span></header>';
   }
 
   /* أيقونة مربّعة ملوّنة لكل مادة (DIRECTION B) */
@@ -163,19 +180,19 @@
     if (s.id === 'fl1') {
       var b = engBest();
       sub = '<span class="sm">اختبار المفردات · ' + arNum(169) + ' كلمة</span>'
-        + '<span class="sm">تدريبات على المنهج · وحدة وحدة</span>'
+        + '<span class="sm">تدريبات على المنهج · وحدة وحدة · ' + termName() + '</span>'
         + '<span class="sm">' + (b ? 'أحسن نتيجة في الشامل: ' + arNum(b.best) + ' من ' + arNum(b.total) : 'لسه مابدأتش الشامل') + '</span>';
     } else if (s.id === 'ar') {
-      sub = '<span class="sm">تدريبات المفردات · وحدة وحدة</span>';
+      sub = '<span class="sm">تدريبات المفردات · وحدة وحدة · ' + termName() + '</span>';
     } else if (s.id === 'fl2') {
       var lg = chosenLang();
       sub = '<span class="sm">' + (lg
-        ? 'تدريبات على المنهج · ' + lg.name + ' · وحدة وحدة'
+        ? 'تدريبات على المنهج · ' + lg.name + ' · وحدة وحدة · ' + termName()
         : 'تدريبات على المنهج · اختار لغتك (فرنساوي · إيطالي · إسباني · صيني)') + '</span>';
     } else if (s.id === 'hist' || s.id === 'chem' || s.id === 'prog' || s.id === 'phys' || s.id === 'math'
       || s.id === 'acc' || s.id === 'bizadm' || s.id === 'psy') {
       var enOn = (med() === 'en' && EN_READY[s.id]);
-      sub = '<span class="sm">تدريبات على المنهج · وحدة وحدة' + (enOn ? ' · إنجليزي' : '') + '</span>';
+      sub = '<span class="sm">تدريبات على المنهج · وحدة وحدة · ' + termName() + (enOn ? ' · إنجليزي' : '') + '</span>';
     }
     var ic = ICON[s.id] || { g: '\u2022', c: '#4a5bd0' };
     var lbl = (s.id === 'fl1' || s.id === 'fl2') ? ' dir="ltr"' : '';
@@ -331,6 +348,14 @@
     var r = route();
     if (r) { renderSubject(r); } else { renderSubjects(); }
   }
+
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    while (t && t !== document.body) {
+      if (t.id === 'chgterm') { e.preventDefault(); return flipTerm(); }
+      t = t.parentNode;
+    }
+  });
 
   window.addEventListener('hashchange', render);
   render();

@@ -66,6 +66,15 @@ header{
 }
 .pill:active{background:#dfe4f9}
 .pill.sm{min-height:44px;padding:8px 12px}
+header .pills{display:flex;flex-direction:column;gap:8px;align-items:stretch;flex:0 0 auto}
+.pill.term{background:transparent;color:var(--band-ink);border-color:rgba(255,255,255,.45)}
+.pill.term:active{background:rgba(255,255,255,.14)}
+/* كروت الترم جوه قايمة .list: نفس أيقونة الصفوف */
+.list .opt .sicon{
+  flex:0 0 auto;width:44px;height:44px;border-radius:14px;
+  display:inline-flex;align-items:center;justify-content:center;
+  background:var(--track);color:#ffffff;font-size:1.0625rem;font-weight:800;
+}
 
 /* ---------- الكروت ---------- */
 .card{

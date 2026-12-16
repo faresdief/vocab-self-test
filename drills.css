@@ -117,6 +117,12 @@ button:focus-visible,a:focus-visible{outline:3px solid #4a5bd0;outline-offset:3p
 .fbrow{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px}
 .fbrow>span{unicode-bidi:isolate}
 
+/* ---------- الجزء → الوحدة → الدروس ---------- */
+.unit .sub2{font-size:.8125rem;color:#6b7490;line-height:1.5;display:block}
+.unit.les{border-color:rgba(74,91,208,.28)}
+.unit.allq{border-color:rgba(74,91,208,.55);background:linear-gradient(180deg,#f4f6ff,#fdfdff)}
+.unit.allq .ttl{color:#2f3a8f}
+
 /* ---------- حركة خفيفة: CSS بس، transform و opacity، من غير أي مكتبة ---------- */
 @keyframes bacPop{from{opacity:.6;transform:scale(.985)}to{opacity:1;transform:none}}
 @keyframes bacUp{from{opacity:0;transform:translate3d(0,8px,0)}to{opacity:1;transform:none}}
@@ -162,6 +168,9 @@ button:focus-visible,a:focus-visible{outline:3px solid #4a5bd0;outline-offset:3p
   .missed{background:#1a1f2b}
   .missed .mtitle,.missed .mm{color:var(--dim)}
   .missed .mw{color:var(--txt)}
+  .unit .sub2{color:var(--dim)}
+  .unit.allq{background:linear-gradient(180deg,#1e2338,#1b1e26)}
+  .unit.allq .ttl{color:#c9d0ff}
   .bar{background:rgba(255,255,255,.12)}
   .bar>i{background:linear-gradient(90deg,#7b88f0,#4a5bd0)}
 }

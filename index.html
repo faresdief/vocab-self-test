@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0d1117">
-<meta name="build" content="BAC-PLATFORM-BUILD-2026-12-16-08">
+<meta name="build" content="BAC-PLATFORM-BUILD-2026-12-16-09">
 <title>منصة الصف الثاني الثانوي</title>
-<!-- BAC-PLATFORM-BUILD-2026-12-16-08 -->
+<!-- BAC-PLATFORM-BUILD-2026-12-16-09 -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="engine.css?v=b9">
+<link rel="stylesheet" href="engine.css?v=b10">
 </head>
 <body>
 <div class="wrap">
@@ -21,7 +21,7 @@
 (function(){
   "use strict";
   var KEY = 'bac-profile-v1';
-  var BUILD = 'BAC-PLATFORM-BUILD-2026-12-16-08';
+  var BUILD = 'BAC-PLATFORM-BUILD-2026-12-16-09';
 
   /* كل مسار: صفحته، ومادتين بيختار واحدة منهم. */
   var TRACKS = [
@@ -47,7 +47,8 @@
   var root = document.getElementById('root');
   var foot = document.getElementById('foot');
   var p = load();
-  var step = 'track';
+  var step = 'part';
+  var partPick = (p.part === 'p1' || p.part === 'p2') ? p.part : null;
   var pick = null;
   var subjPick = null;
 
@@ -89,6 +90,10 @@
     for(var i=0;i<t.pair.length;i++){ if(MED.hasOwnProperty(t.pair[i].id)){ return true; } }
     return false;
   }
+  /* خطوات: الترم، المسار، المادة الاختيارية، ولغة الأسئلة لو المادة ليها نسخة إنجليزية. */
+  function totalSteps(){
+    return 3 + (trackHasMed(pick || p.track) ? 1 : 0);
+  }
 
   function render(){
     document.documentElement.setAttribute('data-theme', (pick || p.track || 'eng'));
@@ -98,10 +103,30 @@
       for(var q=0;q<t.pair.length;q++){ if(t.pair[q].id === subjPick){ subjName = t.pair[q].name; } }
     }
     var h = '<header><div class="brand"><b>منصة الصف الثاني الثانوي</b>'
-      + '<span>' + (step === 'track' ? 'اختار مسارك' : (step === 'med' ? t.name + ' · ' + subjName : t.name)) + '</span></div></header>';
+      + '<span>' + (step === 'part' ? 'اختار الترم' : (step === 'track' ? 'اختار مسارك' : (step === 'med' ? t.name + ' · ' + subjName : t.name))) + '</span></div></header>';
 
-    if(step === 'track'){
-      h += '<div class="card">' + steps(1, 3);
+    if(step === 'part'){
+      h += '<div class="card">' + steps(1, totalSteps());
+      h += '<h1>إنت في الترم الكام؟</h1>';
+      h += '<p class="lead">المنهج مقسوم جزئين زي الكتاب: الجزء الأول في الترم الأول، والجزء التاني في الترم التاني. اختيارك بيتحفظ على الجهاز، فمش هنسألك تاني، وتقدر تغيّره في أي وقت.</p></div>';
+      h += '<div class="list">';
+      var parts = [
+        {id:'p1', name:'الترم الأول', sub:'الجزء الأول من الكتاب', ic:'\u0661'},
+        {id:'p2', name:'الترم التاني', sub:'الجزء التاني من الكتاب', ic:'\u0662'}
+      ];
+      for(var pi=0;pi<parts.length;pi++){
+        var pt = parts[pi];
+        var onp = (partPick === pt.id);
+        h += '<button class="opt' + (onp ? ' sel' : '') + '" type="button" data-part="' + pt.id + '" aria-pressed="' + (onp ? 'true' : 'false') + '">'
+          +  '<span class="sicon" aria-hidden="true">' + pt.ic + '</span>'
+          +  '<span class="meta"><span class="ttl">' + pt.name + '</span>'
+          +  '<span class="sm">' + pt.sub + '</span></span>'
+          +  (onp ? '<span class="chip pick">مختار</span>' : '')
+          +  '</button>';
+      }
+      h += '</div>';
+    }else if(step === 'track'){
+      h += '<div class="card">' + steps(2, totalSteps());
       h += '<h1>إنت في أي مسار؟</h1>';
       h += '<p class="lead">اختار مسارك، وبعدها على نفس الصفحة تختار مادتك الاختيارية من مادتين. الاختيار بيتحفظ على الجهاز وممكن تغيّره في أي وقت.</p></div>';
       h += '<div class="tgrid">';
@@ -121,7 +146,7 @@
       }
       h += '</div>';
     }else if(step === 'pair'){
-      h += '<div class="card">' + steps(2, trackHasMed(pick) ? 3 : 2);
+      h += '<div class="card">' + steps(3, totalSteps());
       h += '<h1>مادتك الاختيارية إيه؟</h1>';
       h += '<p class="lead">في مسار ' + t.name + ' مادتين، وإنت بتاخد واحدة منهم بس. اختار واحدة وهنوديك على صفحة مسارك.</p>';
       h += '<div class="list">';
@@ -140,7 +165,7 @@
       /* خطوة اللغة: نفس شكل خطوة المادة — كروت بعرض الصفحة، والمختار عليه نفس العلامة. */
       var ready = !!MED[subjPick];
       var cur = (p.med === 'en') ? 'en' : 'ar';
-      h += '<div class="card">' + steps(3, 3);
+      h += '<div class="card">' + steps(4, totalSteps());
       h += '<h1>أسئلتك عربي ولا لغات؟</h1>';
       h += '<p class="lead">' + subjName + ' ليها نسخة إنجليزية من كتاب الوزارة. اختار لغة الأسئلة والاختيارات والشرح، وهتتحفظ على الجهاز وتقدر تغيّرها في أي وقت من «تغيير المسار». الواجهة نفسها بتفضل عربي في الحالتين.</p>';
       h += '<div class="list">';
@@ -164,6 +189,8 @@
 
     root.innerHTML = h;
 
+    var pb = root.querySelectorAll('[data-part]');
+    for(var b0=0;b0<pb.length;b0++){ pb[b0].addEventListener('click', onPart); }
     var tb = root.querySelectorAll('[data-track]');
     for(var b=0;b<tb.length;b++){ tb[b].addEventListener('click', onTrack); }
     var sb = root.querySelectorAll('[data-subj]');
@@ -178,6 +205,12 @@
     foot.innerHTML = '<p>الأسئلة بتتضاف مادة مادة من كتب الوزارة.</p>';
   }
 
+  function onPart(e){
+    partPick = e.currentTarget.getAttribute('data-part');
+    step = 'track';
+    render();
+  }
+
   function onTrack(e){
     pick = e.currentTarget.getAttribute('data-track');
     step = 'pair';
@@ -186,7 +219,7 @@
 
   function go(subj, med){
     var t = trackById(pick);
-    var next = {year:(p.year || 'g11'), track:pick, subj:subj, at:Date.now()};
+    var next = {year:(p.year || 'g11'), track:pick, subj:subj, part:(partPick || p.part || 'p1'), at:Date.now()};
     if(med){ next.med = med; } else if(p.med){ next.med = p.med; }
     save(next);
     p = next;
@@ -213,6 +246,7 @@
     tracks: TRACKS,
     get step(){ return step; },
     get pick(){ return pick; },
+    get part(){ return partPick; },
     get subj(){ return subjPick; },
     med: MED,
     get profile(){ return p; }
