@@ -5,16 +5,41 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0d1117">
 <script>try{var m=localStorage.getItem("bac-color-mode");if(m!=="light"&&m!=="dark"){m=(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";}document.documentElement.setAttribute("data-mode",m);}catch(e){}</script>
-<meta name="build" content="BAC-PLATFORM-BUILD-2026-12-16-16">
+<meta name="build" content="BAC-PLATFORM-BUILD-2026-12-16-17">
 <title>منصة غرب القاهرة</title>
-<!-- BAC-PLATFORM-BUILD-2026-12-16-16 -->
+<!-- BAC-PLATFORM-BUILD-2026-12-16-17 -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="engine.css?v=b18">
 <link rel="stylesheet" href="theme.css?v=b1">
+<style>
+  body{flex-direction:column;align-items:center}
+  .idx{width:100%;max-width:940px;margin:0 auto;padding:6px 4px 8px}
+  .idx .top{background:linear-gradient(160deg,#2b3070,#1b2158);border-radius:22px;padding:20px 20px 22px;color:#fff;
+    box-shadow:0 10px 26px -20px rgba(16,24,64,.35)}
+  .idx .top .kick{display:block;font-size:.78rem;font-weight:800;letter-spacing:.14em;opacity:.75}
+  .idx .top h1{margin:.25rem 0 .35rem;font-size:1.5rem;font-weight:800;line-height:1.35}
+  .idx .top p{margin:0;font-size:.92rem;line-height:1.8;opacity:.86}
+  .idx .grp{margin:22px 0 0}
+  .idx .grp h2{margin:0 0 10px;font-size:1.02rem;font-weight:800;color:#232a38;display:flex;align-items:center;gap:.5rem}
+  .idx .grp h2::after{content:"";flex:1;height:1px;background:rgba(17,26,58,.12)}
+  .idx .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+  .idx a.sub{display:block;text-decoration:none;color:#232a38;background:#fdfdff;border:1px solid rgba(17,26,58,.10);
+    border-radius:16px;padding:14px 16px;box-shadow:0 10px 26px -22px rgba(16,24,64,.35);transition:transform .12s ease}
+  .idx a.sub:active{transform:scale(.985)}
+  .idx a.sub b{display:block;font-size:1rem;font-weight:800;line-height:1.4}
+  .idx a.sub span{display:block;margin-top:.25rem;font-size:.82rem;font-weight:700;color:#4e5870}
+  .idx .note{margin:18px 2px 0;font-size:.82rem;line-height:1.8;color:#4e5870}
+  html[data-mode="dark"] .idx .grp h2{color:#e9ecf3}
+  html[data-mode="dark"] .idx .grp h2::after{background:rgba(255,255,255,.14)}
+  html[data-mode="dark"] .idx a.sub{background:#181c25;border-color:rgba(255,255,255,.11);color:#e9ecf3}
+  html[data-mode="dark"] .idx a.sub span,html[data-mode="dark"] .idx .note{color:#adb4c6}
+  @media(max-width:520px){.idx .top h1{font-size:1.28rem}.idx .cards{grid-template-columns:1fr}.idx .grp{margin-top:18px}}
+</style>
 </head>
 <body>
+<div class="idx"><div class="top"><span class="kick">منصة غرب القاهرة</span><h1>كل المواد في مكان واحد</h1><p>اختر المادة لتبدأ التدريب. كل سؤال معه شرحه، وتقدّمك محفوظ على جهازك.</p></div><div class="grp"><h2>لغات</h2><div class="cards"><a class="sub" href="arabic.html"><b>اللغة العربية</b><span>نصوص وقراءة · نحو</span></a><a class="sub" href="english-drills.html"><b>اللغة الإنجليزية</b><span>كلمات · جرامر · قراءة</span></a><a class="sub" href="french.html"><b>اللغة الفرنسية</b><span>لغة ثانية</span></a><a class="sub" href="spanish.html"><b>اللغة الإسبانية</b><span>لغة ثانية</span></a><a class="sub" href="chinese.html"><b>اللغة الصينية</b><span>لغة ثانية</span></a><a class="sub" href="italian.html"><b>اللغة الإيطالية</b><span>لغة ثانية</span></a></div></div><div class="grp"><h2>رياضيات</h2><div class="cards"><a class="sub" href="math.html"><b>الرياضيات</b><span>الجزءان الأول والثاني</span></a></div></div><div class="grp"><h2>علوم</h2><div class="cards"><a class="sub" href="chemistry.html"><b>الكيمياء</b><span>الوحدات الأربع كاملة</span></a><a class="sub" href="physics.html"><b>الفيزياء</b><span>الجزءان الأول والثاني</span></a></div></div><div class="grp"><h2>إنسانيّات</h2><div class="cards"><a class="sub" href="history.html"><b>التاريخ المصري</b><span>الجزءان الأول والثاني</span></a><a class="sub" href="psych.html"><b>علم النفس</b><span>الجزءان الأول والثاني</span></a></div></div><div class="grp"><h2>حاسب وأعمال</h2><div class="cards"><a class="sub" href="prog.html"><b>البرمجة والذكاء الاصطناعي</b><span>الجزءان الأول والثاني</span></a><a class="sub" href="accounting.html"><b>المحاسبة</b><span>الجزءان الأول والثاني</span></a><a class="sub" href="business.html"><b>إدارة أعمال</b><span>الجزءان الأول والثاني</span></a></div></div><p class="note">المواد اللي بتظهر هنا هي المنشورة فعلاً. أي مادة جديدة بتتضاف بنفس الشكل.</p></div>
 <div class="wrap">
   <div id="root"></div>
   <footer class="foot" id="foot"></footer>
@@ -23,7 +48,7 @@
 (function(){
   "use strict";
   var KEY = 'bac-profile-v1';
-  var BUILD = 'BAC-PLATFORM-BUILD-2026-12-16-16';
+  var BUILD = 'BAC-PLATFORM-BUILD-2026-12-16-17';
 
   /* كل مسار: صفحته، ومادتين بيختار واحدة منهم. */
   var TRACKS = [
