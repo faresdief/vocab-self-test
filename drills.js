@@ -4,7 +4,7 @@
 (function () {
   "use strict";
 
-  var BUILD = 'BAC-DRILLS-BUILD-2026-12-16-10';
+  var BUILD = 'BAC-DRILLS-BUILD-2026-12-16-15';
   var KEY = 'bac-drill-v1';
   var PROF = 'bac-profile-v1';
   var PART = 30;
@@ -55,6 +55,10 @@
   var partIdx = -1;
   var unitIdx = 0;
   var dr = null;
+  var exam = null;
+  var timer = null;
+  var EXAM_N = 20;          /* عدد أسئلة الامتحان */
+  var EXAM_MIN = 1;         /* دقيقة لكل سؤال */
 
   function load() {
     try {
@@ -80,6 +84,48 @@
     o.subjects[D.id].answered[id] = { ok: !!ok, ts: Date.now() };
     save(o);
   }
+  /* ---------- أخطائي: كل سؤال غلط بيتسجل في نفس بروفايل الجهاز، وبيفضل
+     لحد ما الطالب يجاوبه صح. الأكتر غلط بيطلع الأول. ---------- */
+  function missMap() {
+    var o = load();
+    return (o.subjects && o.subjects[D.id] && o.subjects[D.id].miss) || {};
+  }
+  function missSave(m) {
+    var o = load();
+    if (!o.subjects) { o.subjects = {}; }
+    if (!o.subjects[D.id]) { o.subjects[D.id] = { answered: {} }; }
+    o.subjects[D.id].miss = m;
+    save(o);
+  }
+  function missAdd(item) {
+    var m = missMap(), cur = m[item.id] || {};
+    m[item.id] = { n: (cur.n || 0) + 1, ts: Date.now() };
+    missSave(m);
+  }
+  function missClear(id) {
+    var m = missMap();
+    if (m[id]) { delete m[id]; missSave(m); }
+  }
+  /* أسئلة الأخطاء مرتبة: الأكتر غلط الأول، وبعدها الأقدم. */
+  function missItems() {
+    var m = missMap(), rows = [];
+    for (var i = 0; i < D.items.length; i++) {
+      var rec = m[D.items[i].id];
+      if (rec) { rows.push({ it: D.items[i], n: rec.n || 1, ts: rec.ts || 0 }); }
+    }
+    rows.sort(function (a, b) { return (b.n - a.n) || (a.ts - b.ts); });
+    var out = [];
+    for (var k = 0; k < rows.length; k++) { out.push(rows[k].it); }
+    return out;
+  }
+  function stopTimer() {
+    if (timer) { clearInterval(timer); timer = null; }
+  }
+  function clockText(sec) {
+    var m = Math.floor(sec / 60), r = sec % 60;
+    return arNum(m) + ':' + (r < 10 ? '٠' : '') + arNum(r);
+  }
+
   function arNum(n) {
     var d = '٠١٢٣٤٥٦٧٨٩';
     return String(n).replace(/[0-9]/g, function (c) { return d.charAt(+c); });
@@ -207,6 +253,7 @@
 
   /* ---------- الأجزاء ---------- */
   function renderParts() {
+    stopTimer();
     view = 'parts';
     var h = '<div class="band"><span class="kick">مادة</span><h1>' + D.subject + '</h1>'
       + '<p>المنهج مقسوم جزئين زي الكتاب. اختار الجزء، وبعدها الوحدة، وبعدها الدرس.</p></div>'
@@ -253,6 +300,7 @@
   }
 
   function renderUnits() {
+    stopTimer();
     view = 'units';
     if (HAS_PARTS && partIdx < 0) { return renderParts(); }
     var us = unitsOfPart(partIdx);
@@ -268,6 +316,20 @@
     }
     if (D.note) { h += '<div class="card"><p class="note">' + D.note + '</p></div>'; }
     h += '<div class="list">';
+    /* أداتين على طول في أول القايمة: أخطائي، وامتحان بالوقت */
+    var mc = missItems().length;
+    h += '<button class="unit tool" type="button" id="openmiss">'
+      + '<span class="top"><span class="ttl">أخطائي</span>'
+      + '<span class="cnt"><b>' + arNum(mc) + '</b> سؤال</span></span>'
+      + '<span class="sub">' + (mc
+        ? 'الأسئلة اللي غلطت فيها · اللي غلطت فيه أكتر بييجي الأول'
+        : 'مفيش أخطاء لحد دلوقتي · أي سؤال تغلط فيه هيتجمع هنا') + '</span>'
+      + '</button>';
+    h += '<button class="unit tool exam" type="button" id="openexam">'
+      + '<span class="top"><span class="ttl">امتحان بالوقت</span>'
+      + '<span class="cnt"><b>' + arNum(EXAM_N) + '</b> سؤال</span></span>'
+      + '<span class="sub">على وحدة أو على الترم كله · دقيقة لكل سؤال · من غير تصحيح وإنت بتحل</span>'
+      + '</button>';
     for (var i = 0; i < us.length; i++) {
       var u = us[i], d = answeredIn(u.items), total = u.items.length, rest = total - d;
       var pct = total ? Math.round(d / total * 100) : 0;
@@ -287,6 +349,10 @@
     root.innerHTML = h;
     var tp = document.getElementById('toparts');
     if (tp) { tp.addEventListener('click', renderParts); }
+    var om = document.getElementById('openmiss');
+    if (om) { om.addEventListener('click', renderMistakes); }
+    var oe = document.getElementById('openexam');
+    if (oe) { oe.addEventListener('click', renderExamSetup); }
     var ct = document.getElementById('chgterm');
     if (ct) {
       ct.addEventListener('click', function () {
@@ -311,6 +377,7 @@
   }
 
   function renderUnit() {
+    stopTimer();
     view = 'unit';
     var u = UNITS[unitIdx];
     var d = answeredIn(u.items), total = u.items.length, rest = total - d;
@@ -360,13 +427,15 @@
     var rest = unansweredIn(items);
     if (!rest.length) { return view === 'unit' ? renderUnit() : renderUnits(); }
     var size = chunkSize(items.length);
-    dr = { unit: ui, lesson: lesson, items: items, size: size, queue: rest.slice(0, size), qi: 0, hit: 0, missed: [] };
+    dr = { unit: ui, lesson: lesson, items: items, size: size, queue: rest.slice(0, size), qi: 0, hit: 0, missed: [], picked: null };
     view = 'drill';
     renderQ();
   }
 
   function scopeLabel() {
     if (!dr) { return ''; }
+    if (dr.mode === 'miss') { return 'أخطائي'; }
+    if (dr.mode === 'exam') { return dr.title; }
     return dr.lesson ? lessonLabel(dr.lesson.name) : 'شامل على الوحدة';
   }
 
@@ -400,11 +469,12 @@
     h += '<div id="whywrap"></div>';
     h += '<div class="opts" id="opts">';
     for (var i = 0; i < ord.length; i++) {
-      h += '<button class="opt' + (EN ? ' ci' : '') + '" dir="' + CDIR + '" type="button" data-i="' + ord[i] + '">' + (EN ? tx(item.o[ord[i]]) : isoText(item.o[ord[i]])) + '</button>';
+      h += '<button class="opt' + (EN ? ' ci' : '') + '" dir="' + CDIR + '" type="button" aria-pressed="false" data-i="' + ord[i] + '">' + (EN ? tx(item.o[ord[i]]) : isoText(item.o[ord[i]])) + '</button>';
     }
-    h += '</div><div id="fb"></div></div>';
+    h += '</div><div id="confirmwrap"></div><div id="fb"></div></div>';
     root.innerHTML = h;
     document.getElementById('quit').addEventListener('click', function () {
+      if (dr.mode === 'miss') { return renderMistakes(); }
       if (UNITS[dr.unit].lessons.length <= 1 || view !== 'drill') { return renderUnits(); }
       renderUnit();
     });
@@ -413,12 +483,44 @@
       try { cardEl.scrollIntoView({ block: 'start' }); } catch (e) { window.scrollTo(0, 0); }
     }
     var opts = root.querySelectorAll('.opt');
-    for (var k = 0; k < opts.length; k++) { opts[k].addEventListener('click', onPick); }
+    for (var k = 0; k < opts.length; k++) { opts[k].addEventListener('click', onSelect); }
+  }
+
+  /* خطوة أولى: الطالب بيختار بس. الاختيار بيتعلّم، ويقدر يغيّره،
+     وزرار «كمل» هو اللي بيثبّت الإجابة ويطلع التصحيح. */
+  function onSelect(e) {
+    var picked = parseInt(e.currentTarget.getAttribute('data-i'), 10);
+    dr.picked = picked;
+    var opts = root.querySelectorAll('.opt');
+    for (var i = 0; i < opts.length; i++) {
+      var on = (parseInt(opts[i].getAttribute('data-i'), 10) === picked);
+      opts[i].className = 'opt' + (on ? ' sel' : '');
+      opts[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    var cw = document.getElementById('confirmwrap');
+    if (cw && !cw.firstChild) {
+      var b = document.createElement('button');
+      b.className = 'next';
+      b.type = 'button';
+      b.id = 'confirm';
+      b.textContent = 'كمل';
+      b.addEventListener('click', onConfirm);
+      cw.appendChild(b);
+      b.focus();
+    }
+  }
+
+  function onConfirm() {
+    if (dr.picked === undefined || dr.picked === null) { return; }
+    var fake = { currentTarget: { getAttribute: function () { return String(dr.picked); } } };
+    onPick(fake);
   }
 
   function onPick(e) {
     var item = dr.queue[dr.qi];
     var picked = parseInt(e.currentTarget.getAttribute('data-i'), 10);
+    var cw = document.getElementById('confirmwrap');
+    if (cw) { cw.innerHTML = ''; }
     var ok = (picked === item.a);
     var opts = root.querySelectorAll('.opt');
     for (var i = 0; i < opts.length; i++) {
@@ -428,6 +530,8 @@
       else if (idx === picked) { opts[i].className = 'opt wrong'; }
     }
     markAnswered(item.id, ok);
+    /* صح → السؤال يخرج من أخطائي. غلط → يتسجل ويتراكم. */
+    if (ok) { missClear(item.id); } else { missAdd(item); }
     if (ok) { dr.hit++; } else { dr.missed.push({ t: item.q, c: item.c }); }
 
     var last = (dr.qi === dr.queue.length - 1);
@@ -462,8 +566,11 @@
   }
 
   function next() {
-    if (dr.qi === dr.queue.length - 1) { return renderDone(); }
+    if (dr.qi === dr.queue.length - 1) {
+      return dr.mode === 'miss' ? renderDoneMiss() : renderDone();
+    }
     dr.qi++;
+    dr.picked = null;
     renderQ();
   }
 
@@ -505,6 +612,257 @@
     });
   }
 
+  /* ---------- أخطائي ---------- */
+  var BYID = null;
+  function metaOf(id) {
+    if (!BYID) {
+      BYID = {};
+      for (var i = 0; i < D.items.length; i++) { BYID[D.items[i].id] = D.items[i]; }
+    }
+    return BYID[id] || null;
+  }
+
+  function renderMistakes() {
+    stopTimer();
+    view = 'miss';
+    var list = missItems(), m = missMap();
+    var h = '<div class="band"><span class="kick">' + D.subject + '</span><h1>أخطائي</h1>'
+      + '<p>' + (list.length
+        ? arNum(list.length) + ' سؤال غلط فيهم. السؤال بيفضل هنا لحد ما تجاوبه صح، واللي غلطت فيه أكتر بييجي الأول.'
+        : 'مفيش أخطاء لحد دلوقتي. أي سؤال تغلط فيه بيتسجل هنا لوحده، وتقدر ترجع له في أي وقت.') + '</p></div>';
+    h += backRow('الوحدات', 'tounits');
+    if (list.length) {
+      h += '<div class="list"><button class="next" type="button" id="dodrill">'
+        + 'درّب على أخطائي · ' + arNum(Math.min(list.length, PART)) + ' سؤال</button></div>';
+      h += '<div class="card"><div class="missed"><div class="mtitle">الأسئلة اللي غلطت فيها</div><ul>';
+      for (var i = 0; i < list.length && i < 30; i++) {
+        var it = list[i], meta = metaOf(it.id) || {};
+        var n = (m[it.id] || {}).n || 1;
+        h += '<li><span class="mw' + (EN ? ' ci' : '') + '"' + (EN ? ' dir="ltr" style="text-align:left"' : '') + '>'
+          + (EN ? it.q : isoText(it.q)) + '</span>'
+          + '<span class="mm">' + (EN ? shortName(meta.u || '', 26) : isoText(shortName(meta.u || '', 26)))
+          + ' · غلطت ' + arNum(n) + (n === 1 ? ' مرة' : ' مرات') + '</span></li>';
+      }
+      h += '</ul></div></div>';
+      if (list.length > 30) {
+        h += '<div class="card"><p class="lead">وفيه ' + arNum(list.length - 30) + ' سؤال كمان، كلهم داخلين في التدريب.</p></div>';
+      }
+    }
+    root.innerHTML = h;
+    document.getElementById('tounits').addEventListener('click', renderUnits);
+    var d = document.getElementById('dodrill');
+    if (d) { d.addEventListener('click', startMissDrill); }
+  }
+
+  function startMissDrill() {
+    var list = missItems();
+    if (!list.length) { return renderMistakes(); }
+    var cap = Math.min(list.length, PART);
+    dr = { unit: unitIdx, lesson: null, items: list, size: cap,
+           queue: list.slice(0, cap), qi: 0, hit: 0, missed: [], mode: 'miss', picked: null };
+    view = 'drill';
+    renderQ();
+  }
+
+  function renderDoneMiss() {
+    stopTimer();
+    view = 'done';
+    var left = missItems().length, perfect = (dr.missed.length === 0);
+    var h = '<div class="band"><span class="kick">أخطائي</span>'
+      + '<div class="verdict">' + (perfect ? 'ظبطتهم كلهم' : 'خلصت المجموعة') + '</div>'
+      + '<p>' + (perfect
+        ? 'جبت ' + arNum(dr.queue.length) + ' من ' + arNum(dr.queue.length) + ' صح.'
+        : 'جبت ' + arNum(dr.hit) + ' من ' + arNum(dr.queue.length) + ' صح.') + '</p></div>';
+    h += '<div class="card"><p class="lead">'
+      + (left ? 'فاضل ' + arNum(left) + ' سؤال في أخطائي.' : 'أخطائي فضيت. أي سؤال تغلط فيه هيتسجل تاني.')
+      + '</p><div class="list" style="margin-top:14px">';
+    if (left) {
+      h += '<button class="next" type="button" id="moremiss">كمّل على أخطائي · '
+        + arNum(Math.min(left, PART)) + ' سؤال</button>';
+    }
+    h += '<button class="next ghost" type="button" id="backmiss">رجوع لأخطائي</button>'
+      + '<button class="next ghost" type="button" id="backunits">رجوع للوحدات</button>'
+      + '</div></div>';
+    root.innerHTML = h;
+    var mm = document.getElementById('moremiss');
+    if (mm) { mm.addEventListener('click', startMissDrill); }
+    document.getElementById('backmiss').addEventListener('click', renderMistakes);
+    document.getElementById('backunits').addEventListener('click', renderUnits);
+  }
+
+  /* ---------- امتحان بالوقت ---------- */
+  function scopePool(key) {
+    var us = unitsOfPart(partIdx);
+    if (key === 'all') {
+      var all = [];
+      for (var i = 0; i < us.length; i++) { all = all.concat(us[i].items); }
+      return { title: 'الترم كله', items: all };
+    }
+    var u = UNITS[parseInt(key, 10)];
+    return { title: stripPartPrefix(u.name), items: u.items };
+  }
+
+  function examCard(name, sub, pool, key) {
+    var n = Math.min(pool, EXAM_N);
+    return '<button class="unit tool" type="button" data-scope="' + key + '">'
+      + '<span class="top"><span class="ttl' + (EN ? ' ci' : '') + '" dir="' + CDIR + '">'
+      + (EN ? stripPartPrefix(name) : isoText(stripPartPrefix(name))) + '</span>'
+      + '<span class="cnt"><b>' + arNum(n) + '</b> سؤال</span></span>'
+      + '<span class="sub">' + (sub ? sub + ' · ' : '') + 'الوقت ' + arNum(n * EXAM_MIN) + ' دقيقة</span>'
+      + '</button>';
+  }
+
+  function renderExamSetup() {
+    stopTimer();
+    view = 'examsetup';
+    var us = unitsOfPart(partIdx), all = [];
+    for (var i = 0; i < us.length; i++) { all = all.concat(us[i].items); }
+    var h = '<div class="band"><span class="kick">' + D.subject + '</span><h1>امتحان بالوقت</h1>'
+      + '<p>اختار الوحدة أو الترم كله. الامتحان ' + arNum(EXAM_N) + ' سؤال (أو كل أسئلة الوحدة لو أقل)، '
+      + 'ودقيقة لكل سؤال، ومفيش تصحيح وإنت بتحل. النتيجة واللي غلطت فيه في الآخر.</p></div>';
+    h += backRow('الوحدات', 'tounits');
+    h += '<div class="list">';
+    h += examCard('الترم كله', arNum(us.length) + ' وحدات', all.length, 'all');
+    for (var j = 0; j < us.length; j++) {
+      h += examCard(us[j].name, arNum(us[j].lessons.length) + ' دروس', us[j].items.length, String(unitIndexIn(us, us[j])));
+    }
+    h += '</div>';
+    root.innerHTML = h;
+    document.getElementById('tounits').addEventListener('click', renderUnits);
+    var btns = root.querySelectorAll('[data-scope]');
+    for (var b = 0; b < btns.length; b++) {
+      btns[b].addEventListener('click', function (e) {
+        renderExamReady(e.currentTarget.getAttribute('data-scope'));
+      });
+    }
+  }
+
+  function renderExamReady(key) {
+    stopTimer();
+    view = 'examready';
+    var sc = scopePool(key);
+    var n = Math.min(sc.items.length, EXAM_N), mins = n * EXAM_MIN;
+    var h = '<div class="band"><span class="kick">' + D.subject + '</span><h1>جاهز للامتحان؟</h1>'
+      + '<p>الامتحان على ' + (EN ? sc.title : isoText(sc.title)) + '.</p></div>';
+    h += backRow('رجوع', 'back');
+    h += '<div class="card"><div class="missed"><div class="mtitle">قبل ما تبدأ</div><ul>'
+      + '<li><span class="mw">عدد الأسئلة</span><span class="mm">' + arNum(n) + ' سؤال</span></li>'
+      + '<li><span class="mw">الوقت</span><span class="mm">' + arNum(mins) + ' دقيقة · دقيقة لكل سؤال</span></li>'
+      + '<li><span class="mw">التصحيح</span><span class="mm">مفيش وإنت بتحل</span></li>'
+      + '<li><span class="mw">اللي تغلط فيه</span><span class="mm">بيدخل «أخطائي» لوحده</span></li>'
+      + '</ul></div>'
+      + '<button class="next" type="button" id="go" style="margin-top:14px">ابدأ الامتحان</button></div>';
+    root.innerHTML = h;
+    document.getElementById('back').addEventListener('click', renderExamSetup);
+    document.getElementById('go').addEventListener('click', function () { startExam(sc.items, sc.title); });
+  }
+
+  function startExam(pool, title) {
+    var q = shuffle(pool.slice()).slice(0, Math.min(pool.length, EXAM_N));
+    exam = { title: title, queue: q, qi: 0, answers: [],
+             total: q.length, endsAt: Date.now() + q.length * EXAM_MIN * 60000 };
+    view = 'exam';
+    renderExamQ();
+    stopTimer();
+    timer = setInterval(function () {
+      if (!exam || view !== 'exam') { return stopTimer(); }
+      var left = Math.max(0, Math.round((exam.endsAt - Date.now()) / 1000));
+      var el = document.getElementById('clock');
+      if (el) {
+        el.textContent = clockText(left);
+        el.className = 'clock' + (left <= 60 ? ' low' : '');
+      }
+      if (left <= 0) { submitExam('time'); }
+    }, 1000);
+  }
+
+  function renderExamQ() {
+    var item = exam.queue[exam.qi], ord = [];
+    for (var z = 0; z < item.o.length; z++) { ord.push(z); }
+    shuffle(ord);
+    var left = Math.max(0, Math.round((exam.endsAt - Date.now()) / 1000));
+    var h = '<div class="card">';
+    h += '<div class="qhead"><button class="back" type="button" id="quit">إنهاء الامتحان</button>'
+      + '<span class="clock' + (left <= 60 ? ' low' : '') + '" id="clock" role="timer" aria-label="الوقت الباقي">'
+      + clockText(left) + '</span></div>';
+    h += '<div class="qhead"><span class="step">امتحان · سؤال ' + arNum(exam.qi + 1)
+      + ' من ' + arNum(exam.total) + '</span></div>';
+    h += '<div class="bar qbar"><i style="width:' + Math.round((exam.qi + 1) / exam.total * 100) + '%"></i></div>';
+    h += '<div class="qtext' + (EN ? ' ci' : '') + '" dir="' + CDIR + '">'
+      + (EN ? tx(item.q) : isoText(item.q)) + '</div>';
+    h += '<div class="opts" id="opts">';
+    for (var i = 0; i < ord.length; i++) {
+      h += '<button class="opt' + (EN ? ' ci' : '') + '" dir="' + CDIR + '" type="button" data-i="' + ord[i] + '">'
+        + (EN ? tx(item.o[ord[i]]) : isoText(item.o[ord[i]])) + '</button>';
+    }
+    h += '</div></div>';
+    root.innerHTML = h;
+    var cardEl = root.querySelector('.card');
+    if (cardEl && cardEl.scrollIntoView) {
+      try { cardEl.scrollIntoView({ block: 'start' }); } catch (e) { window.scrollTo(0, 0); }
+    }
+    document.getElementById('quit').addEventListener('click', function () { submitExam('quit'); });
+    var opts = root.querySelectorAll('.opt');
+    for (var k = 0; k < opts.length; k++) { opts[k].addEventListener('click', onPickExam); }
+  }
+
+  /* في الامتحان: الاختيار بيتسجل ويمشي على طول، من غير أي علامة صح أو غلط. */
+  function onPickExam(e) {
+    exam.answers[exam.qi] = parseInt(e.currentTarget.getAttribute('data-i'), 10);
+    if (exam.qi === exam.total - 1) { return submitExam('done'); }
+    exam.qi++;
+    renderExamQ();
+  }
+
+  function submitExam(why) {
+    stopTimer();
+    if (!exam) { return renderUnits(); }
+    var e2 = exam;
+    exam = null;
+    var hit = 0, wrong = [], skipped = 0;
+    for (var i = 0; i < e2.total; i++) {
+      var it = e2.queue[i], a = e2.answers[i];
+      if (a === undefined || a === null) { skipped++; continue; }
+      var ok = (a === it.a);
+      markAnswered(it.id, ok);
+      if (ok) { missClear(it.id); hit++; } else { missAdd(it); wrong.push(it); }
+    }
+    view = 'examdone';
+    renderExamResult(e2, hit, wrong, skipped, why);
+  }
+
+  function renderExamResult(e2, hit, wrong, skipped, why) {
+    var pct = e2.total ? Math.round(hit / e2.total * 100) : 0;
+    var h = '<div class="band"><span class="kick">' + D.subject + ' · امتحان</span>'
+      + '<div class="verdict">' + arNum(hit) + ' من ' + arNum(e2.total) + '</div>'
+      + '<p>' + arNum(pct) + '٪ صح'
+      + (skipped ? ' · ' + arNum(skipped) + ' سؤال ماجاوبتش عليه' : '')
+      + (why === 'time' ? ' · الوقت خلص' : '') + '</p></div>';
+    h += '<div class="card">';
+    if (wrong.length) {
+      h += '<div class="missed"><div class="mtitle">اللي غلطت فيه</div><ul>';
+      for (var i = 0; i < wrong.length; i++) {
+        h += '<li><span class="mw' + (EN ? ' ci' : '') + '"' + (EN ? ' dir="ltr" style="text-align:left"' : '') + '>'
+          + (EN ? wrong[i].q : isoText(wrong[i].q)) + '</span>'
+          + '<span class="mm' + (EN ? ' ci' : '') + '"' + (EN ? ' dir="ltr"' : '') + '>الصح: '
+          + (EN ? wrong[i].c : isoText(wrong[i].c)) + '</span></li>';
+      }
+      h += '</ul></div>'
+        + '<p class="lead" style="margin-top:10px">الأسئلة دي اتضافت في «أخطائي».</p>';
+    } else {
+      h += '<div class="fb ok">مفيش غلط. جبت كل الأسئلة صح.</div>';
+    }
+    h += '<div class="list" style="margin-top:14px">';
+    if (wrong.length) {
+      h += '<button class="next" type="button" id="tomiss">راجع أخطائي · ' + arNum(wrong.length) + ' سؤال</button>';
+    }
+    h += '<button class="next ghost" type="button" id="backunits">رجوع للوحدات</button></div></div>';
+    root.innerHTML = h;
+    var tm = document.getElementById('tomiss');
+    if (tm) { tm.addEventListener('click', renderMistakes); }
+    document.getElementById('backunits').addEventListener('click', renderUnits);
+  }
+
   /* الترم متسجل من أول مرة → على الوحدات على طول. مش متسجل (لينك مباشر) → خطوة الجزء. */
   if (HAS_PARTS && partIdx < 0) { renderParts(); } else { renderUnits(); }
 
@@ -527,6 +885,17 @@
     get missed() { return dr ? dr.missed : []; },
     openUnit: function (i) { openUnit(i); },
     start: function (i) { startDrill(i, null); },
+    /* أدوات للفحص والاختبار */
+    mistakes: missItems,
+    mistakeCount: function () { return missItems().length; },
+    showMistakes: renderMistakes,
+    missDrill: startMissDrill,
+    showExam: renderExamSetup,
+    examReady: renderExamReady,
+    examStart: function (key) { var sc = scopePool(key); startExam(sc.items, sc.title); },
+    examSubmit: submitExam,
+    get exam() { return exam; },
+    get clock() { var el = document.getElementById('clock'); return el ? el.textContent : null; },
     reset: function () {
       var o = load();
       if (o.subjects && o.subjects[D.id]) { o.subjects[D.id].answered = {}; }

@@ -75,6 +75,10 @@ p.lead{margin:0;color:var(--dim);font-size:.9375rem;line-height:1.6}
   font-size:1rem;font-weight:600;line-height:1.55;cursor:pointer;
   box-shadow:var(--shadow)}
 .opt:active{background:#f4f6fd}
+/* اختيار قبل التأكيد: الاختيار بيتعلّم الأول، وزرار «كمل» هو اللي بيثبّته */
+.opt.sel{border-color:#4a5bd0;border-width:2.5px;background:#eef1fb;font-weight:800}
+.opt.sel::after{content:"\2713";font-size:1.05rem;font-weight:800;color:#2f3a8f;line-height:1}
+#confirmwrap .next{margin-top:12px}
 .opt.right{background:var(--okbg);border-color:var(--ok);color:var(--oktxt);font-weight:800}
 .opt.wrong{background:var(--badbg);border-color:var(--bad);color:var(--badtxt)}
 .opt[disabled]{cursor:default}
@@ -116,6 +120,15 @@ button:focus-visible,a:focus-visible{outline:3px solid #4a5bd0;outline-offset:3p
 .ci[dir=ltr]{text-align:left}
 .fbrow{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px}
 .fbrow>span{unicode-bidi:isolate}
+
+/* ---------- ساعة الامتحان وكروت الأدوات ---------- */
+.clock{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:6px 14px;
+  border-radius:999px;border:1.5px solid #b9c1ea;background:#eef1fb;color:#2f3a8f;
+  font-family:inherit;font-size:1rem;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:.04em}
+.clock.low{background:#fdecea;border-color:#b03a2e;color:#7d2a20}
+.unit.tool{border-color:rgba(74,91,208,.35);background:linear-gradient(180deg,#f7f9ff,#fdfdff)}
+.unit.tool.exam{border-color:rgba(74,91,208,.55)}
+.unit.tool .ttl{color:#2f3a8f}
 
 /* ---------- الجزء → الوحدة → الدروس ---------- */
 .unit .sub2{font-size:.8125rem;color:#6b7490;line-height:1.5;display:block}
@@ -170,6 +183,12 @@ button:focus-visible,a:focus-visible{outline:3px solid #4a5bd0;outline-offset:3p
   .missed .mw{color:var(--txt)}
   .unit .sub2{color:var(--dim)}
   .unit.allq{background:linear-gradient(180deg,#1e2338,#1b1e26)}
+  .unit.tool{background:linear-gradient(180deg,#1e2338,#1b1e26)}
+  .unit.tool .ttl{color:#c9d0ff}
+  .opt.sel{background:#232a3f;border-color:#8b9bff}
+  .opt.sel::after{color:#c9d0ff}
+  .clock{background:#232a3f;border-color:#3a4460;color:#c9d0ff}
+  .clock.low{background:#35191a;border-color:#8f4a44;color:#ffc9c2}
   .unit.allq .ttl{color:#c9d0ff}
   .bar{background:rgba(255,255,255,.12)}
   .bar>i{background:linear-gradient(90deg,#7b88f0,#4a5bd0)}
