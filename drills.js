@@ -42,16 +42,25 @@
   var RX_ISO = new RegExp('[' + MCH + ']+(?:[ \t]+[' + MCH + ']+)*', 'g');
   var RX_MATHY = new RegExp('[0-9A-Za-z\u0660-\u0669\u00B2\u00B3\u00B9\u2070-\u209F'
     + '\u2212\u00D7\u00F7\u221A\u03C0\u2264\u2265\u2260\u2248\u221E%^\/=+\-]');
+  /* كل نص السؤال بيتعرض كنص، مش كوسوم: أكواد زي <main> تظهر حرفية. */
+  function esc(v) {
+    return String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
   function isoText(v) {
-    if (EN) { return v; }
-    return String(v).replace(RX_ISO, function (m) {
-      if (!RX_MATHY.test(m)) { return m; }
-      return '<span class="ci" dir="ltr">' + m + '</span>';
-    });
+    var str = String(v);
+    if (EN) { return esc(str); }
+    var out = '', last = 0, m;
+    RX_ISO.lastIndex = 0;
+    while ((m = RX_ISO.exec(str))) {
+      out += esc(str.slice(last, m.index));
+      out += RX_MATHY.test(m[0]) ? '<span class="ci" dir="ltr">' + esc(m[0]) + '</span>' : esc(m[0]);
+      last = m.index + m[0].length;
+    }
+    return out + esc(str.slice(last));
   }
   function tx(v) {
-    if (!EN) { return v; }
-    return String(v)
+    if (!EN) { return esc(v); }
+    return esc(v)
       .replace(/ = /g, '\u00A0=\u00A0')
       .replace(/([A-Za-z]) \(/g, '$1\u00A0(');
   }
@@ -571,7 +580,7 @@
     h += '<div class="qgrid' + (EN ? ' en' : '') + '">';
     h += '<div class="qstem">' + questionSizeButton(false);
     if (D.kind === 'term') {
-      h += '<div class="term" id="question-text">' + item.q + '</div>';
+      h += '<div class="term" id="question-text">' + isoText(item.q) + '</div>';
       h += '<div class="ask">ما معنى هذه الكلمة؟</div>';
     } else {
       h += '<div class="qtext' + (EN ? ' ci' : '') + '" id="question-text" dir="' + CDIR + '">' + (EN ? tx(item.q) : isoText(item.q)) + '</div>';
