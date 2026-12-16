@@ -81,7 +81,7 @@
     var p = load();
     return p.part === 'p2' ? 'p2' : 'p1';
   }
-  function termName() { return term() === 'p2' ? 'الترم التاني' : 'الترم الأول'; }
+  function termName() { return term() === 'p2' ? 'الترم الثاني' : 'الترم الأول'; }
   function flipTerm() {
     var p = load();
     p.part = (term() === 'p2') ? 'p1' : 'p2';
@@ -179,24 +179,24 @@
   };
 
   function subjectRow(s) {
-    var chip = s.ready ? '<span class="chip ok">متاح</span>' : '<span class="chip soon">لسه مش جاهز</span>';
+    var chip = s.ready ? '<span class="chip ok">متاح</span>' : '<span class="chip soon">غير جاهز بعد</span>';
     var sub = '<span class="sm">الأسئلة قيد الإضافة</span>';
     if (s.id === 'fl1') {
       var b = engBest();
       sub = '<span class="sm">اختبار المفردات · ' + arNum(169) + ' كلمة</span>'
-        + '<span class="sm">تدريبات على المنهج · وحدة وحدة · ' + termName() + '</span>'
-        + '<span class="sm">' + (b ? 'أحسن نتيجة في الشامل: ' + arNum(b.best) + ' من ' + arNum(b.total) : 'لم تبدأ الاختبار الشامل') + '</span>';
+        + '<span class="sm">تدريبات على المنهج · وحدةً بعد أخرى · ' + termName() + '</span>'
+        + '<span class="sm">' + (b ? 'أفضل نتيجة في الشامل: ' + arNum(b.best) + ' من ' + arNum(b.total) : 'لم تبدأ الاختبار الشامل') + '</span>';
     } else if (s.id === 'ar') {
-      sub = '<span class="sm">تدريبات المفردات · وحدة وحدة · ' + termName() + '</span>';
+      sub = '<span class="sm">تدريبات المفردات · وحدةً بعد أخرى · ' + termName() + '</span>';
     } else if (s.id === 'fl2') {
       var lg = chosenLang();
       sub = '<span class="sm">' + (lg
-        ? 'تدريبات على المنهج · ' + lg.name + ' · وحدة وحدة · ' + termName()
+        ? 'تدريبات على المنهج · ' + lg.name + ' · وحدةً بعد أخرى · ' + termName()
         : 'تدريبات على المنهج · اختر لغتك (الفرنسية · الإيطالية · الإسبانية · الصينية)') + '</span>';
     } else if (s.id === 'hist' || s.id === 'chem' || s.id === 'prog' || s.id === 'phys' || s.id === 'math'
       || s.id === 'acc' || s.id === 'bizadm' || s.id === 'psy') {
       var enOn = (med() === 'en' && EN_READY[s.id]);
-      sub = '<span class="sm">تدريبات على المنهج · وحدة وحدة · ' + termName() + (enOn ? ' · إنجليزي' : '') + '</span>';
+      sub = '<span class="sm">تدريبات على المنهج · وحدةً بعد أخرى · ' + termName() + (enOn ? ' · إنجليزي' : '') + '</span>';
     }
     var ic = ICON[s.id] || { g: '\u2022', c: '#4a5bd0' };
     var lbl = (s.id === 'fl1' || s.id === 'fl2') ? ' dir="ltr"' : '';
@@ -221,7 +221,7 @@
         var pm = PAIR_READY[p.id] || {};
         h += '<button class="opt' + (on ? ' sel' : '') + '" type="button" data-subj="' + p.id + '" aria-pressed="' + (on ? 'true' : 'false') + '">'
           + '<span class="meta"><span class="ttl">' + p.name + '</span>'
-          + '<span class="sm">' + (pm.ready ? 'تدريبات جاهزة · وحدة وحدة' : 'الأسئلة قيد الإضافة') + '</span></span>'
+          + '<span class="sm">' + (pm.ready ? 'تدريبات جاهزة · وحدةً بعد أخرى' : 'الأسئلة قيد الإضافة') + '</span></span>'
           + (on ? '<span class="chip pick">مختارة</span>' : '')
           + '</button>';
       }
