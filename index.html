@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="engine.css?v=b11">
+<link rel="stylesheet" href="engine.css?v=b12">
 </head>
 <body>
 <div class="wrap">
@@ -103,7 +103,8 @@
       for(var q=0;q<t.pair.length;q++){ if(t.pair[q].id === subjPick){ subjName = t.pair[q].name; } }
     }
     var h = '<header><div class="brand"><b>منصة غرب القاهرة</b>'
-      + '<span>' + (step === 'part' ? 'اختار الترم' : (step === 'track' ? 'اختار مسارك' : (step === 'med' ? t.name + ' · ' + subjName : t.name))) + '</span></div></header>';
+      + '<span>' + (step === 'part' ? 'اختار الترم' : (step === 'track' ? 'اختار مسارك' : (step === 'med' ? t.name + ' · ' + subjName : t.name))) + '</span></div>'
+      + '<a class="pill" href="about.html">إيه دي؟</a></header>';
 
     if(step === 'part'){
       h += '<div class="card">' + steps(1, totalSteps());

@@ -154,6 +154,7 @@
 
   /* سطر الإعداد في آخر الصفحة، هادي في الركن. */
   var CREDIT = '<span class="credit">إعداد: فارس محمود</span>';
+  var ABOUT = '<p class="mini"><a href="about.html">إيه دي وإزاي بتشتغل؟</a></p>';
 
   function header(right, sub) {
     return '<header><div class="brand"><b>' + right + '</b><span>' + sub + '</span></div>'
@@ -250,7 +251,7 @@
     var chg = document.getElementById('chgsubj');
     if (chg) { chg.addEventListener('click', function () { choosing = true; render(); }); }
 
-    foot.innerHTML = '<p>الأسئلة بتتضاف مادة مادة من كتب الوزارة. المادة اللي عليها «لسه مش جاهز» لسه ملهاش أسئلة، ومفيش فيها درجات ولا تقدم.</p>' + CREDIT;
+    foot.innerHTML = '<p>الأسئلة بتتضاف مادة مادة من كتب الوزارة. المادة اللي عليها «لسه مش جاهز» لسه ملهاش أسئلة، ومفيش فيها درجات ولا تقدم.</p>' + ABOUT + CREDIT;
     document.title = T.name + ' · منصة غرب القاهرة';
   }
 
@@ -286,7 +287,7 @@
         location.hash = '#' + s.id + '/' + id;
       });
     }
-    foot.innerHTML = '<p>الإيطالي والإسباني متاح منهم الجزء الأول بس، لأن الجزء الثاني مش موجود في مصدر الوزارة. الألماني مش متاح خالص لأن كتابه من غير طبقة نص.</p>' + CREDIT;
+    foot.innerHTML = '<p>الإيطالي والإسباني متاح منهم الجزء الأول بس، لأن الجزء الثاني مش موجود في مصدر الوزارة. الألماني مش متاح خالص لأن كتابه من غير طبقة نص.</p>' + ABOUT + CREDIT;
     document.title = s.name + ' · ' + T.name;
   }
 
@@ -297,7 +298,7 @@
       + '<a href="#' + s.id + '/pick">تغيير اللغة</a></div>';
     h += '<iframe class="frame" src="' + l.href + '" title="' + s.name + ' · ' + l.name + '"></iframe>';
     root.innerHTML = h;
-    foot.innerHTML = '<p>' + LANG_GAP + '</p>' + CREDIT;
+    foot.innerHTML = '<p>' + LANG_GAP + '</p>' + ABOUT + CREDIT;
     document.title = s.name + ' · ' + l.name + ' · ' + T.name;
   }
 
@@ -342,7 +343,7 @@
         + '<a class="cta" href="#subjects">رجوع للمواد</a></div>';
     }
     root.innerHTML = h;
-    foot.innerHTML = CREDIT;
+    foot.innerHTML = ABOUT + CREDIT;
     document.title = s.name + ' · ' + T.name;
   }
 

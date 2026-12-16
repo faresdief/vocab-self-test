@@ -88,6 +88,11 @@ header .pills{display:flex;flex-direction:column;gap:8px;align-items:stretch;fle
 h1{font-size:1.2rem;font-weight:800;margin:2px 0 6px;line-height:1.4;color:#111a3a}
 p.lead{margin:0 0 14px;color:var(--dim);font-size:.9375rem;line-height:1.65}
 p.mini{margin:0;color:var(--dim);font-size:.875rem;line-height:1.7}
+/* صفحة «إيه هي وإزاي بتشتغل»: فقرات قصيرة بعنوان صغير جوه نفس الكارت */
+.about{margin-top:4px}
+.about p{margin:0 0 14px;color:var(--dim);font-size:.9375rem;line-height:1.75}
+.about p:last-child{margin-bottom:0}
+.about b{display:block;color:var(--txt);font-size:1rem;font-weight:800;margin-bottom:2px}
 p.mini a{color:#3f4fb8;font-weight:800;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1.5px}
 
 .stepwrap{display:flex;align-items:center;gap:10px;margin:0 0 14px}
@@ -288,7 +293,12 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--track);outline-offs
   .seg .opt .ttl,.seg .opt .sm,.tabs a,.seclbl .tag,.row .sdot.off{color:var(--dim)}
   .seg .opt.sel .ttl,.tabs a.on{color:#dbe0ff}
   .pill{color:#c9d0ff;background:#232a3f}
-  .row .open,.foot a,p.mini a{color:#a9b4ff}
+  .row .open,.foot a,/* صفحة «إيه هي وإزاي بتشتغل»: فقرات قصيرة بعنوان صغير جوه نفس الكارت */
+.about{margin-top:4px}
+.about p{margin:0 0 14px;color:var(--dim);font-size:.9375rem;line-height:1.75}
+.about p:last-child{margin-bottom:0}
+.about b{display:block;color:var(--txt);font-size:1rem;font-weight:800;margin-bottom:2px}
+p.mini a{color:#a9b4ff}
   .bar{background:rgba(255,255,255,.12)}
   .bar>i{background:linear-gradient(90deg,#7b88f0,#4a5bd0)}
   .foot{color:var(--dim)}
