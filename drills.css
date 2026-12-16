@@ -70,6 +70,10 @@ p.lead{margin:0;color:var(--dim);font-size:.9375rem;line-height:1.6}
 .panel .x{width:44px;height:44px;border-radius:999px;border:1.5px solid #b9c1ea;background:#fff;
   color:#2f3a8f;font-size:1.15rem;font-weight:800;cursor:pointer;line-height:1}
 .panel p{margin:0;font-size:.9375rem;line-height:1.75;color:#243049;font-weight:600}
+.qtext.ltr{direction:ltr;text-align:left}
+.opt.ltr{justify-content:flex-start;direction:ltr;text-align:left}
+.card[dir=ltr] .missed .mw,.card[dir=ltr] .missed .mm{direction:ltr;text-align:left}
+.ref{margin:8px 0 2px;font-size:.875rem;color:var(--dim);font-weight:600;line-height:1.6}
 .missed{margin-top:14px;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:#fbfcfe}
 .missed .mtitle{font-size:.875rem;font-weight:800;color:#55607a;letter-spacing:.3px;text-transform:uppercase}
 .missed ul{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}

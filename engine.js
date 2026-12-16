@@ -6,12 +6,17 @@
   "use strict";
 
   var KEY = 'bac-profile-v1';
-  var BUILD = 'BAC-ENGINE-BUILD-2026-12-16-07';
+  var BUILD = 'BAC-ENGINE-BUILD-2026-12-16-08';
 
   /* المواد الأساسية في كل المسارات — مصدر واحد. */
   var CORE = [
     { id: 'ar',   name: 'اللغة العربية', ready: true, href: 'arabic.html' },
-    { id: 'fl1',  name: 'اللغة الأجنبية الأولى', ready: true, href: 'english.html' },
+    { id: 'fl1',  name: 'اللغة الأجنبية الأولى', ready: true, href: 'english.html',
+      /* المادة دي ليها أكتر من تدريب: اختبار المفردات القديم، وتدريبات كتاب الوزارة */
+      targets: [
+        { key: 'vocab',  label: 'اختبار المفردات', href: 'english.html' },
+        { key: 'drills', label: 'تدريبات المنهج',  href: 'english-drills.html' }
+      ] },
     { id: 'hist', name: 'التاريخ المصري', ready: true, href: 'history.html' }
   ];
 
@@ -88,7 +93,9 @@
 
   function route() {
     var h = (location.hash || '').replace('#', '');
-    return h === '' || h === 'subjects' ? null : h;
+    if (h === '' || h === 'subjects') { return null; }
+    var parts = h.split('/');
+    return { id: parts[0], sub: parts[1] || '' };
   }
 
   function header(right, sub) {
@@ -102,6 +109,7 @@
     if (s.id === 'fl1') {
       var b = engBest();
       sub = '<span class="sm latin">Key Vocabulary · 169 words</span>'
+        + '<span class="sm">تدريبات على المنهج · وحدة وحدة</span>'
         + '<span class="sm">' + (b ? 'أحسن نتيجة في الشامل: ' + arNum(b.best) + ' من ' + arNum(b.total) : 'لسه مابدأتش الشامل') + '</span>';
     } else if (s.id === 'ar') {
       sub = '<span class="sm">تدريبات المفردات · وحدة وحدة</span>';
@@ -159,15 +167,34 @@
     document.title = T.name + ' · منصة الصف الثاني الثانوي';
   }
 
-  function renderSubject(id) {
-    var s = subjectById(id);
+  function targetsOf(s) {
+    if (s && s.targets && s.targets.length) { return s.targets; }
+    return (s && s.href) ? [{ key: '', label: '', href: s.href }] : [];
+  }
+
+  function renderSubject(r) {
+    var s = subjectById(r.id);
     if (!s) { location.hash = 'subjects'; return; }
+    var tg = targetsOf(s);
+    var cur = tg[0] || null;
+    for (var i = 0; i < tg.length; i++) { if (tg[i].key === r.sub) { cur = tg[i]; } }
 
     var h = '<header><div class="brand"><b>' + s.name + '</b><span>' + T.name + '</span></div>'
       + '<a class="pill" href="#subjects">رجوع</a></header>';
 
-    if (s.ready) {
-      h += '<iframe class="frame" src="' + s.href + '" title="' + s.name + '"></iframe>';
+    /* أكتر من تدريب للمادة: تبديل بينهم في نفس الصفحة ونفس اللينك */
+    if (tg.length > 1) {
+      h += '<div class="tabs">';
+      for (var t = 0; t < tg.length; t++) {
+        var on = (tg[t].key === cur.key);
+        h += '<a class="' + (on ? 'on' : '') + '" href="#' + s.id + '/' + tg[t].key + '"'
+          + ' aria-current="' + (on ? 'page' : 'false') + '">' + tg[t].label + '</a>';
+      }
+      h += '</div>';
+    }
+
+    if (s.ready && cur) {
+      h += '<iframe class="frame" src="' + cur.href + '" title="' + s.name + '"></iframe>';
     } else {
       h += '<div class="card"><h1>المادة دي لسه مش جاهزة</h1>'
         + '<p class="lead">مفيش أسئلة ولا درجات ولا تقدم للمادة دي لحد دلوقتي. أول ما الأسئلة تتحضّر من كتاب الوزارة هتظهر هنا، في نفس الصفحة.</p>'

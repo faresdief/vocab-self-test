@@ -129,6 +129,12 @@ a.row:active{background:#eef1fb;border-color:var(--track)}
 .cta:active{filter:brightness(.92)}
 .cta[disabled]{opacity:.45;cursor:default}
 
+.tabs{display:flex;gap:8px;margin:2px 0 12px}
+.tabs a{flex:1;display:inline-flex;align-items:center;justify-content:center;min-height:44px;
+  border-radius:999px;border:1.5px solid var(--track);background:#fff;color:#2f3a8f;
+  font-size:.9375rem;font-weight:800;text-decoration:none;touch-action:manipulation}
+.tabs a.on{background:var(--track);border-color:var(--track);color:#fff}
+.tabs a:active{filter:brightness(.96)}
 .frame{display:block;width:100%;border:0;border-radius:16px;background:#f5f7fb;
   height:calc(100dvh - 150px);min-height:520px}
 
