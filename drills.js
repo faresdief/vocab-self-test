@@ -16,7 +16,10 @@
   var EN = D.lang === 'en';
   /* في الإنجليزي: منع إن علامة = تبدأ سطر لوحدها (المسافة العادية بتسمح بالقطع قبلها). */
   function tx(v) {
-    return EN ? String(v).replace(/ = /g, '\u00A0=\u00A0') : v;
+    if (!EN) { return v; }
+    return String(v)
+      .replace(/ = /g, '\u00A0=\u00A0')
+      .replace(/([A-Za-z]) \(/g, '$1\u00A0(');
   }
   var CDIR = EN ? 'ltr' : 'auto';
   var CCLS = EN ? ' class="ci"' : '';
