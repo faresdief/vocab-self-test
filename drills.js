@@ -204,10 +204,11 @@
 
     var last = (qi === queue.length - 1);
     var fb = document.getElementById('fb');
-    fb.innerHTML = EN
+    var fbHtml = EN
       ? '<div class="fb fbrow ' + (ok ? 'ok' : 'no') + '"><span>' + (ok ? 'صح' : 'غلط · الصح:') + '</span>'
         + (ok ? '' : '<span class="ci" dir="ltr">' + tx(item.c) + '</span>') + '</div>'
-      : '<div class="fb ' + (ok ? 'ok' : 'no') + '">' + (ok ? 'صح' : 'غلط · الصح: ' + isoText(item.c)) + '</div>'
+      : '<div class="fb ' + (ok ? 'ok' : 'no') + '">' + (ok ? 'صح' : 'غلط · الصح: ' + isoText(item.c)) + '</div>';
+    fb.innerHTML = fbHtml
       + '<button class="next" type="button" id="nx">' + (last ? 'خلصت الجزء' : 'اللي بعده') + '</button>';
     if (!ok && item.e) {
       document.getElementById('whywrap').innerHTML =
