@@ -4,7 +4,7 @@
 (function () {
   "use strict";
 
-  var BUILD = 'BAC-DRILLS-BUILD-2026-12-16-20';
+  var BUILD = 'BAC-DRILLS-BUILD-2026-12-16-21';
   var KEY = 'bac-drill-v1';
   var PROF = 'bac-profile-v1';
   var PART = 30;
@@ -16,7 +16,8 @@
      from/to = ترتيب الوحدة أو الفصل في الكتاب، من الصفر.
      أي مادة مش موجودة هنا بتفضل على الوحدات على طول، من غير خطوة جزء. */
   var PARTS = {
-    ar:     [{ n: 'الجزء الأول', from: 0, to: 2 }, { n: 'الجزء الثاني', from: 3, to: 5 }],
+    ar:     [{ n: 'الجزء الأول', from: 0, to: 2 }, { n: 'الجزء الثاني', from: 3, to: 5 },
+             { n: 'النحو', from: 6, to: 6, term: false }],
     hist:   [{ n: 'الجزء الأول', from: 0, to: 2 }, { n: 'الجزء الثاني', from: 3, to: 5 }],
     psy:    [{ n: 'الجزء الأول', from: 0, to: 2 }, { n: 'الجزء الثاني', from: 3, to: 5 }],
     chem:   [{ n: 'الجزء الأول', from: 0, to: 1 }, { n: 'الجزء الثاني', from: 2, to: 3 }],
@@ -45,6 +46,16 @@
   /* كل نص السؤال بيتعرض كنص، مش كوسوم: أكواد زي <main> تظهر حرفية. */
   function esc(v) {
     return String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+  /* كلمة واحدة مسطّرة في نص السؤال: الحقل ul فيه الكلمة، بنسطّرها بعد الهروب
+     من الوسوم، فمفيش أي علامات جوّه النص نفسه. */
+  function qHtml(it) {
+    var base = EN ? tx(it.q) : isoText(it.q);
+    if (!it.ul) { return base; }
+    var needle = EN ? esc(it.ul) : isoText(it.ul);
+    var pos = needle ? base.indexOf(needle) : -1;
+    if (pos < 0) { return base; }
+    return base.slice(0, pos) + '<u class="ul">' + needle + '</u>' + base.slice(pos + needle.length);
   }
   function isoText(v) {
     var str = String(v);
@@ -172,12 +183,15 @@
     var p = PARTS[key];
     if (!p || !p.length) { return null; }
     var covered = 0;
+    var keep = [];
     for (var i = 0; i < p.length; i++) {
-      if (p[i].from > p[i].to || p[i].to >= UNITS.length) { return null; }
+      if (p[i].from > p[i].to || p[i].from >= UNITS.length) { continue; }
+      if (p[i].to >= UNITS.length) { continue; }
+      keep.push(p[i]);
       covered += (p[i].to - p[i].from + 1);
     }
-    if (covered !== UNITS.length) { return null; }
-    return p;
+    if (!keep.length || covered !== UNITS.length) { return null; }
+    return keep;
   }
   var PARTS_DEF = partDefs();
   var HAS_PARTS = !!PARTS_DEF;
@@ -424,7 +438,7 @@
     for (var b = 0; b < btns.length; b++) {
       btns[b].addEventListener('click', function (e) {
         partIdx = parseInt(e.currentTarget.getAttribute('data-part'), 10);
-        setTerm(partIdx === 1 ? 'p2' : 'p1');
+        if (PARTS_DEF[partIdx].term !== false) { setTerm(partIdx === 1 ? 'p2' : 'p1'); }
         renderUnits();
       });
     }
@@ -434,6 +448,10 @@
   /* سطر الترم: بيوري الطالب هو في أنهي ترم، وبيدي طريقة يغيّره من غير ما يخرج. */
   function termRow() {
     if (!HAS_PARTS || partIdx < 0) { return ''; }
+    if (PARTS_DEF[partIdx].term === false) {
+      return '<div class="qhead"><button class="back" type="button" id="toparts2">الأجزاء</button>'
+        + '<span class="step">' + PARTS_DEF[partIdx].n + '</span></div>';
+    }
     return '<div class="qhead"><button class="back" type="button" id="chgterm">تغيير الترم</button>'
       + '<span class="step">الترم ' + (partIdx === 0 ? 'الأول' : 'الثاني')
       + ' · ' + PARTS_DEF[partIdx].n + '</span></div>';
@@ -494,11 +512,13 @@
     if (om) { om.addEventListener('click', renderMistakes); }
     var oe = document.getElementById('openexam');
     if (oe) { oe.addEventListener('click', renderExamSetup); }
+    var tp2 = document.getElementById('toparts2');
+    if (tp2) { tp2.addEventListener('click', renderParts); }
     var ct = document.getElementById('chgterm');
     if (ct) {
       ct.addEventListener('click', function () {
         partIdx = partIdx === 0 ? 1 : 0;
-        setTerm(partIdx === 1 ? 'p2' : 'p1');
+        if (PARTS_DEF[partIdx].term !== false) { setTerm(partIdx === 1 ? 'p2' : 'p1'); }
         renderUnits();
       });
     }
@@ -705,10 +725,10 @@
     h += '<div class="qgrid' + (EN ? ' en' : '') + '">';
     h += '<div class="qstem">' + questionSizeButton(false) + srcLine(item);
     if (D.kind === 'term') {
-      h += '<div class="term" id="question-text">' + isoText(item.q) + '</div>';
+      h += '<div class="term" id="question-text">' + qHtml(item) + '</div>';
       h += '<div class="ask">ما معنى هذه الكلمة؟</div>';
     } else {
-      h += '<div class="qtext' + (EN ? ' ci' : '') + '" id="question-text" dir="' + CDIR + '">' + (EN ? tx(item.q) : isoText(item.q)) + '</div>';
+      h += '<div class="qtext' + (EN ? ' ci' : '') + '" id="question-text" dir="' + CDIR + '">' + qHtml(item) + '</div>';
     }
     if (item.p) {
       h += '<div class="ref">المرجع: ' + (item.ps ? item.ps + '، ص ' : 'ص ')
@@ -1042,7 +1062,7 @@
     h += '<div class="bar qbar"><i style="width:' + Math.round((exam.qi + 1) / exam.total * 100) + '%"></i></div>';
     h += '<div class="qgrid' + (EN ? ' en' : '') + '">';
     h += '<div class="qstem">' + questionSizeButton(true) + srcLine(item) + '<div class="qtext' + (EN ? ' ci' : '') + '" id="question-text" dir="' + CDIR + '">'
-      + (EN ? tx(item.q) : isoText(item.q)) + '</div></div>';
+      + qHtml(item) + '</div></div>';
     h += '<div class="qside"><div class="opts" id="opts">';
     for (var i = 0; i < ord.length; i++) {
       h += '<button class="opt' + (EN ? ' ci' : '') + '" dir="' + CDIR + '" type="button" data-i="' + ord[i] + '">'
@@ -1154,6 +1174,7 @@
     get section() { return secKey; },
     chooseSection: function (k) { setSection(k); },
     srcLine: function (i) { return srcLabel(D.items[i || 0]); },
+    qHtml: function (i) { return qHtml(D.items[i || 0]); },
     sections: function () {
       var out = [];
       if (!SEC_DEF) { return out; }
