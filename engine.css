@@ -163,7 +163,7 @@ a.row:active{background:#f4f6fd;border-color:var(--track);transform:scale(.995)}
 .seclbl .tag{font-size:.875rem;font-weight:700;color:var(--dim)}
 
 /* ---------- شبكة المسارات (صفحة الاختيار) ---------- */
-.tgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tgrid{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:12px}
 .tgrid .opt{
   flex-direction:column;align-items:stretch;justify-content:flex-start;gap:10px;
   min-height:150px;padding:16px 14px;border-radius:24px;border-color:rgba(17,26,58,.10);
@@ -179,8 +179,8 @@ a.row:active{background:#f4f6fd;border-color:var(--track);transform:scale(.995)}
 }
 .tgrid .bar{margin-top:2px;flex:0 0 auto;height:6px}
 .tgrid .opt.sel{border:2px solid var(--track);background:#e9eefc;box-shadow:0 16px 30px -22px rgba(16,24,64,.7)}
-.tgrid .chiprow{display:flex;align-items:center;min-height:30px}
-.tgrid .chip.pick{align-self:flex-start}
+.tgrid .chiprow{display:flex;align-items:center;height:34px}
+.tgrid .chip.pick{align-self:center;padding:3px 11px;line-height:1.25}
 
 .hero{display:flex;flex-direction:column;gap:12px;border-color:var(--track)}
 .hero .top{display:flex;align-items:center;justify-content:space-between;gap:10px}
