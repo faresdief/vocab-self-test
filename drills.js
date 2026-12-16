@@ -4,7 +4,7 @@
 (function () {
   "use strict";
 
-  var BUILD = 'BAC-DRILLS-BUILD-2026-12-16-07';
+  var BUILD = 'BAC-DRILLS-BUILD-2026-12-16-08';
   var KEY = 'bac-drill-v1';
   var PART = 30;
 
@@ -96,10 +96,10 @@
   /* ---------- الوحدات ---------- */
   function renderUnits() {
     view = 'units';
-    var h = '<div class="card"><h1>' + D.subject + '</h1>'
-      + '<p class="lead">تدريبات على المنهج. كل وحدة بتتقسم أجزاء، والجزء حوالي ' + arNum(PART)
-      + ' سؤال من اللي لسه محلتهوش.</p>'
-      + (D.note ? '<p class="note">' + D.note + '</p>' : '') + '</div>';
+    var h = '<div class="band"><span class="kick">مادة</span><h1>' + D.subject + '</h1>'
+      + '<p>تدريبات على المنهج. كل وحدة بتتقسم أجزاء، والجزء حوالي ' + arNum(PART)
+      + ' سؤال من اللي لسه محلتهوش.</p></div>'
+      + (D.note ? '<div class="card"><p class="note">' + D.note + '</p></div>' : '');
     h += '<div class="list">';
     for (var i = 0; i < UNITS.length; i++) {
       var u = UNITS[i], d = doneCount(u), total = u.items.length, rest = total - d;
@@ -140,7 +140,8 @@
 
     var h = '<div class="card">';
     h += '<div class="qhead"><button class="back" type="button" id="quit">الوحدات</button>'
-      + '<span class="step"><bdi>' + u.name + '</bdi> · الجزء ' + arNum(partNo(u)) + ' · سؤال ' + arNum(qi + 1) + ' من ' + arNum(queue.length) + '</span></div>';
+      + '<span class="step"><bdi>' + u.name + '</bdi> · الجزء ' + arNum(partNo(u)) + ' · سؤال ' + arNum(qi + 1) + ' من ' + arNum(queue.length) + '</span></div>'
+      + '<div class="bar qbar"><i style="width:' + Math.round((qi + 1) / queue.length * 100) + '%"></i></div>';
     if (D.kind === 'term') {
       h += '<div class="term">' + item.q + '</div>';
       h += '<div class="ask">إيه معنى الكلمة دي؟</div>';
@@ -214,11 +215,13 @@
     var u = UNITS[unitIdx];
     var rest = unanswered(u);
     var perfect = (missed.length === 0);
-    var h = '<div class="card" dir="ltr" style="text-align:left">';
-    h += '<h1 style="font-size:1.35rem">' + (perfect ? 'Perfect run!' : 'Part done!') + '</h1>';
-    h += '<p class="lead">' + (perfect
+    var h = '<div class="band" dir="ltr" style="text-align:left">'
+      + '<span class="kick">' + u.name + '</span>'
+      + '<div class="verdict">' + (perfect ? 'Perfect run!' : 'Part done!') + '</div>'
+      + '<p>' + (perfect
       ? 'You answered all ' + queue.length + ' questions right.'
-      : 'You got ' + hit + ' of ' + queue.length + ' right.') + '</p>';
+      : 'You got ' + hit + ' of ' + queue.length + ' right.') + '</p></div>';
+    h += '<div class="card" dir="ltr" style="text-align:left">';
     if (!perfect) {
       h += '<div class="missed"><div class="mtitle">What you got wrong</div><ul>';
       for (var i = 0; i < missed.length; i++) {

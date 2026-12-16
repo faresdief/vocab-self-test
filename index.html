@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0d1117">
-<meta name="build" content="BAC-PLATFORM-BUILD-2026-12-16-06">
+<meta name="build" content="BAC-PLATFORM-BUILD-2026-12-16-07">
 <title>منصة الصف الثاني الثانوي</title>
-<!-- BAC-PLATFORM-BUILD-2026-12-16-06 -->
+<!-- BAC-PLATFORM-BUILD-2026-12-16-07 -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -21,7 +21,7 @@
 (function(){
   "use strict";
   var KEY = 'bac-profile-v1';
-  var BUILD = 'BAC-PLATFORM-BUILD-2026-12-16-06';
+  var BUILD = 'BAC-PLATFORM-BUILD-2026-12-16-07';
 
   /* كل مسار: صفحته، ومادتين بيختار واحدة منهم. */
   var TRACKS = [
@@ -30,6 +30,14 @@
     {id:'biz',  name:'الأعمال',              pair:[{id:'acc',name:'المحاسبة'},{id:'bizadm',name:'إدارة الأعمال'}]},
     {id:'arts', name:'الآداب والفنون',       pair:[{id:'psy',name:'علم النفس'},{id:'fl2',name:'اللغة الأجنبية الثانية'}]}
   ];
+
+  /* أيقونة مربّعة ملوّنة لكل مسار (DIRECTION B) */
+  var TRACK_ICON = {
+    med:  { g: '\u0637', c: '#0f7a4f', n: '\u0661' },
+    eng:  { g: '\u0647\u0640', c: '#4a5bd0', n: '\u0662' },
+    biz:  { g: '\u0639', c: '#9a5f0a', n: '\u0663' },
+    arts: { g: '\u0623', c: '#6b4ea8', n: '\u0664' }
+  };
 
   var root = document.getElementById('root');
   var foot = document.getElementById('foot');
@@ -78,20 +86,23 @@
     if(step === 'track'){
       h += '<div class="card">' + steps(1);
       h += '<h1>إنت في أي مسار؟</h1>';
-      h += '<p class="lead">اختار مسارك، وبعدها على نفس الصفحة تختار مادتك الاختيارية من مادتين. الاختيار بيتحفظ على الجهاز وممكن تغيّره في أي وقت.</p>';
-      h += '<div class="list">';
+      h += '<p class="lead">اختار مسارك، وبعدها على نفس الصفحة تختار مادتك الاختيارية من مادتين. الاختيار بيتحفظ على الجهاز وممكن تغيّره في أي وقت.</p></div>';
+      h += '<div class="tgrid">';
       for(var i=0;i<TRACKS.length;i++){
         var tr = TRACKS[i];
         var on = (pick === tr.id || (!pick && p.track === tr.id));
         var names = [];
         for(var j=0;j<tr.pair.length;j++){ names.push(tr.pair[j].name); }
-        h += '<button class="opt' + (on?' sel':'') + '" type="button" data-track="' + tr.id + '">'
+        var ic = TRACK_ICON[tr.id] || {g:'\u2022', c:'#4a5bd0', n:''};
+        h += '<button class="opt' + (on?' sel':'') + '" type="button" data-track="' + tr.id + '" style="--track:' + ic.c + '">'
+          +  '<span class="sicon" aria-hidden="true">' + ic.n + '</span>'
           +  '<span class="meta"><span class="ttl">' + tr.name + '</span>'
           +  '<span class="sm">' + names.join(' أو ') + '</span></span>'
+          +  '<span class="bar"><i style="width:100%"></i></span>'
           +  (on ? '<span class="chip pick">مختار</span>' : '')
           +  '</button>';
       }
-      h += '</div></div>';
+      h += '</div>';
     }else{
       h += '<div class="card">' + steps(2);
       h += '<h1>مادتك الاختيارية إيه؟</h1>';

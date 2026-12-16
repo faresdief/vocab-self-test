@@ -6,7 +6,7 @@
   "use strict";
 
   var KEY = 'bac-profile-v1';
-  var BUILD = 'BAC-ENGINE-BUILD-2026-12-16-09';
+  var BUILD = 'BAC-ENGINE-BUILD-2026-12-16-10';
 
   /* المواد الأساسية في كل المسارات — مصدر واحد. */
   var CORE = [
@@ -134,6 +134,21 @@
       + '<a class="pill" href="index.html?pick=1">تغيير المسار</a></header>';
   }
 
+  /* أيقونة مربّعة ملوّنة لكل مادة (DIRECTION B) */
+  var ICON = {
+    ar:    { g: '\u0639', c: '#0f7a4f' },
+    fl1:   { g: 'E',       c: '#4a5bd0' },
+    hist:  { g: '\u062a', c: '#9a5f0a' },
+    fl2:   { g: 'L',       c: '#6b4ea8' },
+    chem:  { g: '\u0643', c: '#0f7a4f' },
+    prog:  { g: '\u0628', c: '#4a5bd0' },
+    phys:  { g: '\u0641', c: '#0f7a4f' },
+    math:  { g: '\u0631', c: '#4a5bd0' },
+    acc:   { g: '\u0645', c: '#9a5f0a' },
+    bizadm:{ g: '\u0625', c: '#9a5f0a' },
+    psy:   { g: '\u0646', c: '#6b4ea8' }
+  };
+
   function subjectRow(s) {
     var chip = s.ready ? '<span class="chip ok">متاح</span>' : '<span class="chip soon">لسه مش جاهز</span>';
     var sub = '<span class="sm">الأسئلة لسه بتتضاف</span>';
@@ -153,7 +168,13 @@
       || s.id === 'acc' || s.id === 'bizadm' || s.id === 'psy') {
       sub = '<span class="sm">تدريبات على المنهج · وحدة وحدة</span>';
     }
-    return '<a class="row" href="#' + s.id + '"><span><span class="ttl">' + s.name + '</span>' + sub + '</span>' + chip + '</a>';
+    var ic = ICON[s.id] || { g: '\u2022', c: '#4a5bd0' };
+    var lbl = (s.id === 'fl1' || s.id === 'fl2') ? ' dir="ltr"' : '';
+    return '<a class="row" href="#' + s.id + '">'
+      + '<span class="sicon" style="--c:' + ic.c + '" aria-hidden="true"' + lbl + '>' + ic.g + '</span>'
+      + '<span class="txt"><span class="ttl">' + s.name + '</span>' + sub + '</span>'
+      + '<span class="end">' + chip + '</span>'
+      + '</a>';
   }
 
   function renderSubjects() {
@@ -163,7 +184,7 @@
     /* اختيار المادة الاختيارية: بيظهر لو لسه ماختارش، أو لو طلب يغيّر */
     if (!cid || choosing) {
       h += '<div class="seclbl"><span>مادتك الاختيارية <span class="tag">· بتاخد واحدة منهم بس</span></span></div>';
-      h += '<div class="list">';
+      h += '<div class="seg">';
       for (var i = 0; i < T.pair.length; i++) {
         var p = T.pair[i];
         var on = (cid === p.id);
