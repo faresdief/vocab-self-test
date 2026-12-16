@@ -20,6 +20,6 @@
 <script src="fr-u1.js?v=split-1"></script>
 <script src="drills.js?v=lang-3"></script>
 <script src="theme.js?v=b1"></script>
-<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(function(){});});}</script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{scope:'./'}).then(function(r){if(navigator.serviceWorker.controller){return;}var k='sw-reload-'+((r&&r.scope)||'');try{if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,'1');location.reload();}}catch(e){}}).catch(function(){});});}</script>
 </body>
 </html>

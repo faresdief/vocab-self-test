@@ -1,5 +1,6 @@
 /* عامل الخدمة: بيخزّن هيكل التطبيق وصفحات المواد، فالتطبيق بيفتح من غير نت. */
-var V = 'bac-pwa-v2';
+var PREFIX = 'gh-faresdief-vocab-self-test::';
+var V = PREFIX + 'shell-v3';
 var SHELL = [
   "index.html",
   "about.html",
@@ -65,8 +66,14 @@ self.addEventListener('install', function (e) {
 });
 
 self.addEventListener('activate', function (e) {
+  /* بنمسح كاشات المشروع ده بس: التخزين مش معزول لكل مشروع على نفس الدومين،
+     فمسح أي كاش تاني ممكن يضرب مشروعًا آخر على faresdief.github.io. */
   e.waitUntil(caches.keys().then(function (keys) {
-    return Promise.all(keys.map(function (k) { return k === V ? null : caches.delete(k); }));
+    return Promise.all(keys.map(function (k) {
+      if (k === V) { return null; }
+      if (k.indexOf(PREFIX) !== 0) { return null; }
+      return caches.delete(k);
+    }));
   }).then(function () { return self.clients.claim(); }));
 });
 

@@ -337,3 +337,7 @@ html[data-mode="dark"] .secrow button.on{color:#141a2c;background:var(--accent)}
 
 /* سطر انتظار تحميل بقية الوحدات */
 .pending{margin:0 0 .7rem;font-size:.82rem;font-weight:700;color:var(--dim)}
+
+/* فشل تحميل بقية الوحدات */
+.pending.bad{color:var(--badtxt);background:var(--badbg);border-radius:12px;padding:.55rem .8rem}
+.pending.bad .back{margin-inline-start:.5rem}

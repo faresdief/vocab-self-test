@@ -4,7 +4,7 @@
 (function () {
   "use strict";
 
-  var BUILD = 'BAC-DRILLS-BUILD-2026-12-17-1';
+  var BUILD = 'BAC-DRILLS-BUILD-2026-12-17-2';
   var KEY = 'bac-drill-v1';
   var PROF = 'bac-profile-v1';
   var PART = 30;
@@ -30,26 +30,36 @@
     for (var i = 0; i < arr.length; i++) { D.items.push(arr[i]); }
     if (BOOTED) { refreshAfterPush(); }
   };
+  var FAILED = false;
   function loadDeferred() {
     if (!PENDING.length) { return; }
+    FAILED = false;
     var left = PENDING.length;
-    function done() {
+    function done(ok) {
+      if (!ok) { FAILED = true; }
       left--;
       if (left > 0) { return; }
       PENDING = [];
       refreshAfterPush();
     }
     for (var i = 0; i < PENDING.length; i++) {
-      var sc = document.createElement('script');
-      sc.src = PENDING[i];
-      sc.async = true;
-      sc.onload = done;
-      sc.onerror = done;
-      document.head.appendChild(sc);
+      (function (src) {
+        var sc = document.createElement('script');
+        sc.src = src;
+        sc.async = true;
+        sc.onload = function () { done(true); };
+        sc.onerror = function () { done(false); };
+        document.head.appendChild(sc);
+      })(PENDING[i]);
     }
   }
   function pendingNote() {
-    return PENDING.length ? '<p class="pending">جارٍ تحميل باقي الوحدات…</p>' : '';
+    if (PENDING.length) { return '<p class="pending">جارٍ تحميل باقي الوحدات…</p>'; }
+    if (FAILED) {
+      return '<p class="pending bad">تعذّر تحميل بقية وحدات هذه المادة. افتح الصفحة مرة أخرى مع اتصال بالإنترنت لتحميلها كاملة.'
+        + ' <button class="back" type="button" id="retryload">إعادة المحاولة</button></p>';
+    }
+    return '';
   }
 
   /* أجزاء الكتاب — مأخوذة من فهرس كتاب الوزارة لكل مادة (الجزء الأول / الجزء الثاني).
@@ -474,6 +484,8 @@
     h += '</div>';
     root.innerHTML = h;
     wireSecRow();
+    var rl = document.getElementById('retryload');
+    if (rl) { rl.addEventListener('click', function () { PENDING = (window.__DEFER || []).slice(); renderUnits(); loadDeferred(); }); }
     var btns = root.querySelectorAll('[data-part]');
     for (var b = 0; b < btns.length; b++) {
       btns[b].addEventListener('click', function (e) {
@@ -563,6 +575,8 @@
       });
     }
     wireSecRow();
+    var rl2 = document.getElementById('retryload');
+    if (rl2) { rl2.addEventListener('click', function () { PENDING = (window.__DEFER || []).slice(); renderUnits(); loadDeferred(); }); }
     var btns = root.querySelectorAll('[data-unit]');
     for (var b = 0; b < btns.length; b++) {
       btns[b].addEventListener('click', function (e) { openUnit(parseInt(e.currentTarget.getAttribute('data-unit'), 10)); });
