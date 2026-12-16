@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f5f7fb">
-<meta name="build" content="BAC-DRILLS-BUILD-2026-12-16-10">
-<title>إدارة أعمال · تدريبات</title>
-<!-- BAC-DRILLS-BUILD-2026-12-16-10 · bizadm -->
+<meta name="build" content="BAC-DRILLS-BUILD-2026-12-16-14">
+<title>إدارة الأعمال · تدريبات</title>
+<!-- BAC-DRILLS-BUILD-2026-12-16-14 · bizadm · ar+en -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -14,7 +14,27 @@
 </head>
 <body>
 <div class="wrap" id="root"></div>
-<script src="business-data.js"></script>
+<script>
+(function(){
+  /* عربي ولا لغات: الاختيار من اللينك الأول (؟med=en) وبعدها من البروفايل المحفوظ. */
+  var ar = ['business-data.js'], en = ["biz-en-p1.js", "biz-en-p2.js", "biz-en-p3.js", "biz-en-p4.js", "biz-en-p5.js", "biz-en-p6.js", "biz-en-p7.js", "biz-en-p8.js", "biz-en-p9.js", "biz-en-p10.js"], list = ar;
+  try{
+    var q = /[?&]med=([a-z]+)/.exec(location.search);
+    var m = q ? q[1] : null;
+    if(!m){
+      var p = JSON.parse(localStorage.getItem('bac-profile-v1') || 'null');
+      m = p && p.med;
+    }
+    if(m === 'en'){ list = en; }
+  }catch(e){}
+  for(var i = 0; i < list.length; i++){
+    document.write('<scr' + 'ipt src="' + list[i] + '"><\/scr' + 'ipt>');
+  }
+  if(list === en){
+    document.write('<scr' + 'ipt>window.DRILL = {id:"bizadm-en", subject:"إدارة الأعمال", kind:"question", lang:"en", items: window.__DP || []};<\/scr' + 'ipt>');
+  }
+})();
+</script>
 <script src="drills.js?v=b10"></script>
 </body>
 </html>
