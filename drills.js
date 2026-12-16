@@ -4,7 +4,7 @@
 (function () {
   "use strict";
 
-  var BUILD = 'BAC-DRILLS-BUILD-2026-12-16-15';
+  var BUILD = 'BAC-DRILLS-BUILD-2026-12-16-18';
   var KEY = 'bac-drill-v1';
   var PROF = 'bac-profile-v1';
   var PART = 30;
@@ -149,22 +149,22 @@
   }
 
   /* الوحدات، وجوّه كل وحدة دروسها بترتيب ظهورها في الملف. */
-  function buildUnits() {
+  function buildUnits(src) {
     var order = [], map = {};
-    for (var i = 0; i < D.items.length; i++) {
-      var u = D.items[i].u;
+    for (var i = 0; i < src.length; i++) {
+      var u = src[i].u;
       if (!map[u]) { map[u] = { name: u, items: [], lessons: [], lmap: {} }; order.push(u); }
       var un = map[u];
-      un.items.push(D.items[i]);
-      var l = D.items[i].l || '';
+      un.items.push(src[i]);
+      var l = src[i].l || '';
       if (!un.lmap[l]) { un.lmap[l] = { name: l, items: [] }; un.lessons.push(un.lmap[l]); }
-      un.lmap[l].items.push(D.items[i]);
+      un.lmap[l].items.push(src[i]);
     }
     var out = [];
     for (var k = 0; k < order.length; k++) { out.push(map[order[k]]); }
     return out;
   }
-  var UNITS = buildUnits();
+  var UNITS = buildUnits(D.items);
 
   /* أجزاء المادة — بنستخدمها بس لو التقسيم بيغطي الوحدات كلها بالظبط. */
   function partDefs() {
@@ -208,6 +208,116 @@
   function termPartIdx() {
     var t = term();
     return t === 'p2' ? 1 : (t === 'p1' ? 0 : -1);
+  }
+  /* ---------- فروع المادة ----------
+     بعض المواد ليها فروع (نحو / نصوص وقراءة، كلمات / جرامر). فرع كل سؤال في الحقل s،
+     والطالب بيختار الفرع من شريط فوق قايمة الوحدات. الافتراضي «مختلط» = كل الأسئلة،
+     والاختيار بيتحفظ لكل مادة في بروفايل الجهاز. */
+  var SECTIONS = {
+    ar:  [{ k: 'nahw', n: 'نحو' }, { k: 'text', n: 'قراءة' }],
+    eng: [{ k: 'vocab', n: 'كلمات' }, { k: 'gram', n: 'جرامر' }, { k: 'text', n: 'قراءة' }]
+  };
+  var SEC_DEF = SECTIONS[String(D.id).replace(/-en$/, '')] || null;
+  var secKey = '';
+  function secOf(it) {
+    if (it && it.s) { return it.s; }
+    return SEC_DEF && SEC_DEF.length ? SEC_DEF[SEC_DEF.length - 1].k : '';
+  }
+  function secItems(k) {
+    if (!k || !SEC_DEF) { return D.items; }
+    var out = [];
+    for (var i = 0; i < D.items.length; i++) { if (secOf(D.items[i]) === k) { out.push(D.items[i]); } }
+    return out;
+  }
+  function secLive() {
+    var out = [];
+    if (!SEC_DEF) { return out; }
+    for (var i = 0; i < SEC_DEF.length; i++) {
+      if (secItems(SEC_DEF[i].k).length) { out.push(SEC_DEF[i]); }
+    }
+    return out;
+  }
+  function setSection(k) {
+    k = k || '';
+    if (k === secKey) { return; }
+    secKey = k;
+    var o = prof();
+    if (!o.sec || typeof o.sec !== 'object') { o.sec = {}; }
+    if (k) { o.sec[D.id] = k; } else { delete o.sec[D.id]; }
+    o.at = Date.now();
+    saveProf(o);
+    UNITS = buildUnits(secItems(secKey));
+    PARTS_DEF = partDefs();
+    HAS_PARTS = !!PARTS_DEF;
+    partIdx = HAS_PARTS ? (partIdx >= 0 ? partIdx : termPartIdx()) : -1;
+    if (HAS_PARTS && partIdx < 0) { renderParts(); } else { renderUnits(); }
+  }
+  /* ---------- سطر المصدر فوق السؤال ----------
+     الطالب لازم يعرف السؤال ده من أنهي نص. السطر بيتكوّن من بيانات السؤال نفسه
+     (عنوان الدرس/الوحدة) مش من نص مكتوب بإيد، فمش ممكن يختلف عن الدرس. */
+  function cleanLesson(name) {
+    var t = String(name || '').replace(/\s+/g, ' ').trim();
+    t = t.replace(/^الوحدة\s*[0-9٠-٩]+\s*[:：]\s*/, '');
+    t = t.replace(/^الدرس\s+(الأول|الثاني|الثالث|الرابع|الخامس|السادس|السابع|الثامن)\s*[:：]?\s*/, '');
+    t = t.replace(/^(Unit|Unité|Unità|Unidad|Lezione|Paso)\s*[0-9]+\s*[:：]\s*/i, '');
+    t = t.replace(/^[0-9٠-٩]+(\.[0-9٠-٩]+)?\s+/, '');
+    t = t.replace(/^第[一二三四五六七八九十]+课\s*[:：]?\s*/, '');
+    t = t.replace(/^\s*\([^)]*\)\s*[:：]?\s*/, '');
+    t = t.replace(/\s*\((?:Section|Part)[^)]*\)\s*$/i, '');
+    t = t.split(' · ')[0];
+    return t.replace(/\s+/g, ' ').trim();
+  }
+  function srcLabel(it) {
+    if (!SEC_DEF || !it) { return ''; }
+    var sec = secOf(it);
+    var lesson = String(it.l || '');
+    var name = cleanLesson(lesson || it.u || '');
+    if (sec === 'nahw') { return 'نحو'; }
+    var head = 'من نص';
+    if (sec === 'gram') { head = 'من درس القواعد'; }
+    else if (sec === 'vocab') { head = 'من كلمات'; }
+    else if (/شعري/.test(lesson)) { head = 'من نص شعري'; }
+    return name ? head + ': ' + name : head;
+  }
+  function srcLine(it) {
+    var label = srcLabel(it);
+    if (!label) { return ''; }
+    var parts = label.split(': ');
+    var body = parts.length > 1 ? parts[0] + ': ' + (EN ? tx(parts[1]) : isoText(parts[1])) : label;
+    return '<div class="src' + (EN ? ' ci' : '') + '">' + body + '</div>';
+  }
+
+  /* شريط الفروع: بيظهر بس لما المادة يكون فيها فرع فيه أسئلة. */
+  function secRow() {
+    var live = secLive();
+    if (!live.length) { return ''; }
+    var h = '<div class="secrow" role="tablist" aria-label="فروع المادة">';
+    for (var i = 0; i < live.length; i++) {
+      h += '<button type="button" role="tab" data-sec="' + live[i].k + '"'
+        + ' aria-selected="' + (secKey === live[i].k ? 'true' : 'false') + '"'
+        + (secKey === live[i].k ? ' class="on"' : '') + '>' + live[i].n + '</button>';
+    }
+    h += '<button type="button" role="tab" data-sec="" aria-selected="' + (secKey ? 'false' : 'true') + '"'
+      + (secKey ? '' : ' class="on"') + '>مختلط</button>';
+    return h + '</div>';
+  }
+  function wireSecRow() {
+    var btns = root.querySelectorAll('.secrow [data-sec]');
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].addEventListener('click', function (e) {
+        setSection(e.currentTarget.getAttribute('data-sec'));
+      });
+    }
+  }
+  if (SEC_DEF) {
+    var _po = prof();
+    var _pk = (_po.sec && typeof _po.sec === 'object') ? _po.sec[D.id] : '';
+    if (_pk && secItems(_pk).length) {
+      secKey = _pk;
+      UNITS = buildUnits(secItems(secKey));
+      PARTS_DEF = partDefs();
+      HAS_PARTS = !!PARTS_DEF;
+    }
   }
   if (HAS_PARTS) { partIdx = termPartIdx(); } else { partIdx = -1; }
 
@@ -275,6 +385,7 @@
     var h = '<div class="band"><span class="kick">مادة</span><h1>' + D.subject + '</h1>'
       + '<p>المنهج مقسوم إلى جزأين كالكتاب. اختر الجزء، ثم الوحدة، ثم الدرس.</p></div>'
       + (D.note ? '<div class="card"><p class="note">' + D.note + '</p></div>' : '');
+    h += secRow();
     h += '<div class="list">';
     for (var i = 0; i < PARTS_DEF.length; i++) {
       var p = PARTS_DEF[i];
@@ -297,6 +408,7 @@
     }
     h += '</div>';
     root.innerHTML = h;
+    wireSecRow();
     var btns = root.querySelectorAll('[data-part]');
     for (var b = 0; b < btns.length; b++) {
       btns[b].addEventListener('click', function (e) {
@@ -332,6 +444,7 @@
         + '<p>تدريبات على المنهج. اختر وحدة لدراسة دروسها، وفي آخرها تدريب شامل عليها.</p></div>';
     }
     if (D.note) { h += '<div class="card"><p class="note">' + D.note + '</p></div>'; }
+    h += secRow();
     h += '<div class="list">';
     /* أداتين على طول في أول القايمة: أخطائي، وامتحان بالوقت */
     var mc = missItems().length;
@@ -378,6 +491,7 @@
         renderUnits();
       });
     }
+    wireSecRow();
     var btns = root.querySelectorAll('[data-unit]');
     for (var b = 0; b < btns.length; b++) {
       btns[b].addEventListener('click', function (e) { openUnit(parseInt(e.currentTarget.getAttribute('data-unit'), 10)); });
@@ -578,7 +692,7 @@
       + (EN ? scopeLabel() : shortName(scopeLabel(), 34)) + '</bdi> · </span>' + stepTxt + '</span></div>'
       + '<div class="bar qbar"><i style="width:' + Math.round((dr.qi + 1) / dr.queue.length * 100) + '%"></i></div>';
     h += '<div class="qgrid' + (EN ? ' en' : '') + '">';
-    h += '<div class="qstem">' + questionSizeButton(false);
+    h += '<div class="qstem">' + questionSizeButton(false) + srcLine(item);
     if (D.kind === 'term') {
       h += '<div class="term" id="question-text">' + isoText(item.q) + '</div>';
       h += '<div class="ask">ما معنى هذه الكلمة؟</div>';
@@ -916,7 +1030,7 @@
       + ' من ' + arNum(exam.total) + '</span></div>';
     h += '<div class="bar qbar"><i style="width:' + Math.round((exam.qi + 1) / exam.total * 100) + '%"></i></div>';
     h += '<div class="qgrid' + (EN ? ' en' : '') + '">';
-    h += '<div class="qstem">' + questionSizeButton(true) + '<div class="qtext' + (EN ? ' ci' : '') + '" id="question-text" dir="' + CDIR + '">'
+    h += '<div class="qstem">' + questionSizeButton(true) + srcLine(item) + '<div class="qtext' + (EN ? ' ci' : '') + '" id="question-text" dir="' + CDIR + '">'
       + (EN ? tx(item.q) : isoText(item.q)) + '</div></div>';
     h += '<div class="qside"><div class="opts" id="opts">';
     for (var i = 0; i < ord.length; i++) {
@@ -1025,6 +1139,18 @@
     get item() { return dr ? dr.queue[dr.qi] : (exam ? exam.queue[exam.qi] : null); },
     get missed() { return dr ? dr.missed : []; },
     openUnit: function (i) { openUnit(i); },
+    /* الفروع — للفحص والاختبار */
+    get section() { return secKey; },
+    chooseSection: function (k) { setSection(k); },
+    srcLine: function (i) { return srcLabel(D.items[i || 0]); },
+    sections: function () {
+      var out = [];
+      if (!SEC_DEF) { return out; }
+      for (var i = 0; i < SEC_DEF.length; i++) {
+        out.push({ k: SEC_DEF[i].k, n: SEC_DEF[i].n, count: secItems(SEC_DEF[i].k).length });
+      }
+      return out;
+    },
     start: function (i) { startDrill(i, null); },
     /* أدوات للفحص والاختبار */
     mistakes: missItems,
