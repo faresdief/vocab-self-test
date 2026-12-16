@@ -327,3 +327,8 @@ html[data-mode="dark"] .pill.term{border-color:rgba(255,255,255,.5)}
   .frame{min-height:680px}
 }
 @media (min-width:1200px){ .wrap{max-width:1200px} }
+
+/* Keep both columns usable in the Arabic drill on portrait tablets. */
+@media (min-width:700px) and (max-width:819px){
+  .wrap:has(iframe.frame[src="arabic.html"]){max-width:none}
+}

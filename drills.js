@@ -457,6 +457,27 @@
     return dr.lesson ? lessonLabel(dr.lesson.name) : 'تدريب شامل على الوحدة';
   }
 
+  var largeQuestion = false;
+  var questionSizeEnabled = document.body.hasAttribute('data-question-size');
+
+  function questionSizeButton() {
+    if (!questionSizeEnabled) { return ''; }
+    return '<button type="button" class="question-size" id="question-size" aria-controls="question-text" aria-pressed="'
+      + String(largeQuestion) + '">تكبير السؤال</button>';
+  }
+
+  function hookQuestionSize() {
+    var button = document.getElementById('question-size');
+    if (!button) { return; }
+    var grid = root.querySelector('.qgrid');
+    function apply() {
+      grid.classList.toggle('question-large', largeQuestion);
+      button.setAttribute('aria-pressed', String(largeQuestion));
+    }
+    apply();
+    button.addEventListener('click', function () { largeQuestion = !largeQuestion; apply(); });
+  }
+
   function renderQ() {
     var u = UNITS[dr.unit];
     var item = dr.queue[dr.qi];
@@ -475,12 +496,12 @@
       + (EN ? scopeLabel() : shortName(scopeLabel(), 34)) + '</bdi> · </span>' + stepTxt + '</span></div>'
       + '<div class="bar qbar"><i style="width:' + Math.round((dr.qi + 1) / dr.queue.length * 100) + '%"></i></div>';
     h += '<div class="qgrid' + (EN ? ' en' : '') + '">';
-    h += '<div class="qstem">';
+    h += '<div class="qstem">' + questionSizeButton();
     if (D.kind === 'term') {
-      h += '<div class="term">' + item.q + '</div>';
+      h += '<div class="term" id="question-text">' + item.q + '</div>';
       h += '<div class="ask">ما معنى هذه الكلمة؟</div>';
     } else {
-      h += '<div class="qtext' + (EN ? ' ci' : '') + '" dir="' + CDIR + '">' + (EN ? tx(item.q) : isoText(item.q)) + '</div>';
+      h += '<div class="qtext' + (EN ? ' ci' : '') + '" id="question-text" dir="' + CDIR + '">' + (EN ? tx(item.q) : isoText(item.q)) + '</div>';
     }
     if (item.p) {
       h += '<div class="ref">المرجع: ' + (item.ps ? item.ps + '، ص ' : 'ص ')
@@ -501,6 +522,7 @@
       if (UNITS[dr.unit].lessons.length <= 1 || view !== 'drill') { return renderUnits(); }
       renderUnit();
     });
+    hookQuestionSize();
     var cardEl = root.querySelector('.card');
     if (cardEl && cardEl.scrollIntoView) {
       try { cardEl.scrollIntoView({ block: 'start' }); } catch (e) { window.scrollTo(0, 0); }
@@ -816,7 +838,7 @@
       + ' من ' + arNum(exam.total) + '</span></div>';
     h += '<div class="bar qbar"><i style="width:' + Math.round((exam.qi + 1) / exam.total * 100) + '%"></i></div>';
     h += '<div class="qgrid' + (EN ? ' en' : '') + '">';
-    h += '<div class="qstem"><div class="qtext' + (EN ? ' ci' : '') + '" dir="' + CDIR + '">'
+    h += '<div class="qstem">' + questionSizeButton() + '<div class="qtext' + (EN ? ' ci' : '') + '" id="question-text" dir="' + CDIR + '">'
       + (EN ? tx(item.q) : isoText(item.q)) + '</div></div>';
     h += '<div class="qside"><div class="opts" id="opts">';
     for (var i = 0; i < ord.length; i++) {
@@ -825,6 +847,7 @@
     }
     h += '</div></div></div></div>';
     root.innerHTML = h;
+    hookQuestionSize();
     var cardEl = root.querySelector('.card');
     if (cardEl && cardEl.scrollIntoView) {
       try { cardEl.scrollIntoView({ block: 'start' }); } catch (e) { window.scrollTo(0, 0); }
