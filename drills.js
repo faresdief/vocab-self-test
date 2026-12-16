@@ -4,7 +4,7 @@
 (function () {
   "use strict";
 
-  var BUILD = 'BAC-DRILLS-BUILD-2026-12-16-18';
+  var BUILD = 'BAC-DRILLS-BUILD-2026-12-16-20';
   var KEY = 'bac-drill-v1';
   var PROF = 'bac-profile-v1';
   var PART = 30;
@@ -215,7 +215,11 @@
      والاختيار بيتحفظ لكل مادة في بروفايل الجهاز. */
   var SECTIONS = {
     ar:  [{ k: 'nahw', n: 'نحو' }, { k: 'text', n: 'قراءة' }],
-    eng: [{ k: 'vocab', n: 'كلمات' }, { k: 'gram', n: 'جرامر' }, { k: 'text', n: 'قراءة' }]
+    eng: [{ k: 'vocab', n: 'كلمات' }, { k: 'gram', n: 'جرامر' }, { k: 'text', n: 'قراءة' }],
+    fr:  [{ k: 'gram', n: 'قواعد' }, { k: 'vocab', n: 'مفردات' }, { k: 'text', n: 'قراءة' }],
+    es:  [{ k: 'gram', n: 'قواعد' }, { k: 'vocab', n: 'مفردات' }, { k: 'text', n: 'قراءة' }],
+    zh:  [{ k: 'gram', n: 'قواعد' }, { k: 'vocab', n: 'مفردات' }, { k: 'text', n: 'قراءة' }],
+    it:  [{ k: 'gram', n: 'قواعد' }, { k: 'vocab', n: 'مفردات' }, { k: 'text', n: 'قراءة' }]
   };
   var SEC_DEF = SECTIONS[String(D.id).replace(/-en$/, '')] || null;
   var secKey = '';
@@ -277,13 +281,20 @@
     if (sec === 'gram') { head = 'من درس القواعد'; }
     else if (sec === 'vocab') { head = 'من كلمات'; }
     else if (/شعري/.test(lesson)) { head = 'من نص شعري'; }
-    return name ? head + ': ' + name : head;
+    return name ? head + ': ' + shortName(name, 46) : head;
+  }
+  /* اسم النص: عربي يتعرض زي ما هو، وأي اسم لاتيني أو صيني بيتلف في جزيرة LTR
+     واحدة عشان حروفه متتقلبش جوه السطر العربي (Les repas de la journée). */
+  function srcName(name) {
+    var str = String(name || '');
+    if (/[\u0600-\u06FF]/.test(str)) { return isoText(str); }
+    return '<bdi dir="ltr">' + esc(str) + '</bdi>';
   }
   function srcLine(it) {
     var label = srcLabel(it);
     if (!label) { return ''; }
-    var parts = label.split(': ');
-    var body = parts.length > 1 ? parts[0] + ': ' + (EN ? tx(parts[1]) : isoText(parts[1])) : label;
+    var idx = label.indexOf(': ');
+    var body = idx > 0 ? label.slice(0, idx) + ': ' + srcName(label.slice(idx + 2)) : label;
     return '<div class="src' + (EN ? ' ci' : '') + '">' + body + '</div>';
   }
 
