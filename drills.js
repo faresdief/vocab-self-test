@@ -14,6 +14,10 @@
   /* محتوى إنجليزي جوه صفحة عربية: كل نص إنجليزي بيتحط في جزيرة LTR لوحده
      (dir=ltr + isolate) عشان العربي اللي جنبه ميعيدش ترتيبه. */
   var EN = D.lang === 'en';
+  /* في الإنجليزي: منع إن علامة = تبدأ سطر لوحدها (المسافة العادية بتسمح بالقطع قبلها). */
+  function tx(v) {
+    return EN ? String(v).replace(/ = /g, '\u00A0=\u00A0') : v;
+  }
   var CDIR = EN ? 'ltr' : 'auto';
   var CCLS = EN ? ' class="ci"' : '';
 
@@ -152,7 +156,7 @@
       h += '<div class="term">' + item.q + '</div>';
       h += '<div class="ask">إيه معنى الكلمة دي؟</div>';
     } else {
-      h += '<div class="qtext' + (EN ? ' ci' : '') + '" dir="' + CDIR + '">' + item.q + '</div>';
+      h += '<div class="qtext' + (EN ? ' ci' : '') + '" dir="' + CDIR + '">' + tx(item.q) + '</div>';
     }
     if (item.p) {
       h += '<div class="ref">مرجع: ' + (item.ps ? item.ps + '، ص ' : 'ص ')
@@ -161,7 +165,7 @@
     h += '<div id="whywrap"></div>';
     h += '<div class="opts" id="opts">';
     for (var i = 0; i < ord.length; i++) {
-      h += '<button class="opt' + (EN ? ' ci' : '') + '" dir="' + CDIR + '" type="button" data-i="' + ord[i] + '">' + item.o[ord[i]] + '</button>';
+      h += '<button class="opt' + (EN ? ' ci' : '') + '" dir="' + CDIR + '" type="button" data-i="' + ord[i] + '">' + tx(item.o[ord[i]]) + '</button>';
     }
     h += '</div><div id="fb"></div></div>';
     root.innerHTML = h;
@@ -188,7 +192,7 @@
     var fb = document.getElementById('fb');
     fb.innerHTML = EN
       ? '<div class="fb fbrow ' + (ok ? 'ok' : 'no') + '"><span>' + (ok ? 'صح' : 'غلط · الصح:') + '</span>'
-        + (ok ? '' : '<span class="ci" dir="ltr">' + item.c + '</span>') + '</div>'
+        + (ok ? '' : '<span class="ci" dir="ltr">' + tx(item.c) + '</span>') + '</div>'
       : '<div class="fb ' + (ok ? 'ok' : 'no') + '">' + (ok ? 'صح' : 'غلط · الصح: ' + item.c) + '</div>'
       + '<button class="next" type="button" id="nx">' + (last ? 'خلصت الجزء' : 'اللي بعده') + '</button>';
     if (!ok && item.e) {
@@ -196,7 +200,7 @@
         '<div class="whywrap"><button class="why" type="button" id="why" aria-expanded="false">شرح السؤال</button></div>'
         + '<div class="panel" id="panel" hidden><div class="ph"><b>شرح مبسط</b>'
         + '<button class="x" type="button" id="px" aria-label="اقفل الشرح">×</button></div>'
-        + '<p' + (EN ? ' class="ci" dir="ltr"' : '') + '>' + item.e + '</p></div>';
+        + '<p' + (EN ? ' class="ci" dir="ltr"' : '') + '>' + tx(item.e) + '</p></div>';
       document.getElementById('why').addEventListener('click', function () {
         var pn = document.getElementById('panel');
         pn.hidden = !pn.hidden;
