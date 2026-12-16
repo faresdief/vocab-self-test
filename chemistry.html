@@ -16,7 +16,8 @@
 <div class="wrap" id="root"></div>
 <script>
 (function(){
-  var ar = 'chemistry-data.js', en = 'chemistry-en-data.js', f = ar;
+  /* عربي ولا لغات: الاختيار من اللينك الأول (؟med=en) وبعدها من البروفايل المحفوظ. */
+  var ar = ['chemistry-data.js'], en = ["chem-en-p1.js", "chem-en-p2.js", "chem-en-p3.js", "chem-en-p4.js", "chem-en-p5.js", "chem-en-p6.js"], list = ar;
   try{
     var q = /[?&]med=([a-z]+)/.exec(location.search);
     var m = q ? q[1] : null;
@@ -24,9 +25,14 @@
       var p = JSON.parse(localStorage.getItem('bac-profile-v1') || 'null');
       m = p && p.med;
     }
-    if(m === 'en'){ f = en; }
+    if(m === 'en'){ list = en; }
   }catch(e){}
-  document.write('<scr' + 'ipt src="' + f + '"><\/scr' + 'ipt>');
+  for(var i = 0; i < list.length; i++){
+    document.write('<scr' + 'ipt src="' + list[i] + '"><\/scr' + 'ipt>');
+  }
+  if(list === en){
+    document.write('<scr' + 'ipt>window.DRILL = {id:"chem-en", subject:"الكيمياء", kind:"question", items: window.__DP || []};<\/scr' + 'ipt>');
+  }
 })();
 </script>
 <script src="drills.js?v=b2"></script>
