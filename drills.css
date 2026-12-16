@@ -53,6 +53,7 @@ p.lead{margin:0;color:var(--dim);font-size:.9375rem;line-height:1.6}
 .unit .cnt .pc{font-size:.875rem;font-weight:800;color:#4a5bd0}
 .unit .cnt .pc.full{color:#0f7a4f}
 .unit .sub{font-size:.875rem;color:var(--dim)}
+.unit .bar{flex:0 0 auto}
 .bar{height:6px;border-radius:999px;background:rgba(17,26,58,.09);overflow:hidden}
 .bar>i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#4a5bd0,#2b3070)}
 .qbar{margin:0 0 12px}

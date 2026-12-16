@@ -177,7 +177,8 @@ a.row:active{background:#f4f6fd;border-color:var(--track);transform:scale(.995)}
   display:inline-flex;align-items:center;justify-content:center;
   background:var(--track);color:#fff;font-size:1.0625rem;font-weight:800;align-self:flex-start;
 }
-.tgrid .bar{margin-top:2px}
+.tgrid .bar{margin-top:2px;flex:0 0 auto;height:6px}
+.tgrid .opt.sel{border:2px solid var(--track);background:#f5f7ff}
 .tgrid .chip.pick{align-self:flex-start}
 
 .hero{display:flex;flex-direction:column;gap:12px;border-color:var(--track)}
