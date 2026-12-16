@@ -304,3 +304,11 @@ p.mini a{color:#a9b4ff}
   .foot{color:var(--dim)}
   .foot .credit{color:#8891a6}
 }
+
+/* شاشات أكبر: المحتوى ياخد عرض أوسع، والإطار يبقى أعرض عشان صفحة السؤال
+   تقدر تعرض السؤال والاختيارات في عمودين. */
+@media (min-width:820px){
+  .wrap{max-width:1000px}
+  .frame{min-height:680px}
+}
+@media (min-width:1200px){ .wrap{max-width:1080px} }

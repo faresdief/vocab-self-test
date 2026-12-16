@@ -6,7 +6,7 @@
   "use strict";
 
   var KEY = 'bac-profile-v1';
-  var BUILD = 'BAC-ENGINE-BUILD-2026-12-16-14';
+  var BUILD = 'BAC-ENGINE-BUILD-2026-12-16-16';
 
   /* المواد الأساسية في كل المسارات — مصدر واحد. */
   var CORE = [
@@ -38,12 +38,12 @@
 
   /* اللغات المتاحة للغة الأجنبية الثانية، وكل واحدة ليها تدريباتها لوحدها. */
   var LANGS = [
-    { id: 'fr', name: 'الفرنساوي', href: 'french.html',  note: '' },
-    { id: 'it', name: 'الإيطالي',  href: 'italian.html', note: 'الجزء الأول فقط' },
-    { id: 'es', name: 'الإسباني',  href: 'spanish.html', note: 'الجزء الأول فقط' },
-    { id: 'zh', name: 'الصيني',    href: 'chinese.html', note: '' }
+    { id: 'fr', name: 'الفرنسية', href: 'french.html',  note: '' },
+    { id: 'it', name: 'الإيطالية',  href: 'italian.html', note: 'الجزء الأول فقط' },
+    { id: 'es', name: 'الإسبانية',  href: 'spanish.html', note: 'الجزء الأول فقط' },
+    { id: 'zh', name: 'الصينية',    href: 'chinese.html', note: '' }
   ];
-  var LANG_GAP = 'الألماني مش متاح: كتابه في المصدر من غير طبقة نص، فمفيش أسئلة منه. الظاهر هنا اللغات اللي اتبنت فعلاً بس.';
+  var LANG_GAP = 'اللغة الألمانية غير متاحة: كتابها في المصدر بلا طبقة نص، فلا توجد أسئلة منها. تظهر هنا اللغات المبنية فعلًا فقط.';
 
   var T = window.TRACK;
   if (!T) { return; }
@@ -154,12 +154,12 @@
 
   /* سطر الإعداد في آخر الصفحة، هادي في الركن. */
   var CREDIT = '<span class="credit">إعداد: فارس محمود</span>';
-  var ABOUT = '<p class="mini"><a href="about.html">إيه دي وإزاي بتشتغل؟</a></p>';
+  var ABOUT = '<p class="mini"><a href="about.html">عن المنصة وكيف تعمل</a></p>';
 
   function header(right, sub) {
     return '<header><div class="brand"><b>' + right + '</b><span>' + sub + '</span></div>'
       + '<span class="pills">'
-      + '<button class="pill term" type="button" id="chgterm" aria-label="غيّر الترم">' + termName() + '</button>'
+      + '<button class="pill term" type="button" id="chgterm" aria-label="تغيير الترم">' + termName() + '</button>'
       + '<a class="pill" href="index.html?pick=1">تغيير المسار</a></span></header>';
   }
 
@@ -180,19 +180,19 @@
 
   function subjectRow(s) {
     var chip = s.ready ? '<span class="chip ok">متاح</span>' : '<span class="chip soon">لسه مش جاهز</span>';
-    var sub = '<span class="sm">الأسئلة لسه بتتضاف</span>';
+    var sub = '<span class="sm">الأسئلة قيد الإضافة</span>';
     if (s.id === 'fl1') {
       var b = engBest();
       sub = '<span class="sm">اختبار المفردات · ' + arNum(169) + ' كلمة</span>'
         + '<span class="sm">تدريبات على المنهج · وحدة وحدة · ' + termName() + '</span>'
-        + '<span class="sm">' + (b ? 'أحسن نتيجة في الشامل: ' + arNum(b.best) + ' من ' + arNum(b.total) : 'لسه مابدأتش الشامل') + '</span>';
+        + '<span class="sm">' + (b ? 'أحسن نتيجة في الشامل: ' + arNum(b.best) + ' من ' + arNum(b.total) : 'لم تبدأ الاختبار الشامل') + '</span>';
     } else if (s.id === 'ar') {
       sub = '<span class="sm">تدريبات المفردات · وحدة وحدة · ' + termName() + '</span>';
     } else if (s.id === 'fl2') {
       var lg = chosenLang();
       sub = '<span class="sm">' + (lg
         ? 'تدريبات على المنهج · ' + lg.name + ' · وحدة وحدة · ' + termName()
-        : 'تدريبات على المنهج · اختار لغتك (فرنساوي · إيطالي · إسباني · صيني)') + '</span>';
+        : 'تدريبات على المنهج · اختر لغتك (الفرنسية · الإيطالية · الإسبانية · الصينية)') + '</span>';
     } else if (s.id === 'hist' || s.id === 'chem' || s.id === 'prog' || s.id === 'phys' || s.id === 'math'
       || s.id === 'acc' || s.id === 'bizadm' || s.id === 'psy') {
       var enOn = (med() === 'en' && EN_READY[s.id]);
@@ -213,7 +213,7 @@
 
     /* اختيار المادة الاختيارية: بيظهر لو لسه ماختارش، أو لو طلب يغيّر */
     if (!cid || choosing) {
-      h += '<div class="seclbl"><span>مادتك الاختيارية <span class="tag">· بتاخد واحدة منهم بس</span></span></div>';
+      h += '<div class="seclbl"><span>مادتك الاختيارية <span class="tag">· تدرس واحدة منهما فقط</span></span></div>';
       h += '<div class="seg">';
       for (var i = 0; i < T.pair.length; i++) {
         var p = T.pair[i];
@@ -221,7 +221,7 @@
         var pm = PAIR_READY[p.id] || {};
         h += '<button class="opt' + (on ? ' sel' : '') + '" type="button" data-subj="' + p.id + '" aria-pressed="' + (on ? 'true' : 'false') + '">'
           + '<span class="meta"><span class="ttl">' + p.name + '</span>'
-          + '<span class="sm">' + (pm.ready ? 'تدريبات جاهزة · وحدة وحدة' : 'الأسئلة لسه بتتضاف') + '</span></span>'
+          + '<span class="sm">' + (pm.ready ? 'تدريبات جاهزة · وحدة وحدة' : 'الأسئلة قيد الإضافة') + '</span></span>'
           + (on ? '<span class="chip pick">مختارة</span>' : '')
           + '</button>';
       }
@@ -229,7 +229,7 @@
     }
 
     /* المواد */
-    h += '<div class="seclbl"><span>موادك <span class="tag">· ٣ أساسية + اختياريتك</span></span>'
+    h += '<div class="seclbl"><span>موادك <span class="tag">· ٣ أساسية + مادتك الاختيارية</span></span>'
       + (cid && !choosing ? '<button class="pill sm" type="button" id="chgsubj">تغيير</button>' : '')
       + '</div>';
     h += '<div class="list">';
@@ -238,7 +238,7 @@
       h += subjectRow(pairById(cid));
     } else {
       h += '<div class="row empty"><span><span class="ttl">مادتك الاختيارية</span>'
-        + '<span class="sm">اختار من فوق وهتظهر هنا</span></span></div>';
+        + '<span class="sm">اختر من الأعلى لتظهر هنا</span></span></div>';
     }
     h += '</div>';
 
@@ -251,7 +251,7 @@
     var chg = document.getElementById('chgsubj');
     if (chg) { chg.addEventListener('click', function () { choosing = true; render(); }); }
 
-    foot.innerHTML = '<p>الأسئلة بتتضاف مادة مادة من كتب الوزارة. المادة اللي عليها «لسه مش جاهز» لسه ملهاش أسئلة، ومفيش فيها درجات ولا تقدم.</p>' + ABOUT + CREDIT;
+    foot.innerHTML = '<p>تُضاف الأسئلة مادةً مادة من كتب الوزارة. المادة التي عليها «غير جاهز بعد» لا أسئلة لها، ولا درجات ولا تقدم فيها.</p>' + ABOUT + CREDIT;
     document.title = T.name + ' · منصة غرب القاهرة';
   }
 
@@ -264,8 +264,8 @@
     var lg = chosenLang();
     var h = '<header><div class="brand"><b>' + s.name + '</b><span>' + T.name + '</span></div>'
       + '<a class="pill" href="#subjects">رجوع</a></header>';
-    h += '<div class="card"><h1>اختار لغتك التانية</h1>'
-      + '<p class="lead">كل لغة ليها تدريباتها لوحدها على كتاب الوزارة. اختار اللي بتدرسها وهتفتح في نفس الصفحة، وتقدر تغيّرها في أي وقت.</p></div>';
+    h += '<div class="card"><h1>اختر لغتك الثانية</h1>'
+      + '<p class="lead">لكل لغة تدريباتها على كتاب الوزارة. اختر التي تدرسها وستفتح في الصفحة نفسها، ويمكنك تغييرها في أي وقت.</p></div>';
     h += '<div class="list">';
     for (var i = 0; i < LANGS.length; i++) {
       var l = LANGS[i], on = !!(lg && lg.id === l.id);
@@ -287,7 +287,7 @@
         location.hash = '#' + s.id + '/' + id;
       });
     }
-    foot.innerHTML = '<p>الإيطالي والإسباني متاح منهم الجزء الأول بس، لأن الجزء الثاني مش موجود في مصدر الوزارة. الألماني مش متاح خالص لأن كتابه من غير طبقة نص.</p>' + ABOUT + CREDIT;
+    foot.innerHTML = '<p>الإيطالية والإسبانية: الجزء الأول فقط متاح، لأن الجزء الثاني غير موجود في مصدر الوزارة. الألمانية غير متاحة إطلاقًا لأن كتابها بلا طبقة نص.</p>' + ABOUT + CREDIT;
     document.title = s.name + ' · ' + T.name;
   }
 
@@ -338,8 +338,8 @@
       if (EN_READY[s.id] && med() === 'en') { src += '?med=en'; }
       h += '<iframe class="frame" src="' + src + '" title="' + s.name + '"></iframe>';
     } else {
-      h += '<div class="card"><h1>المادة دي لسه مش جاهزة</h1>'
-        + '<p class="lead">مفيش أسئلة ولا درجات ولا تقدم للمادة دي لحد دلوقتي. أول ما الأسئلة تتحضّر من كتاب الوزارة هتظهر هنا، في نفس الصفحة.</p>'
+      h += '<div class="card"><h1>هذه المادة غير جاهزة بعد</h1>'
+        + '<p class="lead">لا أسئلة ولا درجات ولا تقدم لهذه المادة حتى الآن. تظهر هنا، في الصفحة نفسها، بمجرد إعداد الأسئلة من كتاب الوزارة.</p>'
         + '<a class="cta" href="#subjects">رجوع للمواد</a></div>';
     }
     root.innerHTML = h;

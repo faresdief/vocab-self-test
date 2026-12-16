@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0d1117">
-<meta name="build" content="BAC-PLATFORM-BUILD-2026-12-16-14">
+<meta name="build" content="BAC-PLATFORM-BUILD-2026-12-16-16">
 <title>منصة غرب القاهرة</title>
-<!-- BAC-PLATFORM-BUILD-2026-12-16-14 -->
+<!-- BAC-PLATFORM-BUILD-2026-12-16-16 -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="engine.css?v=b12">
+<link rel="stylesheet" href="engine.css?v=b16">
 </head>
 <body>
 <div class="wrap">
@@ -21,7 +21,7 @@
 (function(){
   "use strict";
   var KEY = 'bac-profile-v1';
-  var BUILD = 'BAC-PLATFORM-BUILD-2026-12-16-14';
+  var BUILD = 'BAC-PLATFORM-BUILD-2026-12-16-16';
 
   /* كل مسار: صفحته، ومادتين بيختار واحدة منهم. */
   var TRACKS = [
@@ -103,17 +103,17 @@
       for(var q=0;q<t.pair.length;q++){ if(t.pair[q].id === subjPick){ subjName = t.pair[q].name; } }
     }
     var h = '<header><div class="brand"><b>منصة غرب القاهرة</b>'
-      + '<span>' + (step === 'part' ? 'اختار الترم' : (step === 'track' ? 'اختار مسارك' : (step === 'med' ? t.name + ' · ' + subjName : t.name))) + '</span></div>'
-      + '<a class="pill" href="about.html">إيه دي؟</a></header>';
+      + '<span>' + (step === 'part' ? 'اختر الترم' : (step === 'track' ? 'اختار مسارك' : (step === 'med' ? t.name + ' · ' + subjName : t.name))) + '</span></div>'
+      + '<a class="pill" href="about.html">عن المنصة</a></header>';
 
     if(step === 'part'){
       h += '<div class="card">' + steps(1, totalSteps());
-      h += '<h1>إنت في الترم الكام؟</h1>';
-      h += '<p class="lead">المنهج مقسوم جزئين زي الكتاب: الجزء الأول في الترم الأول، والجزء التاني في الترم التاني. اختيارك بيتحفظ على الجهاز، فمش هنسألك تاني، وتقدر تغيّره في أي وقت.</p></div>';
+      h += '<h1>في أي ترم أنت؟</h1>';
+      h += '<p class="lead">المنهج مقسوم إلى جزأين كالكتاب: الجزء الأول في الترم الأول، والجزء الثاني في الترم الثاني. يُحفظ اختيارك على جهازك، فلن نسألك مرة أخرى، ويمكنك تغييره في أي وقت.</p></div>';
       h += '<div class="list">';
       var parts = [
         {id:'p1', name:'الترم الأول', sub:'الجزء الأول من الكتاب', ic:'\u0661'},
-        {id:'p2', name:'الترم التاني', sub:'الجزء التاني من الكتاب', ic:'\u0662'}
+        {id:'p2', name:'الترم الثاني', sub:'الجزء الثاني من الكتاب', ic:'\u0662'}
       ];
       for(var pi=0;pi<parts.length;pi++){
         var pt = parts[pi];
@@ -128,8 +128,8 @@
       h += '</div>';
     }else if(step === 'track'){
       h += '<div class="card">' + steps(2, totalSteps());
-      h += '<h1>إنت في أي مسار؟</h1>';
-      h += '<p class="lead">اختار مسارك، وبعدها على نفس الصفحة تختار مادتك الاختيارية من مادتين. الاختيار بيتحفظ على الجهاز وممكن تغيّره في أي وقت.</p></div>';
+      h += '<h1>في أي مسار أنت؟</h1>';
+      h += '<p class="lead">اختر مسارك، ثم اختر مادتك الاختيارية من مادتين في الصفحة نفسها. يُحفظ الاختيار على جهازك ويمكنك تغييره في أي وقت.</p></div>';
       h += '<div class="tgrid">';
       for(var i=0;i<TRACKS.length;i++){
         var tr = TRACKS[i];
@@ -148,8 +148,8 @@
       h += '</div>';
     }else if(step === 'pair'){
       h += '<div class="card">' + steps(3, totalSteps());
-      h += '<h1>مادتك الاختيارية إيه؟</h1>';
-      h += '<p class="lead">في مسار ' + t.name + ' مادتين، وإنت بتاخد واحدة منهم بس. اختار واحدة وهنوديك على صفحة مسارك.</p>';
+      h += '<h1>ما مادتك الاختيارية؟</h1>';
+      h += '<p class="lead">في مسار ' + t.name + ' مادتان، وتدرس واحدة منهما فقط. اختر واحدة لننقلك إلى صفحة مسارك.</p>';
       h += '<div class="list">';
       for(var k=0;k<t.pair.length;k++){
         var sp = t.pair[k];
@@ -167,21 +167,21 @@
       var ready = !!MED[subjPick];
       var cur = (p.med === 'en') ? 'en' : 'ar';
       h += '<div class="card">' + steps(4, totalSteps());
-      h += '<h1>أسئلتك عربي ولا لغات؟</h1>';
-      h += '<p class="lead">' + subjName + ' ليها نسخة إنجليزية من كتاب الوزارة. اختار لغة الأسئلة والاختيارات والشرح، وهتتحفظ على الجهاز وتقدر تغيّرها في أي وقت من «تغيير المسار». الواجهة نفسها بتفضل عربي في الحالتين.</p>';
+      h += '<h1>أسئلتك بالعربية أم بالإنجليزية؟</h1>';
+      h += '<p class="lead">' + subjName + ' لها نسخة إنجليزية من كتاب الوزارة. اختر لغة الأسئلة والاختيارات والشرح، وستُحفظ على جهازك ويمكنك تغييرها في أي وقت من «تغيير المسار». تبقى الواجهة بالعربية في الحالتين.</p>';
       h += '<div class="list">';
       var onAr = (cur === 'ar');
       h += '<button class="opt' + (onAr?' sel':'') + '" type="button" data-med="ar" aria-pressed="' + (onAr?'true':'false') + '">'
         +  '<span class="meta"><span class="ttl">عربي</span>'
-        +  '<span class="sm">الأسئلة والاختيارات والشرح بالعربي</span></span>'
+        +  '<span class="sm">الأسئلة والاختيارات والشرح بالعربية</span></span>'
         +  (onAr ? '<span class="chip pick">مختارة</span>' : '')
         +  '</button>';
       var onEn = (cur === 'en');
       h += '<button class="opt' + (onEn && ready ?' sel':'') + '" type="button" data-med="en" aria-pressed="' + (onEn && ready?'true':'false') + '"'
         +  (ready ? '' : ' aria-disabled="true"')
         +  '><span class="meta"><span class="ttl">لغات</span>'
-        +  '<span class="sm">' + (ready ? 'الأسئلة والاختيارات والشرح بالإنجليزي' : 'النسخة الإنجليزية لسه بتتضاف') + '</span></span>'
-        +  (ready ? (onEn ? '<span class="chip pick">مختارة</span>' : '') : '<span class="chip soon">لسه مش جاهز</span>')
+        +  '<span class="sm">' + (ready ? 'الأسئلة والاختيارات والشرح بالإنجليزية' : 'النسخة الإنجليزية قيد الإضافة') + '</span></span>'
+        +  (ready ? (onEn ? '<span class="chip pick">مختارة</span>' : '') : '<span class="chip soon">غير جاهز بعد</span>')
         +  '</button>';
       h += '</div>';
       h += '<div style="margin-top:14px"><button class="pill sm" type="button" id="backmed" style="width:100%">رجوع للمواد</button></div>';
@@ -203,7 +203,7 @@
     var backmed = document.getElementById('backmed');
     if(backmed){ backmed.addEventListener('click', function(){ step='pair'; render(); }); }
 
-    foot.innerHTML = '<p>الأسئلة بتتضاف مادة مادة من كتب الوزارة.</p>'
+    foot.innerHTML = '<p>تُضاف الأسئلة مادةً مادة من كتب الوزارة.</p>'
       + '<span class="credit">إعداد: فارس محمود</span>';
   }
 
