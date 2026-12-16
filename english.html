@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b1220">
-<meta name="build" content="VOCAB-SELFTEST-BUILD-2026-12-15-H4">
+<meta name="build" content="VOCAB-SELFTEST-BUILD-2026-12-16-H5">
 <title>امتحانات المفردات · Key Vocabulary</title>
-<!-- VOCAB-SELFTEST-BUILD-2026-12-15-H4 -->
+<!-- VOCAB-SELFTEST-BUILD-2026-12-16-H5 -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -365,6 +365,9 @@ footer{color:#6b7488}
 .setbtn.due .title{color:#0b4f38}
 .setbtn.due .cnt{color:#0b4f38;background:#e6f5ec;border:1px solid #b9ddc9}
 .note.due{background:#f2faf6;border-color:#b9ddc9}
+.srcline{margin:0 0 12px;padding:10px 12px;border-radius:14px;background:#f4f6fb;
+  border:1px solid rgba(15,23,42,.10);font-size:.9375rem;font-weight:700;color:#243049;line-height:1.6}
+.srcline b{font-size:1.3rem;font-weight:800;color:#111a3a;font-variant-numeric:tabular-nums;padding:0 2px}
 </style>
 
 </head>
@@ -1205,9 +1208,11 @@ function recordExam(key, sc, total){
 }
 
 /* ===== spaced repetition ===== */
-var SRS_LADDER = [3,7,16,35,75,160];   /* days after a right answer */
+var SRS_LADDER = [1,3,7,21,60];        /* days after a right answer: صناديق ١ · ٣ · ٧ · ٢١ · ٦٠ */
 var SRS_RESET = 1;                     /* days after a wrong answer */
 var SRS_CAP = 20;                      /* words in one due sitting */
+var SRS_NEW = 6;                       /* كلمات جديدة مع كل جلسة */
+var SRS_LEARNED_DAYS = 2;              /* اتحفظت = صح في يومين مختلفين */
 var AR_MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو',
                  'يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 
@@ -1236,7 +1241,15 @@ function dueLabel(k){
 }
 function srsAnswer(key, ok){
   if(!BY_KEY[key]){ return; }
-  var e = SRS[key] || {iv:0, due:'', n:0};
+  var e = SRS[key] || {iv:0, due:'', n:0, days:[]};
+  if(!e.days){ e.days = []; }
+  if(ok){
+    var today = dayKey();
+    if(e.days.indexOf(today) < 0){
+      e.days.push(today);
+      if(e.days.length > 12){ e.days = e.days.slice(-12); }
+    }
+  }
   if(ok){
     var next = SRS_LADDER[0];
     for(var i=0;i<SRS_LADDER.length;i++){
@@ -1274,10 +1287,34 @@ function srsStateLabel(key){
   if(e.due <= dayKey()){ return 'مستحقة النهاردة'; }
   return dueLabel(e.due);
 }
+function srsLearned(key){
+  var e = SRS[key];
+  return !!(e && e.days && e.days.length >= SRS_LEARNED_DAYS);
+}
+/* الأرقام اللي بتظهر في سطر واحد: اتحفظت · في الدوران · مستحقة النهاردة */
+function srsStats(){
+  var today = dayKey();
+  var learned = 0, rotation = 0, due = 0, fresh = 0;
+  for(var k in BY_KEY){
+    var e = SRS[k];
+    if(!e || !e.due){ fresh++; continue; }
+    if(srsLearned(k)){ learned++; } else { rotation++; }
+    if(e.due <= today){ due++; }
+  }
+  return {learned:learned, rotation:rotation, due:due, fresh:fresh};
+}
+/* الجلسة: المستحق النهاردة الأول، وبعده شوية كلمات جديدة */
 function srsSession(){
   var d = srsDue();
   var words = [];
   for(var i=0;i<d.length && i<SRS_CAP;i++){ words.push(d[i].rec); }
+  var fresh = [];
+  for(var k in BY_KEY){
+    if(words.length + fresh.length >= SRS_CAP){ break; }
+    if(!SRS[k] || !SRS[k].due){ fresh.push(BY_KEY[k]); }
+  }
+  fresh = shuffle(fresh).slice(0, SRS_NEW);
+  for(var j=0;j<fresh.length && words.length<SRS_CAP;j++){ words.push(fresh[j]); }
   return words;
 }
 
@@ -1437,17 +1474,29 @@ function renderHome(){
   html += '<p>كل امتحان لوحده على اللي ذاكرته، وفي الآخر امتحان شامل على المنهج كله.</p>';
   html += '<div class="sets">';
 
+  var st = srsStats();
+  html += '<div class="srcline">اتحفظت <b>' + arNum(st.learned) + '</b> كلمة'
+       +  ' · في الدوران <b>' + arNum(st.rotation) + '</b>'
+       +  ' · مستحقة النهاردة <b>' + arNum(st.due) + '</b></div>';
+
   var dueList = srsDue();
   var nextDue = srsNextDue();
-  if(dueList.length){
+  var sessWords = srsSession();
+  if(sessWords.length){
+    var freshCount = sessWords.length - Math.min(dueList.length, SRS_CAP);
+    var sub = dueList.length
+      ? (freshCount > 0
+          ? 'اللي مستحق النهاردة (' + arNum(Math.min(dueList.length, SRS_CAP)) + ') وكلمات جديدة (' + arNum(freshCount) + ')'
+          : (dueList.length > SRS_CAP
+              ? 'أول ' + arNum(SRS_CAP) + ' من ' + arNum(dueList.length) + ' كلمة مستحقة'
+              : 'الكلمات اللي مستحقة النهاردة'))
+      : 'كلمات جديدة تبدأ بيها';
     html += '<button class="setbtn due" type="button" data-exam="due">'
          +  '<span class="meta">'
          +  '<span class="title">مراجعة النهاردة</span>'
-         +  '<span class="sub">' + (dueList.length > SRS_CAP
-                ? 'spaced repetition · أول ' + arNum(SRS_CAP) + ' من ' + arNum(dueList.length)
-                : 'spaced repetition · الكلمات اللي مستحقة') + '</span>'
+         +  '<span class="sub">' + sub + '</span>'
          +  '</span>'
-         +  '<span class="cnt">' + wordCountLabel(dueList.length) + '</span>'
+         +  '<span class="cnt">' + wordCountLabel(sessWords.length) + '</span>'
          +  '</button>';
   } else {
     html += '<div class="note due">مفيش كلمات مستحقة النهاردة.'
@@ -2171,6 +2220,15 @@ function onPick(e){
     }
   }
 
+  /* غلط في جلسة المراجعة: يرجع في نفس الجلسة تاني */
+  if(!isRight && answered && exam.mode === 'due'){
+    if(!exam.requeue){ exam.requeue = {}; }
+    if(!exam.requeue[answered.__key]){
+      exam.requeue[answered.__key] = 1;
+      exam.words.push(answered);
+      order.push(exam.words.length - 1);
+    }
+  }
   if(isRight){ score++; }
   var more = document.getElementById('qmore');
   if(more){ more.hidden = false; }
