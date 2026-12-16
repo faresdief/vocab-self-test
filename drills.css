@@ -204,11 +204,12 @@ button:focus-visible,a:focus-visible{outline:3px solid #4a5bd0;outline-offset:3p
 .qside{display:flex;flex-direction:column}
 @media (min-width:760px){
   body{padding:16px 24px 26px}
-  .wrap{max-width:1160px}
+  /* الكتلة في وسط الشاشة رأسيًا وأفقيًا، ولو المحتوى أطول من الشاشة بيسكرول عادي */
+  .wrap{max-width:1160px;margin:auto}
   /* كتلة واحدة في وسط الشاشة: السؤال نصفها الأيمن والاختيارات نصفها الأيسر */
   .qgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:34px;align-items:start}
-  .qgrid .qtext{font-size:1.5rem;line-height:1.9}
-  .qgrid .ask{font-size:1.1rem}
+  .qgrid .qtext{font-size:1.75rem;line-height:1.8}
+  .qgrid .ask{font-size:1.15rem}
   .qgrid .term{text-align:right;padding-top:0}
   .qgrid .ask{text-align:right}
   .qgrid.en{direction:ltr}
@@ -220,21 +221,21 @@ button:focus-visible,a:focus-visible{outline:3px solid #4a5bd0;outline-offset:3p
   /* عمود السؤال يبقى لوحة واضحة مش فراغ */
   .qgrid .qstem{background:linear-gradient(180deg,#f7f9ff,#fdfdff);border:1px solid var(--line);
     border-radius:18px;padding:14px 16px}
-  .qgrid .opt{font-size:1.3rem;line-height:1.6;padding:16px 18px;min-height:62px}
-  .qgrid .next{font-size:1.12rem;min-height:58px}
-  .qgrid .ref{font-size:1.02rem}
-  .qgrid .fb{font-size:1.08rem}
-  .qgrid .panel p{font-size:1.08rem}
+  .qgrid .opt{font-size:1.44rem;line-height:1.55;padding:20px 22px;min-height:76px}
+  .qgrid .next{font-size:1.15rem;min-height:60px}
+  .qgrid .ref{font-size:1.05rem}
+  .qgrid .fb{font-size:1.1rem}
+  .qgrid .panel p{font-size:1.1rem}
 }
 
 /* شاشات أوسع: نفس الكتلة الوسطى بعرض أكبر وخط أوضح */
 @media (min-width:1200px){
   .wrap{max-width:1200px}
   .qgrid{gap:40px}
-  .qgrid .qtext{font-size:1.64rem}
-  .qgrid .opt{font-size:1.42rem;padding:18px 20px;min-height:66px}
-  .qgrid .ask{font-size:1.16rem}
-  .qgrid .ref{font-size:1.08rem}
+  .qgrid .qtext{font-size:2rem}
+  .qgrid .opt{font-size:1.625rem;padding:22px 24px;min-height:84px}
+  .qgrid .ask{font-size:1.25rem}
+  .qgrid .ref{font-size:1.1rem}
 }
 
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
