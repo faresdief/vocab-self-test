@@ -150,51 +150,65 @@ button:focus-visible,a:focus-visible{outline:3px solid #4a5bd0;outline-offset:3p
 .qbar>i,.unit .bar>i{transform-origin:right center;animation:bacBar2 .24s ease-out both}
 
 /* ---------- الوضع الليلي ---------- */
-@media (prefers-color-scheme: dark){
-  :root{
-    color-scheme:dark;
-    --bg:#14161c; --card:#1b1e26; --line:rgba(255,255,255,.10); --edge:#8b93a8;
-    --txt:#e7e9ef; --dim:#a9b0c2;
-    --ok:#57c98d; --okbg:#14301f; --oktxt:#b9f0d1;
-    --bad:#f08a80; --badbg:#35191a; --badtxt:#ffc9c2;
-    --accent:#8b9bff; --navy1:#262b4d; --navy2:#191d38;
-    --shadow:0 10px 26px -20px rgba(0,0,0,.55);
-  }
-  body{background:linear-gradient(180deg,#191c24 0%, var(--bg) 42%, #101218 100%)}
-  .band h1,.band .verdict{color:#f0f2f8}
-  .band .kick{color:#a7aed2}
-  .band p{color:#b9c0dd}
-  h1{color:var(--txt)}
-  .unit,.opt{background:var(--card)}
-  .unit:active,.opt:active{background:#232838}
-  .unit .cnt{background:#232733;border-color:#3a4256;color:#c3cadb}
-  .unit .cnt b{color:var(--txt)}
-  .unit .cnt .pc{color:#8b9bff}
-  .unit .cnt .pc.full{color:#57c98d}
-  .qhead .back,.next.ghost{background:#232a3f;color:#c9d0ff;border-color:#3a4460}
-  .next{background:#8b9bff;border-color:#8b9bff;color:#0d1017}
-  .why{color:#ffc9c2;background:#35191a;border-color:#8f4a44}
-  .panel{background:#1c2230;border-color:#3a4460}
-  .panel .ph b{color:#c9d0ff}
-  .panel .x{background:#232a3f;color:#c9d0ff;border-color:#3a4460}
-  .panel p{color:var(--txt)}
-  .note{color:#ffc9c2;background:#35191a}
-  .missed{background:#1a1f2b}
-  .missed .mtitle,.missed .mm{color:var(--dim)}
-  .missed .mw{color:var(--txt)}
-  .unit .sub2{color:var(--dim)}
-  .unit.allq{background:linear-gradient(180deg,#1e2338,#1b1e26)}
-  .unit.tool{background:linear-gradient(180deg,#1e2338,#1b1e26)}
-  .unit.tool .ttl{color:#c9d0ff}
-  .opt.sel{background:#232a3f;border-color:#8b9bff}
-  .qgrid .qstem{background:linear-gradient(180deg,#1e2338,#1b1e26)}
-  .opt.sel::after{color:#c9d0ff}
-  .clock{background:#232a3f;border-color:#3a4460;color:#c9d0ff}
-  .clock.low{background:#35191a;border-color:#8f4a44;color:#ffc9c2}
-  .unit.allq .ttl{color:#c9d0ff}
-  .bar{background:rgba(255,255,255,.12)}
-  .bar>i{background:linear-gradient(90deg,#7b88f0,#4a5bd0)}
+/* ---------- الوضع الليلي: قيم مصممة، بتتفعّل من data-mode على <html> ---------- */
+html[data-mode="dark"]{
+  color-scheme:dark;
+  --bg:#0f1218; --card:#181c25; --line:rgba(255,255,255,.11); --edge:#8b93a8;
+  --txt:#e9ecf3; --dim:#adb4c6;
+  --ok:#5cd39a; --okbg:#12291d; --oktxt:#bdf0d4;
+  --bad:#ff9b90; --badbg:#31171a; --badtxt:#ffd0ca;
+  --accent:#8b9bff; --navy1:#262b4d; --navy2:#191d38;
+  --shadow:0 10px 26px -20px rgba(0,0,0,.6);
 }
+html[data-mode="light"]{color-scheme:light}
+html[data-mode="dark"] body{background:linear-gradient(180deg,#191c24 0%, var(--bg) 42%, #101218 100%)}
+html[data-mode="dark"] .band h1, html[data-mode="dark"] .band .verdict{color:#f0f2f8}
+html[data-mode="dark"] .band .kick{color:#a7aed2}
+html[data-mode="dark"] .band p{color:#b9c0dd}
+html[data-mode="dark"] h1{color:var(--txt)}
+html[data-mode="dark"] .unit, html[data-mode="dark"] .opt{background:var(--card)}
+html[data-mode="dark"] .unit:active, html[data-mode="dark"] .opt:active{background:#232838}
+html[data-mode="dark"] .unit .cnt{background:#232733;border-color:#3a4256;color:#c3cadb}
+html[data-mode="dark"] .unit .cnt b{color:var(--txt)}
+html[data-mode="dark"] .unit .cnt .pc{color:#8b9bff}
+html[data-mode="dark"] .unit .cnt .pc.full{color:#57c98d}
+html[data-mode="dark"] .qhead .back, html[data-mode="dark"] .next.ghost{background:#232a3f;color:#c9d0ff;border-color:#3a4460}
+html[data-mode="dark"] .next{background:#8b9bff;border-color:#8b9bff;color:#0d1017}
+html[data-mode="dark"] .why{color:#ffc9c2;background:#35191a;border-color:#8f4a44}
+html[data-mode="dark"] .panel{background:#1c2230;border-color:#3a4460}
+html[data-mode="dark"] .panel .ph b{color:#c9d0ff}
+html[data-mode="dark"] .panel .x{background:#232a3f;color:#c9d0ff;border-color:#3a4460}
+html[data-mode="dark"] .panel p{color:var(--txt)}
+html[data-mode="dark"] .note{color:#ffc9c2;background:#35191a}
+html[data-mode="dark"] .missed{background:#1a1f2b}
+html[data-mode="dark"] .missed .mtitle, html[data-mode="dark"] .missed .mm{color:var(--dim)}
+html[data-mode="dark"] .missed .mw{color:var(--txt)}
+html[data-mode="dark"] .unit .sub2{color:var(--dim)}
+html[data-mode="dark"] .unit.allq{background:linear-gradient(180deg,#1e2338,#1b1e26)}
+html[data-mode="dark"] .unit.tool{background:linear-gradient(180deg,#1e2338,#1b1e26)}
+html[data-mode="dark"] .unit.tool .ttl{color:#c9d0ff}
+html[data-mode="dark"] .opt.sel{background:#232a3f;border-color:#8b9bff}
+html[data-mode="dark"] .qgrid .qstem{background:linear-gradient(180deg,#1e2338,#1b1e26)}
+html[data-mode="dark"] .opt.sel::after{color:#c9d0ff}
+html[data-mode="dark"] .clock{background:#232a3f;border-color:#3a4460;color:#c9d0ff}
+html[data-mode="dark"] .clock.low{background:#35191a;border-color:#8f4a44;color:#ffc9c2}
+html[data-mode="dark"] .unit.allq .ttl{color:#c9d0ff}
+html[data-mode="dark"] .bar{background:rgba(255,255,255,.12)}
+html[data-mode="dark"] .bar>i{background:linear-gradient(90deg,#7b88f0,#4a5bd0)}
+
+/* تكملة الوضع الليلي: حدود التغذية الراجعة وعلامات الشرح على الخلفية الداكنة */
+html[data-mode="dark"] .fb.ok{border-color:rgba(92,211,154,.42)}
+html[data-mode="dark"] .fb.no{border-color:rgba(255,155,144,.42)}
+html[data-mode="dark"] .note{border-color:rgba(255,155,144,.38)}
+html[data-mode="dark"] .why{border-color:rgba(255,155,144,.55)}
+html[data-mode="dark"] .missed{border-color:var(--line)}
+html[data-mode="dark"] .opt.right{border-color:var(--ok)}
+html[data-mode="dark"] .opt.wrong{border-color:var(--bad)}
+html[data-mode="dark"] .clock.low{border-color:var(--bad)}
+html[data-mode="dark"] .ref{color:var(--dim)}
+html[data-mode="dark"] .qhead .back{border-color:#3a4460}
+html[data-mode="dark"] .qgrid .qstem{border-color:var(--line)}
+
 
 
 /* ---------- تابلت ولابتوب: السؤال في عمود والاختيارات في عمود ----------

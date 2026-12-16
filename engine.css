@@ -114,6 +114,8 @@ p.mini a{color:#3f4fb8;font-weight:800;text-decoration:underline;text-underline-
 }
 .opt:active{transform:scale(.99);background:#f4f6fd}
 .opt .meta{display:flex;flex-direction:column;gap:4px;min-width:0}
+/* صفوف الاختيار في القوايم: النص ياخد المساحة الباقية ويبدأ من اليمين، والشيب في الطرف التاني */
+.list .opt .meta{flex:1 1 auto}
 .opt .ttl{font-size:1.02rem;font-weight:800;line-height:1.35}
 .opt .sm{font-size:.875rem;color:var(--dim);line-height:1.6}
 .opt.sel{border-color:var(--track);background:#f1f4fd;box-shadow:none}
@@ -262,48 +264,61 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--track);outline-offs
 }
 
 /* ---------- الوضع الليلي: نفس المكوّنات، قيم خاصة بيه ---------- */
-@media (prefers-color-scheme: dark){
-  :root{
-    color-scheme:dark;
-    --bg:#14161c; --bg2:#111319; --card:#1b1e26; --card2:#1b1e26;
-    --line:rgba(255,255,255,.10); --edge:#8b93a8;
-    --txt:#e7e9ef; --dim:#a9b0c2;
-    --ok:#57c98d; --okbg:#14301f; --oktxt:#b9f0d1;
-    --accent:#8b9bff; --navy1:#262b4d; --navy2:#191d38;
-    --band-ink:#f0f2f8; --band-sub:#b9c0dd; --band-kick:#a7aed2;
-    --track-ink:#0d1017;
-    --shadow:0 10px 26px -20px rgba(0,0,0,.55);
-  }
-  html[data-theme="med"]{ --track:#2fb37a; }
-  html[data-theme="eng"]{ --track:#7b88f0; }
-  html[data-theme="biz"]{ --track:#cf8a2e; }
-  html[data-theme="arts"]{ --track:#9b82e0; }
-  body{background:linear-gradient(180deg,#191c24 0%, var(--bg) 42%, #101218 100%)}
-  .card.soft,.opt,.row,.seg .opt.sel,.tabs a.on{background:var(--card)}
-  .opt.sel{background:#1d2740}
-  .tgrid .opt.sel{background:#1e2742}
-  .row.empty{background:#191d26}
-  .seg,.tabs{background:#1d2130}
-  .opt:active,a.row:active{background:#232838}
-  .opt[aria-disabled="true"]{background:#191d26;border-color:#3a4256}
-  .opt[aria-disabled="true"] .ttl{color:var(--dim)}
-  .chip.soon{color:#c3cadb;background:#232733;border-color:#3a4256}
-  .chip.pick,.sicon{color:var(--track-ink)}
-  h1,.hero .meta,.seclbl{color:var(--txt)}
-  .seg .opt .ttl,.seg .opt .sm,.tabs a,.seclbl .tag,.row .sdot.off{color:var(--dim)}
-  .seg .opt.sel .ttl,.tabs a.on{color:#dbe0ff}
-  .pill{color:#c9d0ff;background:#232a3f}
-  .row .open,.foot a,/* صفحة «إيه هي وإزاي بتشتغل»: فقرات قصيرة بعنوان صغير جوه نفس الكارت */
-.about{margin-top:4px}
-.about p{margin:0 0 14px;color:var(--dim);font-size:.9375rem;line-height:1.75}
-.about p:last-child{margin-bottom:0}
-.about b{display:block;color:var(--txt);font-size:1rem;font-weight:800;margin-bottom:2px}
-p.mini a{color:#a9b4ff}
-  .bar{background:rgba(255,255,255,.12)}
-  .bar>i{background:linear-gradient(90deg,#7b88f0,#4a5bd0)}
-  .foot{color:var(--dim)}
-  .foot .credit{color:#8891a6}
+/* ---------- الوضع الليلي: قيم مصممة، بتتفعّل من data-mode على <html> ---------- */
+html[data-mode="dark"]{
+  color-scheme:dark;
+  --bg:#0f1218; --bg2:#0b0e13; --card:#181c25; --card2:#181c25;
+  --line:rgba(255,255,255,.11); --edge:#8b93a8;
+  --txt:#e9ecf3; --dim:#adb4c6;
+  --ok:#5cd39a; --okbg:#12291d; --oktxt:#bdf0d4;
+  --accent:#8b9bff; --navy1:#262b4d; --navy2:#191d38;
+  --band-ink:#f0f2f8; --band-sub:#b9c0dd; --band-kick:#a7aed2;
+  --track-ink:#0d1017;
+  --shadow:0 10px 26px -20px rgba(0,0,0,.6);
 }
+html[data-mode="light"]{color-scheme:light}
+html[data-mode="dark"][data-theme="med"]{--track:#2fb37a;}
+html[data-mode="dark"][data-theme="eng"]{--track:#7b88f0;}
+html[data-mode="dark"][data-theme="biz"]{--track:#cf8a2e;}
+html[data-mode="dark"][data-theme="arts"]{--track:#9b82e0;}
+html[data-mode="dark"] body{background:linear-gradient(180deg,#191c24 0%, var(--bg) 42%, #101218 100%)}
+html[data-mode="dark"] .card.soft, html[data-mode="dark"] .opt, html[data-mode="dark"] .row, html[data-mode="dark"] .seg .opt.sel, html[data-mode="dark"] .tabs a.on{background:var(--card)}
+html[data-mode="dark"] .opt.sel{background:#1d2740}
+html[data-mode="dark"] .tgrid .opt.sel{background:#1e2742}
+html[data-mode="dark"] .row.empty{background:#191d26}
+html[data-mode="dark"] .seg, html[data-mode="dark"] .tabs{background:#1d2130}
+html[data-mode="dark"] .opt:active, html[data-mode="dark"] a.row:active{background:#232838}
+html[data-mode="dark"] .opt[aria-disabled="true"]{background:#191d26;border-color:#3a4256}
+html[data-mode="dark"] .opt[aria-disabled="true"] .ttl{color:var(--dim)}
+html[data-mode="dark"] .chip.soon{color:#c3cadb;background:#232733;border-color:#3a4256}
+html[data-mode="dark"] .chip.pick, html[data-mode="dark"] .sicon{color:var(--track-ink)}
+html[data-mode="dark"] h1, html[data-mode="dark"] .hero .meta, html[data-mode="dark"] .seclbl{color:var(--txt)}
+html[data-mode="dark"] .seg .opt .ttl, html[data-mode="dark"] .seg .opt .sm, html[data-mode="dark"] .tabs a, html[data-mode="dark"] .seclbl .tag, html[data-mode="dark"] .row .sdot.off{color:var(--dim)}
+html[data-mode="dark"] .seg .opt.sel .ttl, html[data-mode="dark"] .tabs a.on{color:#dbe0ff}
+html[data-mode="dark"] .pill{color:#c9d0ff;background:#232a3f}
+html[data-mode="dark"] .about p{margin:0 0 14px;color:var(--dim);font-size:.9375rem;line-height:1.75}
+html[data-mode="dark"] .about p:last-child{margin-bottom:0}
+html[data-mode="dark"] .about b{display:block;color:var(--txt);font-size:1rem;font-weight:800;margin-bottom:2px}
+html[data-mode="dark"] p.mini a{color:#a9b4ff}
+html[data-mode="dark"] .bar{background:rgba(255,255,255,.12)}
+html[data-mode="dark"] .bar>i{background:linear-gradient(90deg,#7b88f0,#4a5bd0)}
+html[data-mode="dark"] .foot{color:var(--dim)}
+html[data-mode="dark"] .foot .credit{color:#8891a6}
+
+/* تكملة الوضع الليلي */
+html[data-mode="dark"] .row .open{color:#a9b4ff}
+html[data-mode="dark"] .foot a{color:#a9b4ff}
+html[data-mode="dark"] p.mini a{color:#a9b4ff}
+html[data-mode="dark"] .row .sdot.off{background:#3a4256}
+html[data-mode="dark"] .cta{color:var(--track-ink)}
+html[data-mode="dark"] .list .opt .sicon,
+html[data-mode="dark"] .row .sicon,
+html[data-mode="dark"] .tgrid .sicon{color:var(--track-ink)}
+html[data-mode="dark"] .tgrid .opt{border-color:rgba(255,255,255,.16)}
+html[data-mode="dark"] .row{border-color:rgba(255,255,255,.12)}
+html[data-mode="dark"] .chip.ok{border-color:rgba(92,211,154,.45)}
+html[data-mode="dark"] .pill.term{border-color:rgba(255,255,255,.5)}
+
 
 /* شاشات أكبر: المحتوى ياخد عرض أوسع، والإطار يبقى أعرض عشان صفحة السؤال
    تقدر تعرض السؤال والاختيارات في عمودين. */

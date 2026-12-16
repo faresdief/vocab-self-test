@@ -1,0 +1,42 @@
+/* زر الوضع الليلي والنهاري — مشترك بين صفحات المسارات وصفحات التدريب.
+   الشكل: زر دائري بأيقونة شمس/قمر، ونقطة صغيرة لما الوضع يتبع الجهاز. */
+.modebtn{
+  position:relative;width:44px;height:44px;flex:0 0 auto;
+  display:inline-flex;align-items:center;justify-content:center;
+  font-family:inherit;border-radius:999px;cursor:pointer;touch-action:manipulation;
+  background:#e9ecfb;border:1.5px solid var(--track,#4a5bd0);color:#2f3a8f;
+  transition:background-color .2s ease,border-color .2s ease,color .2s ease,transform .15s ease;
+}
+.modebtn:active{transform:scale(.94)}
+.modebtn svg{
+  position:absolute;width:21px;height:21px;fill:none;stroke:currentColor;
+  stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;
+  transition:opacity .2s ease,transform .28s ease;
+}
+.modebtn .i-moon{opacity:0;transform:rotate(-45deg) scale(.6)}
+html[data-mode="dark"] .modebtn{background:#232a3f;border-color:#3a4460;color:#d7dcff}
+html[data-mode="dark"] .modebtn .i-sun{opacity:0;transform:rotate(45deg) scale(.6)}
+html[data-mode="dark"] .modebtn .i-moon{opacity:1;transform:none}
+/* نقطة صغيرة: الوضع تلقائي بيتبع الجهاز، مش مثبّت باختيار الطالب */
+.modebtn[data-auto="1"]::after{
+  content:"";position:absolute;top:5px;inset-inline-end:5px;width:6px;height:6px;border-radius:999px;
+  background:var(--track,#4a5bd0);
+}
+/* على الهيدر الكحلي الزر بحدود فاتحة زي باقي أزرار الهيدر */
+header .pills>.modebtn,.band>.modebtn{
+  background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.5);color:#ffffff;
+}
+header .pills>.modebtn:active,.band>.modebtn:active{background:rgba(255,255,255,.2)}
+/* مكانه في الهيدر: عمود أزرار صفحة المسار، والزاوية اليسرى في هيدر المادة،
+   وفي شاشة السؤال جنب خطوة السؤال. */
+.pills>.modebtn{align-self:flex-end}
+@media (min-width:520px){
+  header .pills{flex-direction:row;align-items:center}
+  .pills>.modebtn{align-self:center}
+}
+.band{position:relative;padding-inline-end:68px}
+.band>.modebtn{position:absolute;top:14px;inset-inline-end:14px}
+.qhead>.step{margin-inline-start:auto}
+.qhead>.modebtn{width:44px;height:44px}
+/* انتقال هادي عند تبديل الوضع */
+body,.band,.card,.panel,.fb,.note,.missed{transition:background-color .2s ease,color .2s ease,border-color .2s ease}
