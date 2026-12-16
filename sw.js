@@ -1,6 +1,6 @@
 /* عامل الخدمة: بيخزّن هيكل التطبيق وصفحات المواد، فالتطبيق بيفتح من غير نت. */
 var PREFIX = 'gh-faresdief-vocab-self-test::';
-var V = PREFIX + 'shell-v3';
+var V = PREFIX + 'shell-v4';
 var SHELL = [
   "index.html",
   "about.html",
@@ -92,12 +92,16 @@ self.addEventListener('fetch', function (e) {
   /* الصفحات: نجيب الجديد من الشبكة، ولو مفيش نت نرجع النسخة المخزّنة. */
   if (req.mode === 'navigate' || (req.headers.get('accept') || '').indexOf('text/html') >= 0) {
     e.respondWith(fetch(req).then(function (r) { return cachePut(req, r); }).catch(function () {
-      return caches.match(req).then(function (r) { return r || caches.match('index.html'); });
+      return caches.match(req, { ignoreSearch: true }).then(function (r) {
+        return r || caches.match('index.html', { ignoreSearch: true });
+      });
     }));
     return;
   }
   /* الملفات: نعرض المخزّن فورًا ونحدّثه في الخلفية. */
-  e.respondWith(caches.match(req).then(function (hit) {
+  /* الصفحات بتطلب الملفات بأسئلة نسخة (?v=...)، والمخزَّن بالمسار المجرد،
+     فبنقبل المطابقة بتجاهل سؤال النسخة، وإلا الأوفلاين بيرجع صفحة فاضية. */
+  e.respondWith(caches.match(req, { ignoreSearch: true }).then(function (hit) {
     var net = fetch(req).then(function (r) { return cachePut(req, r); }).catch(function () { return hit; });
     return hit || net;
   }));
