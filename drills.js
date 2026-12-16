@@ -459,14 +459,18 @@
 
   var largeQuestion = false;
   var questionSizeEnabled = document.body.hasAttribute('data-question-size');
+  var closeActiveFocus = null;
 
-  function questionSizeButton() {
+  function questionSizeButton(examMode) {
     if (!questionSizeEnabled) { return ''; }
-    return '<button type="button" class="question-size" id="question-size" aria-controls="question-text" aria-pressed="'
-      + String(largeQuestion) + '">تكبير السؤال</button>';
+    if (examMode) {
+      return '<button type="button" class="question-size" id="question-size" aria-controls="question-text" aria-pressed="'
+        + String(largeQuestion) + '">تكبير نص السؤال</button>';
+    }
+    return '<button type="button" class="question-size" id="question-size" aria-haspopup="dialog" aria-controls="question-focus">تكبير السؤال</button>';
   }
 
-  function hookQuestionSize() {
+  function hookExamQuestionSize() {
     var button = document.getElementById('question-size');
     if (!button) { return; }
     var grid = root.querySelector('.qgrid');
@@ -478,7 +482,76 @@
     button.addEventListener('click', function () { largeQuestion = !largeQuestion; apply(); });
   }
 
-  function renderQ() {
+  function ensureConfirm(cw, active) {
+    if (!cw) { return null; }
+    var b = cw.querySelector('#confirm');
+    if (!b) {
+      b = document.createElement('button');
+      b.className = 'next';
+      b.type = 'button';
+      b.id = 'confirm';
+      b.textContent = 'تأكيد';
+      b.addEventListener('click', onConfirm);
+      cw.appendChild(b);
+    }
+    b.disabled = !active;
+    return b;
+  }
+
+  function hookQuestionFocus(stepTxt, reopen) {
+    var button = document.getElementById('question-size');
+    if (!button) { return; }
+    var grid = root.querySelector('.qgrid');
+    var anchor = document.createComment('focus grid position');
+    grid.parentNode.insertBefore(anchor, grid);
+    var dialog = document.createElement('dialog');
+    dialog.id = 'question-focus';
+    dialog.className = 'question-focus';
+    dialog.setAttribute('aria-labelledby', 'question-focus-title');
+    dialog.innerHTML = '<div class="focus-shell"><header class="focus-head"><div><h2 id="question-focus-title">شاشة التركيز</h2>'
+      + '<p class="focus-step"></p></div><button type="button" class="question-size focus-close" autofocus>العودة إلى التدريب</button></header>'
+      + '<div class="focus-content"></div></div>';
+    dialog.querySelector('.focus-step').textContent = stepTxt;
+    root.appendChild(dialog);
+    var exit = dialog.querySelector('.focus-close');
+    var content = dialog.querySelector('.focus-content');
+    var frame = null;
+    var oldSideScroll = 0;
+    try { frame = window.frameElement; } catch (e) { /* standalone or cross-origin */ }
+
+    function close(restore) {
+      if (closeActiveFocus !== close) { return; }
+      closeActiveFocus = null;
+      if (dialog.open && typeof dialog.close === 'function') { dialog.close(); }
+      else { dialog.removeAttribute('open'); }
+      anchor.parentNode.insertBefore(grid, anchor.nextSibling);
+      if (frame) { frame.classList.remove('frame-focus'); }
+      document.body.classList.remove('focus-active');
+      var pending = grid.querySelector('#confirm:disabled');
+      if (pending) { pending.remove(); }
+      grid.querySelector('.qside').scrollTop = oldSideScroll;
+      if (restore) { button.focus({preventScroll:true}); }
+    }
+    function open() {
+      if (closeActiveFocus) { return; }
+      oldSideScroll = grid.querySelector('.qside').scrollTop;
+      content.appendChild(grid);
+      if (!grid.querySelector('.opt[disabled]')) {
+        ensureConfirm(grid.querySelector('#confirmwrap'), dr.picked !== undefined && dr.picked !== null);
+      }
+      if (frame) { frame.classList.add('frame-focus'); }
+      document.body.classList.add('focus-active');
+      closeActiveFocus = close;
+      if (typeof dialog.showModal === 'function') { dialog.showModal(); }
+      else { dialog.setAttribute('open', ''); exit.focus(); }
+    }
+    exit.addEventListener('click', function () { close(true); });
+    dialog.addEventListener('cancel', function (e) { e.preventDefault(); close(true); });
+    button.addEventListener('click', open);
+    if (reopen) { open(); }
+  }
+
+  function renderQ(reopenFocus) {
     var u = UNITS[dr.unit];
     var item = dr.queue[dr.qi];
     var ord = [];
@@ -496,7 +569,7 @@
       + (EN ? scopeLabel() : shortName(scopeLabel(), 34)) + '</bdi> · </span>' + stepTxt + '</span></div>'
       + '<div class="bar qbar"><i style="width:' + Math.round((dr.qi + 1) / dr.queue.length * 100) + '%"></i></div>';
     h += '<div class="qgrid' + (EN ? ' en' : '') + '">';
-    h += '<div class="qstem">' + questionSizeButton();
+    h += '<div class="qstem">' + questionSizeButton(false);
     if (D.kind === 'term') {
       h += '<div class="term" id="question-text">' + item.q + '</div>';
       h += '<div class="ask">ما معنى هذه الكلمة؟</div>';
@@ -522,9 +595,9 @@
       if (UNITS[dr.unit].lessons.length <= 1 || view !== 'drill') { return renderUnits(); }
       renderUnit();
     });
-    hookQuestionSize();
+    hookQuestionFocus(stepTxt, reopenFocus);
     var cardEl = root.querySelector('.card');
-    if (cardEl && cardEl.scrollIntoView) {
+    if (!reopenFocus && cardEl && cardEl.scrollIntoView) {
       try { cardEl.scrollIntoView({ block: 'start' }); } catch (e) { window.scrollTo(0, 0); }
     }
     var opts = root.querySelectorAll('.opt');
@@ -543,15 +616,10 @@
       opts[i].setAttribute('aria-pressed', on ? 'true' : 'false');
     }
     var cw = document.getElementById('confirmwrap');
-    if (cw && !cw.firstChild) {
-      var b = document.createElement('button');
-      b.className = 'next';
-      b.type = 'button';
-      b.id = 'confirm';
-      b.textContent = 'تأكيد';
-      b.addEventListener('click', onConfirm);
-      cw.appendChild(b);
-      b.focus();
+    if (cw) {
+      var firstSelection = !cw.firstElementChild;
+      var b = ensureConfirm(cw, true);
+      if (firstSelection && !closeActiveFocus) { b.focus(); }
     }
   }
 
@@ -611,15 +679,16 @@
   }
 
   function next() {
+    var wasFocused = !!closeActiveFocus;
+    if (wasFocused) { closeActiveFocus(false); }
     if (dr.qi === dr.queue.length - 1) {
       return dr.mode === 'miss' ? renderDoneMiss() : renderDone();
     }
     dr.qi++;
     dr.picked = null;
-    renderQ();
+    renderQ(wasFocused);
   }
 
-  /* ---------- نهاية المجموعة ---------- */
   function renderDone() {
     view = 'done';
     var u = UNITS[dr.unit];
@@ -838,7 +907,7 @@
       + ' من ' + arNum(exam.total) + '</span></div>';
     h += '<div class="bar qbar"><i style="width:' + Math.round((exam.qi + 1) / exam.total * 100) + '%"></i></div>';
     h += '<div class="qgrid' + (EN ? ' en' : '') + '">';
-    h += '<div class="qstem">' + questionSizeButton() + '<div class="qtext' + (EN ? ' ci' : '') + '" id="question-text" dir="' + CDIR + '">'
+    h += '<div class="qstem">' + questionSizeButton(true) + '<div class="qtext' + (EN ? ' ci' : '') + '" id="question-text" dir="' + CDIR + '">'
       + (EN ? tx(item.q) : isoText(item.q)) + '</div></div>';
     h += '<div class="qside"><div class="opts" id="opts">';
     for (var i = 0; i < ord.length; i++) {
@@ -847,7 +916,7 @@
     }
     h += '</div></div></div></div>';
     root.innerHTML = h;
-    hookQuestionSize();
+    hookExamQuestionSize();
     var cardEl = root.querySelector('.card');
     if (cardEl && cardEl.scrollIntoView) {
       try { cardEl.scrollIntoView({ block: 'start' }); } catch (e) { window.scrollTo(0, 0); }
