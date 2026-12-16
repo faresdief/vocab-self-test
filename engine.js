@@ -152,6 +152,9 @@
     return { id: parts[0], sub: parts[1] || '' };
   }
 
+  /* سطر الإعداد في آخر الصفحة، هادي في الركن. */
+  var CREDIT = '<span class="credit">إعداد: فارس محمود</span>';
+
   function header(right, sub) {
     return '<header><div class="brand"><b>' + right + '</b><span>' + sub + '</span></div>'
       + '<span class="pills">'
@@ -247,7 +250,7 @@
     var chg = document.getElementById('chgsubj');
     if (chg) { chg.addEventListener('click', function () { choosing = true; render(); }); }
 
-    foot.innerHTML = '<p>الأسئلة بتتضاف مادة مادة من كتب الوزارة. المادة اللي عليها «لسه مش جاهز» لسه ملهاش أسئلة، ومفيش فيها درجات ولا تقدم.</p>';
+    foot.innerHTML = '<p>الأسئلة بتتضاف مادة مادة من كتب الوزارة. المادة اللي عليها «لسه مش جاهز» لسه ملهاش أسئلة، ومفيش فيها درجات ولا تقدم.</p>' + CREDIT;
     document.title = T.name + ' · منصة غرب القاهرة';
   }
 
@@ -283,7 +286,7 @@
         location.hash = '#' + s.id + '/' + id;
       });
     }
-    foot.innerHTML = '<p>الإيطالي والإسباني متاح منهم الجزء الأول بس، لأن الجزء الثاني مش موجود في مصدر الوزارة. الألماني مش متاح خالص لأن كتابه من غير طبقة نص.</p>';
+    foot.innerHTML = '<p>الإيطالي والإسباني متاح منهم الجزء الأول بس، لأن الجزء الثاني مش موجود في مصدر الوزارة. الألماني مش متاح خالص لأن كتابه من غير طبقة نص.</p>' + CREDIT;
     document.title = s.name + ' · ' + T.name;
   }
 
@@ -294,7 +297,7 @@
       + '<a href="#' + s.id + '/pick">تغيير اللغة</a></div>';
     h += '<iframe class="frame" src="' + l.href + '" title="' + s.name + ' · ' + l.name + '"></iframe>';
     root.innerHTML = h;
-    foot.innerHTML = '<p>' + LANG_GAP + '</p>';
+    foot.innerHTML = '<p>' + LANG_GAP + '</p>' + CREDIT;
     document.title = s.name + ' · ' + l.name + ' · ' + T.name;
   }
 
@@ -339,7 +342,7 @@
         + '<a class="cta" href="#subjects">رجوع للمواد</a></div>';
     }
     root.innerHTML = h;
-    foot.innerHTML = '';
+    foot.innerHTML = CREDIT;
     document.title = s.name + ' · ' + T.name;
   }
 

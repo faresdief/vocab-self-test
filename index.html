@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="engine.css?v=b10">
+<link rel="stylesheet" href="engine.css?v=b11">
 </head>
 <body>
 <div class="wrap">
@@ -202,7 +202,8 @@
     var backmed = document.getElementById('backmed');
     if(backmed){ backmed.addEventListener('click', function(){ step='pair'; render(); }); }
 
-    foot.innerHTML = '<p>الأسئلة بتتضاف مادة مادة من كتب الوزارة.</p>';
+    foot.innerHTML = '<p>الأسئلة بتتضاف مادة مادة من كتب الوزارة.</p>'
+      + '<span class="credit">إعداد: فارس محمود</span>';
   }
 
   function onPart(e){

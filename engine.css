@@ -218,6 +218,12 @@ a.row:active{background:#f4f6fd;border-color:var(--track);transform:scale(.995)}
 .foot{padding:2px 4px 4px}
 .foot p{margin:0;color:var(--dim);font-size:.875rem;line-height:1.75}
 .foot a{color:#3f4fb8;font-weight:800}
+/* سطر الإعداد: صغير وهادي في الركن، مش بيتنافس مع أي حاجة */
+.foot .credit{
+  display:block;margin-top:8px;
+  font-size:.75rem;font-weight:600;line-height:1.6;letter-spacing:.2px;
+  color:#667089;text-align:left;direction:rtl;unicode-bidi:isolate;
+}
 
 button:focus-visible,a:focus-visible{outline:3px solid var(--track);outline-offset:3px;border-radius:14px}
 
@@ -286,4 +292,5 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--track);outline-offs
   .bar{background:rgba(255,255,255,.12)}
   .bar>i{background:linear-gradient(90deg,#7b88f0,#4a5bd0)}
   .foot{color:var(--dim)}
+  .foot .credit{color:#8891a6}
 }
