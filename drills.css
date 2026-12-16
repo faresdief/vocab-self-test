@@ -109,6 +109,18 @@ p.lead{margin:0;color:var(--dim);font-size:.9375rem;line-height:1.6}
 .missed .mm{font-size:.9375rem;color:#55607a;direction:rtl;text-align:right}
 
 button:focus-visible,a:focus-visible{outline:3px solid #4a5bd0;outline-offset:3px}
+
+/* ---------- حركة خفيفة: CSS بس، transform و opacity، من غير أي مكتبة ---------- */
+@keyframes bacPop{from{opacity:.6;transform:scale(.985)}to{opacity:1;transform:none}}
+@keyframes bacUp{from{opacity:0;transform:translate3d(0,8px,0)}to{opacity:1;transform:none}}
+@keyframes bacBar2{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.opt.right,.opt.wrong{animation:bacPop .18s ease-out both}
+.fb,.why,.panel{animation:bacUp .2s ease-out both}
+.unit{animation:bacUp .2s ease-out both}
+.unit:nth-child(2){animation-delay:.04s}
+.unit:nth-child(3){animation-delay:.08s}
+.unit:nth-child(4){animation-delay:.12s}
+.qbar>i,.unit .bar>i{transform-origin:right center;animation:bacBar2 .24s ease-out both}
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
 @media (max-width:400px){
   body{padding:10px 10px 18px}

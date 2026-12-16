@@ -223,3 +223,19 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--track);outline-offs
   .tgrid .opt{padding:14px 12px;min-height:146px}
   .brand b{font-size:1.25rem}
 }
+
+/* ---------- حركة خفيفة: CSS بس، transform و opacity، من غير أي مكتبة ---------- */
+@keyframes bacRise{from{opacity:0;transform:translate3d(0,10px,0)}to{opacity:1;transform:none}}
+@keyframes bacPill{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+@keyframes bacBar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+/* الكارت اللي بيدخل مع تغيير الخطوة، والكروت بعده بفرق ٤٠ مللي */
+.card{animation:bacRise .22s ease-out both}
+.tgrid .opt,.list .opt,.list .row{animation:bacRise .22s ease-out both}
+.tgrid .opt:nth-child(2),.list .opt:nth-child(2),.list .row:nth-child(2){animation-delay:.04s}
+.tgrid .opt:nth-child(3),.list .opt:nth-child(3),.list .row:nth-child(3){animation-delay:.08s}
+.tgrid .opt:nth-child(4),.list .opt:nth-child(4),.list .row:nth-child(4){animation-delay:.12s}
+.chip.pick{animation:bacPill .18s ease-out both}
+.bar>i{transform-origin:right center;animation:bacBar .24s ease-out both}
+@media (prefers-reduced-motion: reduce){
+  .card,.tgrid .opt,.list .opt,.list .row,.chip.pick,.bar>i{animation:none!important}
+}
