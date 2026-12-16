@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#f5f7fb">
 <meta name="build" content="BAC-DRILLS-BUILD-2026-12-16-07">
 <title>البرمجة والذكاء الاصطناعي · تدريبات</title>
-<!-- BAC-DRILLS-BUILD-2026-12-16-07 · prog -->
+<!-- BAC-DRILLS-BUILD-2026-12-16-07 · prog · ar+en -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -14,7 +14,21 @@
 </head>
 <body>
 <div class="wrap" id="root"></div>
-<script src="prog-data.js"></script>
+<script>
+(function(){
+  var ar = 'prog-data.js', en = 'prog-en-data.js', f = ar;
+  try{
+    var q = /[?&]med=([a-z]+)/.exec(location.search);
+    var m = q ? q[1] : null;
+    if(!m){
+      var p = JSON.parse(localStorage.getItem('bac-profile-v1') || 'null');
+      m = p && p.med;
+    }
+    if(m === 'en'){ f = en; }
+  }catch(e){}
+  document.write('<scr' + 'ipt src="' + f + '"><\/scr' + 'ipt>');
+})();
+</script>
 <script src="drills.js?v=b2"></script>
 </body>
 </html>

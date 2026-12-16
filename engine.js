@@ -33,6 +33,9 @@
     fl2:    { ready: true, lang: true }
   };
 
+  /* المواد اللي ليها نسخة إنجليزية جاهزة من كتاب الوزارة (نفس قائمة index.html). */
+  var EN_READY = { chem: 1, prog: 1 };
+
   /* اللغات المتاحة للغة الأجنبية الثانية، وكل واحدة ليها تدريباتها لوحدها. */
   var LANGS = [
     { id: 'fr', name: 'الفرنساوي', href: 'french.html',  note: '' },
@@ -71,6 +74,11 @@
       }
     }
     return null;
+  }
+  /* لغة الأسئلة: ar أو en. الواجهة عربي في الحالتين، المحتوى بس هو اللي بيتغيّر. */
+  function med() {
+    var p = load();
+    return p.med === 'en' ? 'en' : 'ar';
   }
   function chosenId() {
     var p = load();
@@ -154,7 +162,7 @@
     var sub = '<span class="sm">الأسئلة لسه بتتضاف</span>';
     if (s.id === 'fl1') {
       var b = engBest();
-      sub = '<span class="sm latin">Key Vocabulary · 169 words</span>'
+      sub = '<span class="sm">اختبار المفردات · ' + arNum(169) + ' كلمة</span>'
         + '<span class="sm">تدريبات على المنهج · وحدة وحدة</span>'
         + '<span class="sm">' + (b ? 'أحسن نتيجة في الشامل: ' + arNum(b.best) + ' من ' + arNum(b.total) : 'لسه مابدأتش الشامل') + '</span>';
     } else if (s.id === 'ar') {
@@ -166,7 +174,8 @@
         : 'تدريبات على المنهج · اختار لغتك (فرنساوي · إيطالي · إسباني · صيني)') + '</span>';
     } else if (s.id === 'hist' || s.id === 'chem' || s.id === 'prog' || s.id === 'phys' || s.id === 'math'
       || s.id === 'acc' || s.id === 'bizadm' || s.id === 'psy') {
-      sub = '<span class="sm">تدريبات على المنهج · وحدة وحدة</span>';
+      var enOn = (med() === 'en' && EN_READY[s.id]);
+      sub = '<span class="sm">تدريبات على المنهج · وحدة وحدة' + (enOn ? ' · إنجليزي' : '') + '</span>';
     }
     var ic = ICON[s.id] || { g: '\u2022', c: '#4a5bd0' };
     var lbl = (s.id === 'fl1' || s.id === 'fl2') ? ' dir="ltr"' : '';
@@ -303,7 +312,10 @@
     }
 
     if (s.ready && cur) {
-      h += '<iframe class="frame" src="' + cur.href + '" title="' + s.name + '"></iframe>';
+      /* لو المادة ليها نسخة إنجليزية والمختار لغات، بنقول للصفحة تفتح النسخة الإنجليزية. */
+      var src = cur.href;
+      if (EN_READY[s.id] && med() === 'en') { src += '?med=en'; }
+      h += '<iframe class="frame" src="' + src + '" title="' + s.name + '"></iframe>';
     } else {
       h += '<div class="card"><h1>المادة دي لسه مش جاهزة</h1>'
         + '<p class="lead">مفيش أسئلة ولا درجات ولا تقدم للمادة دي لحد دلوقتي. أول ما الأسئلة تتحضّر من كتاب الوزارة هتظهر هنا، في نفس الصفحة.</p>'
@@ -331,6 +343,8 @@
     get subj() { return chosenId(); },
     get lang() { var l = chosenLang(); return l ? l.id : null; },
     langs: LANGS,
+    enReady: EN_READY,
+    get med() { return med(); },
     get profile() { return load(); },
     get view() { return route() ? 'subject' : 'subjects'; }
   };
