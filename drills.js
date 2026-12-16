@@ -427,6 +427,16 @@
     var rest = unansweredIn(items);
     if (!rest.length) { return view === 'unit' ? renderUnit() : renderUnits(); }
     var size = chunkSize(items.length);
+    if (!lesson) {
+      /* التدريب الشامل على الوحدة: زي الامتحان — مفيش تصحيح لكل سؤال، والنتيجة في الآخر.
+         من غير وقت: الوقت مكانه في وضع الامتحان. */
+      var qq = shuffle(rest.slice(0, size));
+      exam = { kind: 'unit', unit: ui, title: stripPartPrefix(u.name), queue: qq, qi: 0,
+               answers: [], total: qq.length, timed: false };
+      view = 'exam';
+      renderExamQ();
+      return;
+    }
     dr = { unit: ui, lesson: lesson, items: items, size: size, queue: rest.slice(0, size), qi: 0, hit: 0, missed: [], picked: null };
     view = 'drill';
     renderQ();
@@ -764,8 +774,8 @@
 
   function startExam(pool, title) {
     var q = shuffle(pool.slice()).slice(0, Math.min(pool.length, EXAM_N));
-    exam = { title: title, queue: q, qi: 0, answers: [],
-             total: q.length, endsAt: Date.now() + q.length * EXAM_MIN * 60000 };
+    exam = { kind: 'exam', title: title, queue: q, qi: 0, answers: [],
+             total: q.length, timed: true, endsAt: Date.now() + q.length * EXAM_MIN * 60000 };
     view = 'exam';
     renderExamQ();
     stopTimer();
@@ -785,12 +795,16 @@
     var item = exam.queue[exam.qi], ord = [];
     for (var z = 0; z < item.o.length; z++) { ord.push(z); }
     shuffle(ord);
-    var left = Math.max(0, Math.round((exam.endsAt - Date.now()) / 1000));
+    var left = exam.timed ? Math.max(0, Math.round((exam.endsAt - Date.now()) / 1000)) : 0;
     var h = '<div class="card">';
-    h += '<div class="qhead"><button class="back" type="button" id="quit">إنهاء الامتحان</button>'
-      + '<span class="clock' + (left <= 60 ? ' low' : '') + '" id="clock" role="timer" aria-label="الوقت الباقي">'
-      + clockText(left) + '</span></div>';
-    h += '<div class="qhead"><span class="step">امتحان · السؤال ' + arNum(exam.qi + 1)
+    h += '<div class="qhead"><button class="back" type="button" id="quit">'
+      + (exam.kind === 'unit' ? 'إنهاء التدريب' : 'إنهاء الامتحان') + '</button>'
+      + (exam.timed
+        ? '<span class="clock' + (left <= 60 ? ' low' : '') + '" id="clock" role="timer" aria-label="الوقت الباقي">'
+          + clockText(left) + '</span>'
+        : '<span class="clock2">' + (exam.kind === 'unit' ? 'تدريب شامل' : '') + '</span>') + '</div>';
+    h += '<div class="qhead"><span class="step">'
+      + (exam.kind === 'unit' ? 'السؤال ' : 'امتحان · السؤال ') + arNum(exam.qi + 1)
       + ' من ' + arNum(exam.total) + '</span></div>';
     h += '<div class="bar qbar"><i style="width:' + Math.round((exam.qi + 1) / exam.total * 100) + '%"></i></div>';
     h += '<div class="qgrid' + (EN ? ' en' : '') + '">';
@@ -839,7 +853,9 @@
 
   function renderExamResult(e2, hit, wrong, skipped, why) {
     var pct = e2.total ? Math.round(hit / e2.total * 100) : 0;
-    var h = '<div class="band"><span class="kick">' + D.subject + ' · امتحان</span>'
+    var unitRun = (e2.kind === 'unit');
+    var h = '<div class="band"><span class="kick">' + D.subject + ' · '
+      + (unitRun ? (EN ? e2.title : isoText(e2.title)) : 'امتحان') + '</span>'
       + '<div class="verdict">' + arNum(hit) + ' من ' + arNum(e2.total) + '</div>'
       + '<p>' + arNum(pct) + '٪ صحيحة'
       + (skipped ? ' · ' + arNum(skipped) + ' سؤال لم تُجب عنه' : '')
@@ -859,13 +875,23 @@
       h += '<div class="fb ok">لا توجد أخطاء. أجبت عن جميع الأسئلة إجابة صحيحة.</div>';
     }
     h += '<div class="list" style="margin-top:14px">';
+    if (unitRun) {
+      var uu = UNITS[e2.unit], left = unansweredIn(uu.items).length;
+      if (left) {
+        h += '<button class="next" type="button" id="nextbatch">المجموعة التالية · '
+          + arNum(Math.min(left, chunkSize(uu.items.length))) + ' سؤال</button>';
+      }
+    }
     if (wrong.length) {
-      h += '<button class="next" type="button" id="tomiss">راجع أخطائي · ' + arNum(wrong.length) + ' سؤال</button>';
+      h += '<button class="next' + (unitRun ? ' ghost' : '') + '" type="button" id="tomiss">راجع أخطائي · '
+        + arNum(wrong.length) + ' سؤال</button>';
     }
     h += '<button class="next ghost" type="button" id="backunits">رجوع للوحدات</button></div></div>';
     root.innerHTML = h;
     var tm = document.getElementById('tomiss');
     if (tm) { tm.addEventListener('click', renderMistakes); }
+    var nb = document.getElementById('nextbatch');
+    if (nb) { nb.addEventListener('click', function () { startDrill(e2.unit, null); }); }
     document.getElementById('backunits').addEventListener('click', renderUnits);
   }
 
@@ -887,7 +913,7 @@
     get queue() { return dr ? dr.queue : []; },
     get qi() { return dr ? dr.qi : 0; },
     get hit() { return dr ? dr.hit : 0; },
-    get item() { return dr ? dr.queue[dr.qi] : null; },
+    get item() { return dr ? dr.queue[dr.qi] : (exam ? exam.queue[exam.qi] : null); },
     get missed() { return dr ? dr.missed : []; },
     openUnit: function (i) { openUnit(i); },
     start: function (i) { startDrill(i, null); },
