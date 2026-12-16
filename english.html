@@ -7,9 +7,6 @@
 <meta name="build" content="VOCAB-SELFTEST-BUILD-2026-12-16-H7">
 <title>امتحانات المفردات · Key Vocabulary</title>
 <!-- VOCAB-SELFTEST-BUILD-2026-12-16-H7 -->
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root{
     --bg:#0d1117;
@@ -370,6 +367,10 @@ footer{color:#6b7488}
 .srcline b{font-size:1.3rem;font-weight:800;color:#111a3a;font-variant-numeric:tabular-nums;padding:0 2px}
 </style>
 
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="fonts.css?v=1">
+<link rel="icon" href="favicon-32.png">
 </head>
 <body>
 <div class="wrap">
@@ -2392,5 +2393,6 @@ function renderResult(){
 
 renderHome();
 </script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(function(){});});}</script>
 </body>
 </html>

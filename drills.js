@@ -4,13 +4,53 @@
 (function () {
   "use strict";
 
-  var BUILD = 'BAC-DRILLS-BUILD-2026-12-16-21';
+  var BUILD = 'BAC-DRILLS-BUILD-2026-12-17-1';
   var KEY = 'bac-drill-v1';
   var PROF = 'bac-profile-v1';
   var PART = 30;
 
   var D = window.DRILL;
-  if (!D || !D.items || !D.items.length) { return; }
+  if (!D) { return; }
+  if (!D.items) { D.items = []; }
+
+  /* ---------- تحميل الوحدات على مراحل ----------
+     الصفحة بتحمّل وحدة واحدة الأول (الوحدة الأولى)، والباقي بيوصل في الخلفية
+     ملف لكل وحدة، فالصفحة بتفتح بسرعة والبيانات كلها بتكتمل بعد لحظات. */
+  var PENDING = (window.__DEFER || []).slice();
+  var BOOTED = false;
+  function refreshAfterPush() {
+    UNITS = buildUnits(secItems(secKey));
+    PARTS_DEF = partDefs();
+    HAS_PARTS = !!PARTS_DEF;
+    if (view === 'units') { renderUnits(); }
+    else if (view === 'parts') { renderParts(); }
+  }
+  window.__PUSH = function (arr) {
+    if (!arr || !arr.length) { return; }
+    for (var i = 0; i < arr.length; i++) { D.items.push(arr[i]); }
+    if (BOOTED) { refreshAfterPush(); }
+  };
+  function loadDeferred() {
+    if (!PENDING.length) { return; }
+    var left = PENDING.length;
+    function done() {
+      left--;
+      if (left > 0) { return; }
+      PENDING = [];
+      refreshAfterPush();
+    }
+    for (var i = 0; i < PENDING.length; i++) {
+      var sc = document.createElement('script');
+      sc.src = PENDING[i];
+      sc.async = true;
+      sc.onload = done;
+      sc.onerror = done;
+      document.head.appendChild(sc);
+    }
+  }
+  function pendingNote() {
+    return PENDING.length ? '<p class="pending">جارٍ تحميل باقي الوحدات…</p>' : '';
+  }
 
   /* أجزاء الكتاب — مأخوذة من فهرس كتاب الوزارة لكل مادة (الجزء الأول / الجزء الثاني).
      from/to = ترتيب الوحدة أو الفصل في الكتاب، من الصفر.
@@ -410,7 +450,7 @@
     var h = '<div class="band"><span class="kick">مادة</span><h1>' + D.subject + '</h1>'
       + '<p>المنهج مقسوم إلى جزأين كالكتاب. اختر الجزء، ثم الوحدة، ثم الدرس.</p></div>'
       + (D.note ? '<div class="card"><p class="note">' + D.note + '</p></div>' : '');
-    h += secRow();
+    h += secRow() + pendingNote();
     h += '<div class="list">';
     for (var i = 0; i < PARTS_DEF.length; i++) {
       var p = PARTS_DEF[i];
@@ -473,7 +513,7 @@
         + '<p>تدريبات على المنهج. اختر وحدة لدراسة دروسها، وفي آخرها تدريب شامل عليها.</p></div>';
     }
     if (D.note) { h += '<div class="card"><p class="note">' + D.note + '</p></div>'; }
-    h += secRow();
+    h += secRow() + pendingNote();
     h += '<div class="list">';
     /* أداتين على طول في أول القايمة: أخطائي، وامتحان بالوقت */
     var mc = missItems().length;
@@ -1151,6 +1191,8 @@
 
   /* الترم متسجل من أول مرة → على الوحدات على طول. مش متسجل (لينك مباشر) → خطوة الجزء. */
   if (HAS_PARTS && partIdx < 0) { renderParts(); } else { renderUnits(); }
+  BOOTED = true;
+  loadDeferred();
 
   window.__DRILL = {
     build: BUILD,

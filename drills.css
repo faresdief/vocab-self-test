@@ -334,3 +334,6 @@ html[data-mode="dark"] .secrow button.on{color:#141a2c;background:var(--accent)}
 
 /* الكلمة المسطّرة في سؤال النحو */
 .qtext u.ul,.term u.ul{text-decoration:underline;text-decoration-thickness:.12em;text-underline-offset:.18em}
+
+/* سطر انتظار تحميل بقية الوحدات */
+.pending{margin:0 0 .7rem;font-size:.82rem;font-weight:700;color:var(--dim)}
