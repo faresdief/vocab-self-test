@@ -6,7 +6,7 @@
   "use strict";
 
   var KEY = 'bac-profile-v1';
-  var BUILD = 'BAC-ENGINE-BUILD-2026-12-16-11';
+  var BUILD = 'BAC-ENGINE-BUILD-2026-12-16-12';
 
   /* المواد الأساسية في كل المسارات — مصدر واحد. */
   var CORE = [
@@ -34,7 +34,7 @@
   };
 
   /* المواد اللي ليها نسخة إنجليزية جاهزة من كتاب الوزارة (نفس قائمة index.html). */
-  var EN_READY = { chem: 1, prog: 1, phys: 1 };
+  var EN_READY = { chem: 1, prog: 1, phys: 1, math: 1 };
 
   /* اللغات المتاحة للغة الأجنبية الثانية، وكل واحدة ليها تدريباتها لوحدها. */
   var LANGS = [
