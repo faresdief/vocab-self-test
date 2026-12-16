@@ -308,7 +308,7 @@ p.mini a{color:#a9b4ff}
 /* شاشات أكبر: المحتوى ياخد عرض أوسع، والإطار يبقى أعرض عشان صفحة السؤال
    تقدر تعرض السؤال والاختيارات في عمودين. */
 @media (min-width:820px){
-  .wrap{max-width:1000px}
+  .wrap{max-width:1160px}
   .frame{min-height:680px}
 }
-@media (min-width:1200px){ .wrap{max-width:1080px} }
+@media (min-width:1200px){ .wrap{max-width:1200px} }
