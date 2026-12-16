@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b1220">
-<meta name="build" content="VOCAB-SELFTEST-BUILD-2026-12-16-H6">
+<meta name="build" content="VOCAB-SELFTEST-BUILD-2026-12-16-H7">
 <title>امتحانات المفردات · Key Vocabulary</title>
-<!-- VOCAB-SELFTEST-BUILD-2026-12-16-H6 -->
+<!-- VOCAB-SELFTEST-BUILD-2026-12-16-H7 -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -2058,6 +2058,38 @@ function commonEnd(a,b){
   while(i < n && a.charAt(a.length-1-i) === b.charAt(b.length-1-i)){ i++; }
   return i;
 }
+/* meanings that can be argued correct for each other: never two of these in one question */
+var SAME_MEANING_GROUPS = [
+  ["الطب النفسي", "علم النفس", "العلاج بالكلام", "العلاج الدوائي", "أخصائي نفسي", "الإرشاد النفسي"],
+  ["لفظ متحفّظ / كلمة احترازية", "لفظ متحفّظ", "كلمة احترازية", "سؤال احترازي"],
+  ["كلمة قاطعة - لفظ بات", "كلمة قاطعة", "لفظ بات"],
+  ["حدّ - قاعدة", "حدّ زمني فقط"],
+  ["تقييمي", "لغة تقييمية", "كلمة تقييمية", "تقييم", "تقديري"],
+  ["مرونة", "مرونة - قدرة على التعافي", "قدرة على التعافي"],
+  ["موضع التحكم - مركز التحكم", "مركز التحكم"],
+  ["محايد", "لغة محايدة"],
+  ["سؤال بلاغي", "لغة بلاغية"],
+  ["مُقلق", "مُرعب - مُقلق", "مُسبِّب للقلق"],
+  ["بشكل ملحوظ", "مدهش / ملحوظ"],
+  ["يخفف من - يحد من", "يُقَلِّل - يُخفض"],
+  ["ميسور التكلفة - في المتناول", "في متناول الجميع"],
+  ["موجه - مستهدف", "يستهدف"],
+  ["متحيّز - غير محايد", "تحيّز", "لغة متحيّزة", "متحيّز"],
+  ["أداة تقوية", "أداة تقوية (تستخدم لتقوية المعنى)"]
+];
+var SAME_MEANING = (function(){
+  var map = {}, i, g, k;
+  for(i=0;i<SAME_MEANING_GROUPS.length;i++){
+    g = SAME_MEANING_GROUPS[i];
+    for(k=0;k<g.length;k++){ map[normSearch(g[k])] = i; }
+  }
+  return map;
+})();
+function sameMeaning(x, y){
+  if(!x || !y){ return false; }
+  var gx = SAME_MEANING[x], gy = SAME_MEANING[y];
+  return (gx !== undefined && gx === gy);
+}
 function arRootKey(tok){
   var t = tok;
   t = t.replace(/^(\u0648\u0627\u0644|\u0628\u0627\u0644|\u0643\u0627\u0644|\u0641\u0627\u0644|\u0644\u0644|\u0627\u0644)/, '');
@@ -2078,6 +2110,7 @@ function arRoots(x){
 function tooClose(x,y){
   if(!x || !y){ return false; }
   if(x === y){ return true; }
+  if(sameMeaning(x, y)){ return true; }
   var shortLen = Math.min(x.length, y.length);
   if(shortLen >= 3 && (x.indexOf(y) === 0 || y.indexOf(x) === 0)){ return true; }
   var lim = shortLen <= 4 ? 1 : 2;
