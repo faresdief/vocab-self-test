@@ -256,7 +256,7 @@
     stopTimer();
     view = 'parts';
     var h = '<div class="band"><span class="kick">مادة</span><h1>' + D.subject + '</h1>'
-      + '<p>المنهج مقسوم جزئين زي الكتاب. اختار الجزء، وبعدها الوحدة، وبعدها الدرس.</p></div>'
+      + '<p>المنهج مقسوم إلى جزأين كالكتاب. اختر الجزء، ثم الوحدة، ثم الدرس.</p></div>'
       + (D.note ? '<div class="card"><p class="note">' + D.note + '</p></div>' : '');
     h += '<div class="list">';
     for (var i = 0; i < PARTS_DEF.length; i++) {
@@ -274,7 +274,7 @@
         + '<span class="pc' + (rest === 0 ? ' full' : '') + '">' + arNum(pct) + '٪</span></span></span>'
         + '<span class="bar"><i style="width:' + pct + '%"></i></span>'
         + '<span class="sub">' + arNum(us.length) + ' وحدة · '
-        + (rest === 0 ? 'خلصت أسئلة الجزء' : 'فاضل ' + arNum(rest) + ' سؤال') + '</span>'
+        + (rest === 0 ? 'أُتمّت أسئلة الجزء' : 'متبقٍ ' + arNum(rest) + ' سؤال') + '</span>'
         + '<span class="sub2">' + names.join(' · ') + '</span>'
         + '</button>';
     }
@@ -295,7 +295,7 @@
   function termRow() {
     if (!HAS_PARTS || partIdx < 0) { return ''; }
     return '<div class="qhead"><button class="back" type="button" id="chgterm">تغيير الترم</button>'
-      + '<span class="step">الترم ' + (partIdx === 0 ? 'الأول' : 'التاني')
+      + '<span class="step">الترم ' + (partIdx === 0 ? 'الأول' : 'الثاني')
       + ' · ' + PARTS_DEF[partIdx].n + '</span></div>';
   }
 
@@ -308,11 +308,11 @@
     if (HAS_PARTS && partIdx >= 0) {
       h += '<div class="band"><span class="kick">' + D.subject + '</span>'
         + '<h1>' + PARTS_DEF[partIdx].n + '</h1>'
-        + '<p>الوحدات اللي في الجزء ده. اختار وحدة تذاكر دروسها، وفي آخرها تدريب شامل عليها.</p></div>'
+        + '<p>الوحدات في هذا الجزء. اختر وحدة لدراسة دروسها، وفي آخرها تدريب شامل عليها.</p></div>'
         + termRow();
     } else {
       h += '<div class="band"><span class="kick">مادة</span><h1>' + D.subject + '</h1>'
-        + '<p>تدريبات على المنهج. اختار وحدة تذاكر دروسها، وفي آخرها تدريب شامل عليها.</p></div>';
+        + '<p>تدريبات على المنهج. اختر وحدة لدراسة دروسها، وفي آخرها تدريب شامل عليها.</p></div>';
     }
     if (D.note) { h += '<div class="card"><p class="note">' + D.note + '</p></div>'; }
     h += '<div class="list">';
@@ -322,20 +322,20 @@
       + '<span class="top"><span class="ttl">أخطائي</span>'
       + '<span class="cnt"><b>' + arNum(mc) + '</b> سؤال</span></span>'
       + '<span class="sub">' + (mc
-        ? 'الأسئلة اللي غلطت فيها · اللي غلطت فيه أكتر بييجي الأول'
-        : 'مفيش أخطاء لحد دلوقتي · أي سؤال تغلط فيه هيتجمع هنا') + '</span>'
+        ? 'الأسئلة التي أخطأت فيها · الأكثر خطأً يأتي أولًا'
+        : 'لا توجد أخطاء حتى الآن · أي سؤال تخطئ فيه يُسجَّل هنا') + '</span>'
       + '</button>';
     h += '<button class="unit tool exam" type="button" id="openexam">'
       + '<span class="top"><span class="ttl">امتحان بالوقت</span>'
       + '<span class="cnt"><b>' + arNum(EXAM_N) + '</b> سؤال</span></span>'
-      + '<span class="sub">على وحدة أو على الترم كله · دقيقة لكل سؤال · من غير تصحيح وإنت بتحل</span>'
+      + '<span class="sub">على وحدة أو على الترم كاملًا · دقيقة لكل سؤال · دون تصحيح أثناء الحل</span>'
       + '</button>';
     for (var i = 0; i < us.length; i++) {
       var u = us[i], d = answeredIn(u.items), total = u.items.length, rest = total - d;
       var pct = total ? Math.round(d / total * 100) : 0;
       var nLessons = u.lessons.length;
       var sub = (nLessons > 1 ? arNum(nLessons) + ' دروس · ' : '')
-        + (rest === 0 ? 'خلصت أسئلة الوحدة' : 'فاضل ' + arNum(rest) + ' سؤال');
+        + (rest === 0 ? 'أُتمّت أسئلة الوحدة' : 'متبقٍ ' + arNum(rest) + ' سؤال');
       h += '<button class="unit" type="button" data-unit="' + unitIndexIn(us, u) + '">'
         + '<span class="top"><span class="ttl' + (EN ? ' ci' : '') + '" dir="' + CDIR + '">'
         + (EN ? stripPartPrefix(u.name) : isoText(stripPartPrefix(u.name))) + '</span>'
@@ -386,7 +386,7 @@
       + (HAS_PARTS && partIdx >= 0 ? ' · ' + PARTS_DEF[partIdx].n : '') + '</span>'
       + '<h1' + (EN ? ' class="ci" dir="ltr" style="text-align:left"' : '') + '>'
       + (EN ? stripPartPrefix(u.name) : isoText(stripPartPrefix(u.name))) + '</h1>'
-      + '<p>' + arNum(u.lessons.length) + ' دروس · اتحل ' + arNum(d) + ' من ' + arNum(total) + ' سؤال</p></div>';
+      + '<p>' + arNum(u.lessons.length) + ' دروس · تم حل ' + arNum(d) + ' من ' + arNum(total) + ' سؤال</p></div>';
     h += backRow('الوحدات', 'tounits');
     h += '<div class="list">';
     for (var i = 0; i < u.lessons.length; i++) {
@@ -398,7 +398,7 @@
         + (EN ? lessonLabel(l.name) : isoText(lessonLabel(l.name))) + '</span>'
         + '<span class="cnt"><b>' + arNum(ld) + '</b> من ' + arNum(lt) + '</span></span>'
         + '<span class="bar"><i style="width:' + lpct + '%"></i></span>'
-        + '<span class="sub">' + (lrest === 0 ? 'خلصت أسئلة الدرس' : 'فاضل ' + arNum(lrest) + ' سؤال') + '</span>'
+        + '<span class="sub">' + (lrest === 0 ? 'أُتمّت أسئلة الدرس' : 'متبقٍ ' + arNum(lrest) + ' سؤال') + '</span>'
         + '</button>';
     }
     h += '<button class="unit allq" type="button" id="unitall">'
@@ -406,7 +406,7 @@
       + '<span class="cnt"><b>' + arNum(d) + '</b> من ' + arNum(total)
       + '<span class="pc' + (rest === 0 ? ' full' : '') + '">' + arNum(pct) + '٪</span></span></span>'
       + '<span class="bar"><i style="width:' + pct + '%"></i></span>'
-      + '<span class="sub">' + (rest === 0 ? 'خلصت أسئلة الوحدة كلها' : 'أسئلة الوحدة كلها مع بعض · فاضل ' + arNum(rest)) + '</span>'
+      + '<span class="sub">' + (rest === 0 ? 'أُتمّت أسئلة الوحدة كلها' : 'أسئلة الوحدة كلها معًا · متبقٍ ' + arNum(rest)) + '</span>'
       + '</button>';
     h += '</div>';
     root.innerHTML = h;
@@ -436,7 +436,7 @@
     if (!dr) { return ''; }
     if (dr.mode === 'miss') { return 'أخطائي'; }
     if (dr.mode === 'exam') { return dr.title; }
-    return dr.lesson ? lessonLabel(dr.lesson.name) : 'شامل على الوحدة';
+    return dr.lesson ? lessonLabel(dr.lesson.name) : 'تدريب شامل على الوحدة';
   }
 
   function renderQ() {
@@ -449,29 +449,34 @@
     var chunks = chunkCount(dr.items.length);
     var cno = Math.floor(answeredIn(dr.items) / dr.size) + 1;
     var stepTxt = (chunks > 1 ? 'المجموعة ' + arNum(cno) + ' · ' : '')
-      + 'سؤال ' + arNum(dr.qi + 1) + ' من ' + arNum(dr.queue.length);
+      + 'السؤال ' + arNum(dr.qi + 1) + ' من ' + arNum(dr.queue.length);
 
     var h = '<div class="card">';
     h += '<div class="qhead"><button class="back" type="button" id="quit">رجوع</button>'
       + '<span class="step"><span class="uname"><bdi' + (EN ? ' class="ci" dir="ltr"' : '') + '>'
       + (EN ? scopeLabel() : shortName(scopeLabel(), 34)) + '</bdi> · </span>' + stepTxt + '</span></div>'
       + '<div class="bar qbar"><i style="width:' + Math.round((dr.qi + 1) / dr.queue.length * 100) + '%"></i></div>';
+    h += '<div class="qgrid' + (EN ? ' en' : '') + '">';
+    h += '<div class="qstem">';
     if (D.kind === 'term') {
       h += '<div class="term">' + item.q + '</div>';
-      h += '<div class="ask">إيه معنى الكلمة دي؟</div>';
+      h += '<div class="ask">ما معنى هذه الكلمة؟</div>';
     } else {
       h += '<div class="qtext' + (EN ? ' ci' : '') + '" dir="' + CDIR + '">' + (EN ? tx(item.q) : isoText(item.q)) + '</div>';
     }
     if (item.p) {
-      h += '<div class="ref">مرجع: ' + (item.ps ? item.ps + '، ص ' : 'ص ')
+      h += '<div class="ref">المرجع: ' + (item.ps ? item.ps + '، ص ' : 'ص ')
         + '<bdi class="ci" dir="ltr">' + arNum(item.p) + '</bdi></div>';
     }
+    h += '</div>';
+    h += '<div class="qside">';
     h += '<div id="whywrap"></div>';
     h += '<div class="opts" id="opts">';
     for (var i = 0; i < ord.length; i++) {
       h += '<button class="opt' + (EN ? ' ci' : '') + '" dir="' + CDIR + '" type="button" aria-pressed="false" data-i="' + ord[i] + '">' + (EN ? tx(item.o[ord[i]]) : isoText(item.o[ord[i]])) + '</button>';
     }
-    h += '</div><div id="confirmwrap"></div><div id="fb"></div></div>';
+    h += '</div><div id="confirmwrap"></div><div id="fb"></div>';
+    h += '</div></div></div>';
     root.innerHTML = h;
     document.getElementById('quit').addEventListener('click', function () {
       if (dr.mode === 'miss') { return renderMistakes(); }
@@ -503,7 +508,7 @@
       b.className = 'next';
       b.type = 'button';
       b.id = 'confirm';
-      b.textContent = 'كمل';
+      b.textContent = 'تأكيد';
       b.addEventListener('click', onConfirm);
       cw.appendChild(b);
       b.focus();
@@ -539,16 +544,16 @@
     /* a long answer is already sitting in green above: don't print it again in red */
     var cLong = String(item.c || '').length > 40;
     var fbHtml = EN
-      ? '<div class="fb fbrow ' + (ok ? 'ok' : 'no') + '"><span>' + (ok ? 'صح' : (cLong ? 'غلط' : 'غلط · الصح:')) + '</span>'
+      ? '<div class="fb fbrow ' + (ok ? 'ok' : 'no') + '"><span>' + (ok ? 'صحيح' : (cLong ? 'خطأ' : 'خطأ · الصحيح:')) + '</span>'
         + ((ok || cLong) ? '' : '<span class="ci" dir="ltr">' + tx(item.c) + '</span>') + '</div>'
-      : '<div class="fb ' + (ok ? 'ok' : 'no') + '">' + (ok ? 'صح' : (cLong ? 'غلط' : 'غلط · الصح: ' + isoText(item.c))) + '</div>';
+      : '<div class="fb ' + (ok ? 'ok' : 'no') + '">' + (ok ? 'صحيح' : (cLong ? 'خطأ' : 'خطأ · الصحيح: ' + isoText(item.c))) + '</div>';
     fb.innerHTML = fbHtml
-      + '<button class="next" type="button" id="nx">' + (last ? 'خلصت الجزء' : 'اللي بعده') + '</button>';
+      + '<button class="next" type="button" id="nx">' + (last ? 'انتهت المجموعة' : 'التالي') + '</button>';
     if (!ok && item.e) {
       document.getElementById('whywrap').innerHTML =
         '<div class="whywrap"><button class="why" type="button" id="why" aria-expanded="false">شرح السؤال</button></div>'
         + '<div class="panel" id="panel" hidden><div class="ph"><b>شرح مبسط</b>'
-        + '<button class="x" type="button" id="px" aria-label="اقفل الشرح">×</button></div>'
+        + '<button class="x" type="button" id="px" aria-label="إغلاق الشرح">×</button></div>'
         + '<p' + (EN ? ' class="ci" dir="ltr"' : '') + '>' + (EN ? tx(item.e) : isoText(item.e)) + '</p></div>';
       document.getElementById('why').addEventListener('click', function () {
         var pn = document.getElementById('panel');
@@ -580,15 +585,14 @@
     var u = UNITS[dr.unit];
     var rest = unansweredIn(dr.items);
     var perfect = (dr.missed.length === 0);
-    var h = '<div class="band" dir="ltr" style="text-align:left">'
-      + '<span class="kick">' + u.name + '</span>'
-      + '<div class="verdict">' + (perfect ? 'Perfect run!' : 'Part done!') + '</div>'
+    var h = '<div class="band"><span class="kick">' + u.name + '</span>'
+      + '<div class="verdict">' + (perfect ? 'أداء كامل' : 'انتهت المجموعة') + '</div>'
       + '<p>' + (perfect
-      ? 'You answered all ' + dr.queue.length + ' questions right.'
-      : 'You got ' + dr.hit + ' of ' + dr.queue.length + ' right.') + '</p></div>';
-    h += '<div class="card" dir="ltr" style="text-align:left">';
+        ? 'أجبت عن جميع الأسئلة إجابة صحيحة: ' + arNum(dr.queue.length) + '.'
+        : 'أجبت إجابة صحيحة عن ' + arNum(dr.hit) + ' من ' + arNum(dr.queue.length) + '.') + '</p></div>';
+    h += '<div class="card">';
     if (!perfect) {
-      h += '<div class="missed"><div class="mtitle">What you got wrong</div><ul>';
+      h += '<div class="missed"><div class="mtitle">الأسئلة التي أخطأت فيها</div><ul>';
       for (var i = 0; i < dr.missed.length; i++) {
         h += '<li><span class="mw">' + dr.missed[i].t + '</span><span class="mm">' + dr.missed[i].c + '</span></li>';
       }
@@ -596,12 +600,13 @@
     }
     h += '<div style="margin-top:14px" class="list">';
     if (rest.length) {
-      h += '<button class="next" type="button" id="again">Next part · ' + Math.min(rest.length, dr.size) + ' questions</button>';
+      h += '<button class="next" type="button" id="again">المجموعة التالية · '
+        + arNum(Math.min(rest.length, dr.size)) + ' سؤال</button>';
     } else {
       h += '<div class="fb ok" style="text-align:center">'
-        + (dr.lesson ? 'Lesson complete · ' : 'Unit complete · ') + dr.items.length + ' questions</div>';
+        + (dr.lesson ? 'أُتمّ الدرس · ' : 'أُتمّت الوحدة · ') + arNum(dr.items.length) + ' سؤال</div>';
     }
-    h += '<button class="next ghost" type="button" id="back">Back</button>';
+    h += '<button class="next ghost" type="button" id="back">رجوع</button>';
     h += '</div></div>';
     root.innerHTML = h;
     var again = document.getElementById('again');
@@ -628,24 +633,24 @@
     var list = missItems(), m = missMap();
     var h = '<div class="band"><span class="kick">' + D.subject + '</span><h1>أخطائي</h1>'
       + '<p>' + (list.length
-        ? arNum(list.length) + ' سؤال غلط فيهم. السؤال بيفضل هنا لحد ما تجاوبه صح، واللي غلطت فيه أكتر بييجي الأول.'
-        : 'مفيش أخطاء لحد دلوقتي. أي سؤال تغلط فيه بيتسجل هنا لوحده، وتقدر ترجع له في أي وقت.') + '</p></div>';
+        ? arNum(list.length) + ' سؤال أخطأت فيه. يبقى السؤال هنا حتى تجيب عنه إجابة صحيحة، والأكثر خطأً يأتي أولًا.'
+        : 'لا توجد أخطاء حتى الآن. أي سؤال تخطئ فيه يُسجَّل هنا، ويمكنك الرجوع إليه في أي وقت.') + '</p></div>';
     h += backRow('الوحدات', 'tounits');
     if (list.length) {
       h += '<div class="list"><button class="next" type="button" id="dodrill">'
-        + 'درّب على أخطائي · ' + arNum(Math.min(list.length, PART)) + ' سؤال</button></div>';
-      h += '<div class="card"><div class="missed"><div class="mtitle">الأسئلة اللي غلطت فيها</div><ul>';
+        + 'تدرّب على أخطائي · ' + arNum(Math.min(list.length, PART)) + ' سؤال</button></div>';
+      h += '<div class="card"><div class="missed"><div class="mtitle">الأسئلة التي أخطأت فيها</div><ul>';
       for (var i = 0; i < list.length && i < 30; i++) {
         var it = list[i], meta = metaOf(it.id) || {};
         var n = (m[it.id] || {}).n || 1;
         h += '<li><span class="mw' + (EN ? ' ci' : '') + '"' + (EN ? ' dir="ltr" style="text-align:left"' : '') + '>'
           + (EN ? it.q : isoText(it.q)) + '</span>'
           + '<span class="mm">' + (EN ? shortName(meta.u || '', 26) : isoText(shortName(meta.u || '', 26)))
-          + ' · غلطت ' + arNum(n) + (n === 1 ? ' مرة' : ' مرات') + '</span></li>';
+          + ' · أخطأت ' + arNum(n) + (n === 1 ? ' مرة' : ' مرات') + '</span></li>';
       }
       h += '</ul></div></div>';
       if (list.length > 30) {
-        h += '<div class="card"><p class="lead">وفيه ' + arNum(list.length - 30) + ' سؤال كمان، كلهم داخلين في التدريب.</p></div>';
+        h += '<div class="card"><p class="lead">وهناك ' + arNum(list.length - 30) + ' سؤال آخر، جميعها داخل التدريب.</p></div>';
       }
     }
     root.innerHTML = h;
@@ -669,15 +674,15 @@
     view = 'done';
     var left = missItems().length, perfect = (dr.missed.length === 0);
     var h = '<div class="band"><span class="kick">أخطائي</span>'
-      + '<div class="verdict">' + (perfect ? 'ظبطتهم كلهم' : 'خلصت المجموعة') + '</div>'
+      + '<div class="verdict">' + (perfect ? 'أتقنتها كلها' : 'انتهت المجموعة') + '</div>'
       + '<p>' + (perfect
-        ? 'جبت ' + arNum(dr.queue.length) + ' من ' + arNum(dr.queue.length) + ' صح.'
-        : 'جبت ' + arNum(dr.hit) + ' من ' + arNum(dr.queue.length) + ' صح.') + '</p></div>';
+        ? 'أجبت عن جميع الأسئلة إجابة صحيحة: ' + arNum(dr.queue.length) + '.'
+        : 'أجبت إجابة صحيحة عن ' + arNum(dr.hit) + ' من ' + arNum(dr.queue.length) + '.') + '</p></div>';
     h += '<div class="card"><p class="lead">'
-      + (left ? 'فاضل ' + arNum(left) + ' سؤال في أخطائي.' : 'أخطائي فضيت. أي سؤال تغلط فيه هيتسجل تاني.')
+      + (left ? 'متبقٍ ' + arNum(left) + ' سؤال في أخطائي.' : 'لا توجد أسئلة في أخطائي. أي سؤال تخطئ فيه سيُسجَّل من جديد.')
       + '</p><div class="list" style="margin-top:14px">';
     if (left) {
-      h += '<button class="next" type="button" id="moremiss">كمّل على أخطائي · '
+      h += '<button class="next" type="button" id="moremiss">أكمل على أخطائي · '
         + arNum(Math.min(left, PART)) + ' سؤال</button>';
     }
     h += '<button class="next ghost" type="button" id="backmiss">رجوع لأخطائي</button>'
@@ -718,8 +723,8 @@
     var us = unitsOfPart(partIdx), all = [];
     for (var i = 0; i < us.length; i++) { all = all.concat(us[i].items); }
     var h = '<div class="band"><span class="kick">' + D.subject + '</span><h1>امتحان بالوقت</h1>'
-      + '<p>اختار الوحدة أو الترم كله. الامتحان ' + arNum(EXAM_N) + ' سؤال (أو كل أسئلة الوحدة لو أقل)، '
-      + 'ودقيقة لكل سؤال، ومفيش تصحيح وإنت بتحل. النتيجة واللي غلطت فيه في الآخر.</p></div>';
+      + '<p>اختر الوحدة أو الترم كاملًا. الامتحان ' + arNum(EXAM_N) + ' سؤال (أو كل أسئلة الوحدة إن كانت أقل)، '
+      + 'ودقيقة لكل سؤال، دون تصحيح أثناء الحل. النتيجة والأسئلة التي أخطأت فيها في النهاية.</p></div>';
     h += backRow('الوحدات', 'tounits');
     h += '<div class="list">';
     h += examCard('الترم كله', arNum(us.length) + ' وحدات', all.length, 'all');
@@ -742,14 +747,14 @@
     view = 'examready';
     var sc = scopePool(key);
     var n = Math.min(sc.items.length, EXAM_N), mins = n * EXAM_MIN;
-    var h = '<div class="band"><span class="kick">' + D.subject + '</span><h1>جاهز للامتحان؟</h1>'
+    var h = '<div class="band"><span class="kick">' + D.subject + '</span><h1>هل أنت جاهز للامتحان؟</h1>'
       + '<p>الامتحان على ' + (EN ? sc.title : isoText(sc.title)) + '.</p></div>';
     h += backRow('رجوع', 'back');
-    h += '<div class="card"><div class="missed"><div class="mtitle">قبل ما تبدأ</div><ul>'
+    h += '<div class="card"><div class="missed"><div class="mtitle">قبل البدء</div><ul>'
       + '<li><span class="mw">عدد الأسئلة</span><span class="mm">' + arNum(n) + ' سؤال</span></li>'
       + '<li><span class="mw">الوقت</span><span class="mm">' + arNum(mins) + ' دقيقة · دقيقة لكل سؤال</span></li>'
-      + '<li><span class="mw">التصحيح</span><span class="mm">مفيش وإنت بتحل</span></li>'
-      + '<li><span class="mw">اللي تغلط فيه</span><span class="mm">بيدخل «أخطائي» لوحده</span></li>'
+      + '<li><span class="mw">التصحيح</span><span class="mm">لا يوجد أثناء الحل</span></li>'
+      + '<li><span class="mw">الأسئلة التي تخطئ فيها</span><span class="mm">تُضاف إلى «أخطائي» تلقائيًا</span></li>'
       + '</ul></div>'
       + '<button class="next" type="button" id="go" style="margin-top:14px">ابدأ الامتحان</button></div>';
     root.innerHTML = h;
@@ -785,17 +790,18 @@
     h += '<div class="qhead"><button class="back" type="button" id="quit">إنهاء الامتحان</button>'
       + '<span class="clock' + (left <= 60 ? ' low' : '') + '" id="clock" role="timer" aria-label="الوقت الباقي">'
       + clockText(left) + '</span></div>';
-    h += '<div class="qhead"><span class="step">امتحان · سؤال ' + arNum(exam.qi + 1)
+    h += '<div class="qhead"><span class="step">امتحان · السؤال ' + arNum(exam.qi + 1)
       + ' من ' + arNum(exam.total) + '</span></div>';
     h += '<div class="bar qbar"><i style="width:' + Math.round((exam.qi + 1) / exam.total * 100) + '%"></i></div>';
-    h += '<div class="qtext' + (EN ? ' ci' : '') + '" dir="' + CDIR + '">'
-      + (EN ? tx(item.q) : isoText(item.q)) + '</div>';
-    h += '<div class="opts" id="opts">';
+    h += '<div class="qgrid' + (EN ? ' en' : '') + '">';
+    h += '<div class="qstem"><div class="qtext' + (EN ? ' ci' : '') + '" dir="' + CDIR + '">'
+      + (EN ? tx(item.q) : isoText(item.q)) + '</div></div>';
+    h += '<div class="qside"><div class="opts" id="opts">';
     for (var i = 0; i < ord.length; i++) {
       h += '<button class="opt' + (EN ? ' ci' : '') + '" dir="' + CDIR + '" type="button" data-i="' + ord[i] + '">'
         + (EN ? tx(item.o[ord[i]]) : isoText(item.o[ord[i]])) + '</button>';
     }
-    h += '</div></div>';
+    h += '</div></div></div></div>';
     root.innerHTML = h;
     var cardEl = root.querySelector('.card');
     if (cardEl && cardEl.scrollIntoView) {
@@ -835,22 +841,22 @@
     var pct = e2.total ? Math.round(hit / e2.total * 100) : 0;
     var h = '<div class="band"><span class="kick">' + D.subject + ' · امتحان</span>'
       + '<div class="verdict">' + arNum(hit) + ' من ' + arNum(e2.total) + '</div>'
-      + '<p>' + arNum(pct) + '٪ صح'
-      + (skipped ? ' · ' + arNum(skipped) + ' سؤال ماجاوبتش عليه' : '')
-      + (why === 'time' ? ' · الوقت خلص' : '') + '</p></div>';
+      + '<p>' + arNum(pct) + '٪ صحيحة'
+      + (skipped ? ' · ' + arNum(skipped) + ' سؤال لم تُجب عنه' : '')
+      + (why === 'time' ? ' · انتهى الوقت' : '') + '</p></div>';
     h += '<div class="card">';
     if (wrong.length) {
-      h += '<div class="missed"><div class="mtitle">اللي غلطت فيه</div><ul>';
+      h += '<div class="missed"><div class="mtitle">الأسئلة التي أخطأت فيها</div><ul>';
       for (var i = 0; i < wrong.length; i++) {
         h += '<li><span class="mw' + (EN ? ' ci' : '') + '"' + (EN ? ' dir="ltr" style="text-align:left"' : '') + '>'
           + (EN ? wrong[i].q : isoText(wrong[i].q)) + '</span>'
-          + '<span class="mm' + (EN ? ' ci' : '') + '"' + (EN ? ' dir="ltr"' : '') + '>الصح: '
+          + '<span class="mm' + (EN ? ' ci' : '') + '"' + (EN ? ' dir="ltr"' : '') + '>الصحيح: '
           + (EN ? wrong[i].c : isoText(wrong[i].c)) + '</span></li>';
       }
       h += '</ul></div>'
-        + '<p class="lead" style="margin-top:10px">الأسئلة دي اتضافت في «أخطائي».</p>';
+        + '<p class="lead" style="margin-top:10px">أُضيفت هذه الأسئلة إلى «أخطائي».</p>';
     } else {
-      h += '<div class="fb ok">مفيش غلط. جبت كل الأسئلة صح.</div>';
+      h += '<div class="fb ok">لا توجد أخطاء. أجبت عن جميع الأسئلة إجابة صحيحة.</div>';
     }
     h += '<div class="list" style="margin-top:14px">';
     if (wrong.length) {
