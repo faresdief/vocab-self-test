@@ -678,6 +678,46 @@
     return '<button type="button" class="question-size" id="question-size" aria-haspopup="dialog" aria-controls="question-focus">تكبير السؤال</button>';
   }
 
+
+  /* ===== قراءة السؤال بالصوت العربي من الجهاز ===== */
+  function arabicVoice() {
+    if (!('speechSynthesis' in window)) { return null; }
+    var vs = window.speechSynthesis.getVoices() || [];
+    for (var i = 0; i < vs.length; i++) {
+      if (/^ar([-_]|$)/i.test(vs[i].lang || '')) { return vs[i]; }
+    }
+    return null;
+  }
+  function sayButton() {
+    return '<button type="button" class="sayq" id="sayq" aria-label="قراءة السؤال بصوت عالٍ" hidden>'
+      + '<span aria-hidden="true">🔊</span> اقرأ السؤال</button>';
+  }
+  function ttsText(item) {
+    var parts = [String(item.q || '')];
+    if (item.ul) { parts.push('المطلوب إعراب كلمة ' + item.ul); }
+    if (item.o && item.o.length) { parts.push('الخيارات: ' + item.o.join('، ')); }
+    return parts.join('. ');
+  }
+  function hookSay(item) {
+    var b = document.getElementById('sayq');
+    if (!b) { return; }
+    function refresh() { b.hidden = !arabicVoice(); }
+    refresh();
+    b.addEventListener('click', function () {
+      try {
+        var v = arabicVoice();
+        if (!v) { b.hidden = true; return; }
+        window.speechSynthesis.cancel();
+        var u = new SpeechSynthesisUtterance(ttsText(item));
+        u.voice = v; u.lang = v.lang; u.rate = 0.95;
+        window.speechSynthesis.speak(u);
+      } catch (e) { b.hidden = true; }
+    });
+    if ('speechSynthesis' in window && window.speechSynthesis.addEventListener) {
+      window.speechSynthesis.addEventListener('voiceschanged', refresh);
+    }
+  }
+
   function hookExamQuestionSize() {
     var button = document.getElementById('question-size');
     if (!button) { return; }
@@ -777,7 +817,7 @@
       + (EN ? scopeLabel() : shortName(scopeLabel(), 34)) + '</bdi> · </span>' + stepTxt + '</span></div>'
       + '<div class="bar qbar"><i style="width:' + Math.round((dr.qi + 1) / dr.queue.length * 100) + '%"></i></div>';
     h += '<div class="qgrid' + (EN ? ' en' : '') + '">';
-    h += '<div class="qstem">' + questionSizeButton(false) + srcLine(item);
+    h += '<div class="qstem">' + questionSizeButton(false) + sayButton() + srcLine(item);
     if (D.kind === 'term') {
       h += '<div class="term" id="question-text">' + qHtml(item) + '</div>';
       h += '<div class="ask">ما معنى هذه الكلمة؟</div>';
@@ -798,6 +838,7 @@
     h += '</div><div id="confirmwrap"></div><div id="fb"></div>';
     h += '</div></div></div>';
     root.innerHTML = h;
+    hookSay(item);
     document.getElementById('quit').addEventListener('click', function () {
       if (dr.mode === 'miss') { return renderMistakes(); }
       if (UNITS[dr.unit].lessons.length <= 1 || view !== 'drill') { return renderUnits(); }
@@ -1158,7 +1199,7 @@
       + ' من ' + arNum(exam.total) + '</span></div>';
     h += '<div class="bar qbar"><i style="width:' + Math.round((exam.qi + 1) / exam.total * 100) + '%"></i></div>';
     h += '<div class="qgrid' + (EN ? ' en' : '') + '">';
-    h += '<div class="qstem">' + questionSizeButton(true) + srcLine(item) + '<div class="qtext' + (EN ? ' ci' : '') + '" id="question-text" dir="' + CDIR + '">'
+    h += '<div class="qstem">' + questionSizeButton(true) + sayButton() + srcLine(item) + '<div class="qtext' + (EN ? ' ci' : '') + '" id="question-text" dir="' + CDIR + '">'
       + qHtml(item) + '</div></div>';
     h += '<div class="qside"><div class="opts" id="opts">';
     for (var i = 0; i < ord.length; i++) {
@@ -1168,6 +1209,7 @@
     h += '</div></div></div></div>';
     root.innerHTML = h;
     hookExamQuestionSize();
+    hookSay(item);
     var cardEl = root.querySelector('.card');
     if (cardEl && cardEl.scrollIntoView) {
       try { cardEl.scrollIntoView({ block: 'start' }); } catch (e) { window.scrollTo(0, 0); }
