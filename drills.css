@@ -341,3 +341,20 @@ html[data-mode="dark"] .secrow button.on{color:#141a2c;background:var(--accent)}
 /* فشل تحميل بقية الوحدات */
 .pending.bad{color:var(--badtxt);background:var(--badbg);border-radius:12px;padding:.55rem .8rem}
 .pending.bad .back{margin-inline-start:.5rem}
+
+/* ===== «مش فاهم؟» الشرح خطوة بخطوة ===== */
+.why.deep{margin-top:8px}
+.dreq{margin:0 0 10px;font-weight:600;color:inherit}
+.dsteps{margin:0 0 12px;padding-inline-start:22px}
+.dsteps li{margin:0 0 8px;line-height:1.8}
+.drule{margin:0 0 12px;padding:10px 12px;border-radius:10px;background:rgba(74,91,208,.07);border:1px solid rgba(74,91,208,.18)}
+.drule b,.dwrong b{display:block;margin-bottom:6px;font-size:.95em;opacity:.85}
+.drule p{margin:0;line-height:1.85}
+.dwrong{margin:0 0 12px}
+.dwrong ul{margin:0;padding-inline-start:18px;list-style:disc}
+.dwrong li{margin:0 0 8px;line-height:1.75}
+.dwrong .dopt{display:block;font-weight:600;margin-bottom:2px}
+.dwrong .dwhy{display:block;opacity:.85}
+.dtip{margin:0;padding:10px 12px;border-radius:10px;background:rgba(15,122,79,.08);border:1px solid rgba(15,122,79,.2);line-height:1.8}
+html[data-mode="dark"] .drule{background:rgba(120,140,255,.12);border-color:rgba(120,140,255,.3)}
+html[data-mode="dark"] .dtip{background:rgba(60,180,130,.14);border-color:rgba(60,180,130,.3)}
