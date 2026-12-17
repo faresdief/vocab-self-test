@@ -293,13 +293,9 @@
    على طول من غير ما يعمل تحديث يدوي أو يمسح الكاش. */
 (function () {
   if (!('serviceWorker' in navigator)) { return; }
-  var had = !!navigator.serviceWorker.controller;
-  var done = false;
-  navigator.serviceWorker.addEventListener('controllerchange', function () {
-    if (!had || done) { return; }
-    done = true;
-    location.reload();
-  });
+  /* لا إعادة تحميل تلقائية: لو النسخة الجديدة خدت السيطرة، الصفحة بتفضل زي ما هي
+     والزائر بيشوف آخر نسخة في زيارته الجاية. إعادة التحميل الذاتية كانت بتخلي
+     الصفحة تفضل تعيد تحميل نفسها على بعض الأجهزة. */
   window.addEventListener('load', function () {
     navigator.serviceWorker.register('sw.js?v=12', { scope: './', updateViaCache: 'none' })
       .then(function (reg) { try { reg.update(); } catch (e) {} })
