@@ -10,7 +10,18 @@
   var PART = 30;
 
   var D = window.DRILL;
-  if (!D) { return; }
+  if (!D) {
+    /* المادة اتفتحت قبل كده على الجهاز ده؟ لو لأ، ملف بياناتها مش في الكاش،
+       وساعتها الصفحة كانت بتفضل فاضية. بنقولها للطالب ونعرض زرار يعيد المحاولة. */
+    var r0 = document.getElementById('root');
+    if (r0) {
+      r0.innerHTML = '<div class="card"><p>هذه المادة تحتاج زيارة واحدة مع اتصال بالإنترنت، وبعدها تعمل بدون اتصال.</p>'
+        + '<button class="next" type="button" id="retry-load">إعادة المحاولة</button></div>';
+      var b0 = document.getElementById('retry-load');
+      if (b0) { b0.addEventListener('click', function () { location.reload(); }); }
+    }
+    return;
+  }
   if (!D.items) { D.items = []; }
 
   /* ---------- تحميل الوحدات على مراحل ----------
