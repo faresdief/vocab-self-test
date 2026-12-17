@@ -945,12 +945,12 @@
         document.getElementById('why').focus();
       });
     }
-    /* «مش فاهم؟» — شرح أعمق خطوة بخطوة، يظهر دائمًا إن كان للدرس شرح عميق متاح. */
+    /* «لم أفهم؟» — شرح أعمق خطوة بخطوة، يظهر دائمًا إن كان للدرس شرح عميق متاح. */
     var dp = (window.DEEP && window.DEEP[item.id]) || null;
     if (dp) {
       var ww = document.getElementById('whywrap');
       ww.insertAdjacentHTML('beforeend',
-        '<div class="whywrap"><button class="why deep" type="button" id="whydeep" aria-expanded="false">مش فاهم؟ شرح خطوة بخطوة</button></div>'
+        '<div class="whywrap"><button class="why deep" type="button" id="whydeep" aria-expanded="false">لم أفهم؟ شرح خطوة بخطوة</button></div>'
         + '<div class="panel" id="deeppanel" hidden><div class="ph"><b>خطوة بخطوة</b>'
         + '<button class="x" type="button" id="dpx" aria-label="إغلاق الشرح">×</button></div>'
         + deepHtml(dp) + '</div>');
