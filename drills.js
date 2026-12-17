@@ -1140,7 +1140,8 @@
       + '<div class="verdict">' + (perfect ? 'أداء كامل' : 'انتهت المجموعة') + '</div>'
       + '<p>' + doneLine(counts) + '</p></div>';
     h += '<div class="card">';
-    if (!perfect) {
+    /* قائمة الأخطاء بتظهر بس لو فيه أخطاء فعلًا؛ التخطي مش خطأ. */
+    if (dr.missed.length) {
       h += '<div class="missed"><div class="mtitle">الأسئلة التي أخطأت فيها</div><ul>';
       for (var i = 0; i < dr.missed.length; i++) {
         h += '<li><span class="mw">' + dr.missed[i].t + '</span><span class="mm">' + dr.missed[i].c + '</span></li>';
