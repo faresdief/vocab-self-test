@@ -358,3 +358,12 @@ html[data-mode="dark"] .secrow button.on{color:#141a2c;background:var(--accent)}
 .dtip{margin:0;padding:10px 12px;border-radius:10px;background:rgba(15,122,79,.08);border:1px solid rgba(15,122,79,.2);line-height:1.8}
 html[data-mode="dark"] .drule{background:rgba(120,140,255,.12);border-color:rgba(120,140,255,.3)}
 html[data-mode="dark"] .dtip{background:rgba(60,180,130,.14);border-color:rgba(60,180,130,.3)}
+
+/* ===== زر قراءة السؤال بالصوت العربي ===== */
+.sayq{display:inline-flex;align-items:center;gap:6px;min-height:38px;margin:0 0 0 8px;padding:0 12px;
+ border-radius:999px;border:1px solid rgba(74,91,208,.35);background:rgba(74,91,208,.08);
+ color:inherit;font:inherit;font-size:.92em;cursor:pointer}
+.sayq[hidden]{display:none}
+.sayq:hover{background:rgba(74,91,208,.16)}
+.sayq:focus-visible{outline:2px solid #4a5bd0;outline-offset:2px}
+html[data-mode="dark"] .sayq{border-color:rgba(140,160,255,.45);background:rgba(120,140,255,.14)}
