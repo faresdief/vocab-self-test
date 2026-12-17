@@ -4,7 +4,7 @@
 (function () {
   "use strict";
 
-  var BUILD = 'BAC-DRILLS-BUILD-2026-12-17-3';
+  var BUILD = 'BAC-DRILLS-BUILD-2026-12-17-4';
   var KEY = 'bac-drill-v1';
   var PROF = 'bac-profile-v1';
   var PART = 30;
@@ -1117,16 +1117,28 @@
     renderQ(wasFocused);
   }
 
+  /* عدد اللي اتجاوب في المجموعة دي: الصح + الغلط. اللي عدّينا عليه بالسؤال
+     السابق/التالي ما بيتحسبش إجابة، فما ينفعش نقول إن المجموعة كاملة. */
+  function doneCounts() {
+    var answered = dr.hit + dr.missed.length;
+    return { answered: answered, skipped: Math.max(0, dr.queue.length - answered),
+             perfect: (answered === dr.queue.length && dr.missed.length === 0) };
+  }
+
+  function doneLine(c) {
+    if (c.perfect) { return 'أجبت عن جميع الأسئلة إجابة صحيحة: ' + arNum(dr.queue.length) + '.'; }
+    return 'أجبت إجابة صحيحة عن ' + arNum(dr.hit) + ' من ' + arNum(dr.queue.length) + '.'
+      + (c.skipped ? ' ولم تُجب عن ' + arNum(c.skipped) + ' سؤال.' : '');
+  }
+
   function renderDone() {
     view = 'done';
     var u = UNITS[dr.unit];
     var rest = unansweredIn(dr.items);
-    var perfect = (dr.missed.length === 0);
+    var counts = doneCounts(), perfect = counts.perfect;
     var h = '<div class="band"><span class="kick">' + u.name + '</span>'
       + '<div class="verdict">' + (perfect ? 'أداء كامل' : 'انتهت المجموعة') + '</div>'
-      + '<p>' + (perfect
-        ? 'أجبت عن جميع الأسئلة إجابة صحيحة: ' + arNum(dr.queue.length) + '.'
-        : 'أجبت إجابة صحيحة عن ' + arNum(dr.hit) + ' من ' + arNum(dr.queue.length) + '.') + '</p></div>';
+      + '<p>' + doneLine(counts) + '</p></div>';
     h += '<div class="card">';
     if (!perfect) {
       h += '<div class="missed"><div class="mtitle">الأسئلة التي أخطأت فيها</div><ul>';
@@ -1209,12 +1221,10 @@
   function renderDoneMiss() {
     stopTimer();
     view = 'done';
-    var left = missItems().length, perfect = (dr.missed.length === 0);
+    var left = missItems().length, counts = doneCounts(), perfect = counts.perfect;
     var h = '<div class="band"><span class="kick">أخطائي</span>'
       + '<div class="verdict">' + (perfect ? 'أتقنتها كلها' : 'انتهت المجموعة') + '</div>'
-      + '<p>' + (perfect
-        ? 'أجبت عن جميع الأسئلة إجابة صحيحة: ' + arNum(dr.queue.length) + '.'
-        : 'أجبت إجابة صحيحة عن ' + arNum(dr.hit) + ' من ' + arNum(dr.queue.length) + '.') + '</p></div>';
+      + '<p>' + doneLine(counts) + '</p></div>';
     h += '<div class="card"><p class="lead">'
       + (left ? 'متبقٍ ' + arNum(left) + ' سؤال في أخطائي.' : 'لا توجد أسئلة في أخطائي. أي سؤال تخطئ فيه سيُسجَّل من جديد.')
       + '</p><div class="list" style="margin-top:14px">';
