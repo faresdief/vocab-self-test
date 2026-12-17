@@ -1,6 +1,6 @@
 /* عامل الخدمة: بيخزّن هيكل التطبيق وصفحات المواد، فالتطبيق بيفتح من غير نت. */
 var PREFIX = 'gh-faresdief-vocab-self-test::';
-var V = PREFIX + 'shell-v8';
+var V = PREFIX + 'shell-v9';
 var SHELL = [
   "index.html",
   "about.html",
