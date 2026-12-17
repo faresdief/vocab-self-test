@@ -3,7 +3,7 @@
    إن الملف اتغيّر ولا لأ، والكاش هو البديل لو مفيش نت.
    الخطوط والأيقونات بس هي اللي بتتجاب من الكاش الأول لأنها ما بتتغيّرش أبدًا. */
 var PREFIX = 'gh-faresdief-vocab-self-test::';
-var V = PREFIX + 'shell-v12';
+var V = PREFIX + 'shell-v13';
 var SHELL = [
   "index.html",
   "about.html",
@@ -37,27 +37,7 @@ var SHELL = [
   "favicon-32.png",
   "cairo-arabic-400.woff2",
   "cairo-latin-400.woff2",
-  "cairo-latin-ext-400.woff2",
-  "acc-en-u1.js",
-  "acc-u1.js",
-  "ar-u1.js",
-  "bizadm-en-u1.js",
-  "bizadm-u1.js",
-  "chem-en-u1.js",
-  "chem-u1.js",
-  "eng-u1.js",
-  "es-u1.js",
-  "fr-u1.js",
-  "hist-u1.js",
-  "it-u1.js",
-  "math-en-u1.js",
-  "math-u1.js",
-  "phys-en-u1.js",
-  "phys-u1.js",
-  "prog-en-u1.js",
-  "prog-u1.js",
-  "psy-u1.js",
-  "zh-u1.js"
+  "cairo-latin-ext-400.woff2"
 ];
 
 /* ملفات ما بتتغيّرش: صور وأيقونات وخطوط. دي بتتجاب من الكاش على طول. */
