@@ -4,7 +4,7 @@
 (function () {
   "use strict";
 
-  var BUILD = 'BAC-DRILLS-BUILD-2026-12-17-2';
+  var BUILD = 'BAC-DRILLS-BUILD-2026-12-17-3';
   var KEY = 'bac-drill-v1';
   var PROF = 'bac-profile-v1';
   var PART = 30;
@@ -17,17 +17,49 @@
      الصفحة بتحمّل وحدة واحدة الأول (الوحدة الأولى)، والباقي بيوصل في الخلفية
      ملف لكل وحدة، فالصفحة بتفتح بسرعة والبيانات كلها بتكتمل بعد لحظات. */
   var PENDING = (window.__DEFER || []).slice();
+  /* ترتيب الملفات زي ما مكتوب في __DEFER، وبنحتفظ بأسئلة أول ملف (BASE_ITEMS)
+     عشان نعيد تركيب قايمة الأسئلة بترتيب الملفات مهما كان ترتيب وصولها. */
+  var DEFER_LIST = PENDING.slice();
+  var BASE_ITEMS = D.items.slice();
+  var PUSHED = [];
   var BOOTED = false;
+  function deferIndex(src) {
+    if (!src) { return -1; }
+    var file = String(src).split('?')[0].split('/').pop();
+    for (var i = 0; i < DEFER_LIST.length; i++) {
+      if (String(DEFER_LIST[i]).split('?')[0].split('/').pop() === file) { return i; }
+    }
+    return -1;
+  }
+  function rebuildItems() {
+    var rows = PUSHED.slice();
+    rows.sort(function (a, b) {
+      var ia = a.i < 0 ? 1e6 : a.i, ib = b.i < 0 ? 1e6 : b.i;
+      return ia - ib;
+    });
+    var out = BASE_ITEMS.slice();
+    for (var k = 0; k < rows.length; k++) { out = out.concat(rows[k].a); }
+    D.items = out;
+  }
   function refreshAfterPush() {
     UNITS = buildUnits(secItems(secKey));
     PARTS_DEF = partDefs();
+    /* آخر ملف وصل: لو التقسيم مش مغطّي الوحدات كلها بالظبط، منعرضش أجزاء. */
+    if (!PENDING.length && PARTS_DEF) {
+      var n = 0;
+      for (var pi = 0; pi < PARTS_DEF.length; pi++) { n += (PARTS_DEF[pi].to - PARTS_DEF[pi].from + 1); }
+      if (n !== UNITS.length) { PARTS_DEF = null; }
+    }
     HAS_PARTS = !!PARTS_DEF;
+    if (!HAS_PARTS) { partIdx = -1; }
     if (view === 'units') { renderUnits(); }
-    else if (view === 'parts') { renderParts(); }
+    else if (view === 'parts') { if (PARTS_DEF) { renderParts(); } else { renderUnits(); } }
   }
   window.__PUSH = function (arr) {
     if (!arr || !arr.length) { return; }
-    for (var i = 0; i < arr.length; i++) { D.items.push(arr[i]); }
+    var cs = document.currentScript;
+    PUSHED.push({ i: deferIndex(cs && cs.src), a: arr });
+    rebuildItems();
     if (BOOTED) { refreshAfterPush(); }
   };
   var FAILED = false;
@@ -209,6 +241,20 @@
     return String(n).replace(/[0-9]/g, function (c) { return d.charAt(+c); });
   }
 
+  /* ترتيب الوحدات من ملف البيانات لو موجود (D.order). ده اللي بيثبّت ترتيب
+     الوحدات وتقسيمها على الجزأين، بدل ما يتحسب من ترتيب وصول الملفات. */
+  var ORDER = null;
+  if (D.order && D.order.length) {
+    ORDER = [];
+    for (var oi = 0; oi < D.order.length; oi++) { ORDER.push(String(D.order[oi]).trim()); }
+  }
+  function orderPos(name) {
+    if (!ORDER) { return -1; }
+    var s = String(name == null ? '' : name).trim();
+    for (var i = 0; i < ORDER.length; i++) { if (ORDER[i] === s) { return i; } }
+    return -1;
+  }
+
   /* الوحدات، وجوّه كل وحدة دروسها بترتيب ظهورها في الملف. */
   function buildUnits(src) {
     var order = [], map = {};
@@ -223,24 +269,51 @@
     }
     var out = [];
     for (var k = 0; k < order.length; k++) { out.push(map[order[k]]); }
+    if (ORDER) {
+      out.sort(function (a, b) {
+        var pa = orderPos(a.name), pb = orderPos(b.name);
+        return (pa < 0 ? 1e6 : pa) - (pb < 0 ? 1e6 : pb);
+      });
+    }
     return out;
   }
   var UNITS = buildUnits(D.items);
 
-  /* أجزاء المادة — بنستخدمها بس لو التقسيم بيغطي الوحدات كلها بالظبط. */
+  /* أجزاء المادة — بنستخدمها بس لو التقسيم بيغطي الوحدات كلها بالظبط.
+     لو المادة عندها تقسيم في ملف بياناتها (D.parts + D.order) بنستخدمه هو،
+     فالتقسيم بيفضل ثابت من أول فتحة مهما كان ترتيب وصول ملفات الوحدات. */
   function partDefs() {
-    var key = String(D.id).replace(/-en$/, '');
-    var p = PARTS[key];
-    if (!p || !p.length) { return null; }
-    var covered = 0;
-    var keep = [];
-    for (var i = 0; i < p.length; i++) {
-      if (p[i].from > p[i].to || p[i].from >= UNITS.length) { continue; }
-      if (p[i].to >= UNITS.length) { continue; }
-      keep.push(p[i]);
-      covered += (p[i].to - p[i].from + 1);
+    if (D.parts && D.parts.length) {
+      var out = [], covered = 0, complete = true;
+      for (var i = 0; i < D.parts.length; i++) {
+        var p = D.parts[i], from = -1, to = -1, ok = true;
+        var us = p.units || [];
+        for (var k = 0; k < us.length; k++) {
+          var pos = orderPos(us[k]);
+          if (pos < 0) { ok = false; break; }
+          if (from < 0 || pos < from) { from = pos; }
+          if (pos > to) { to = pos; }
+        }
+        if (!ok || from < 0) { complete = false; continue; }
+        out.push({ n: p.n, from: from, to: to, term: p.term !== false });
+        covered += (to - from + 1);
+      }
+      if (!complete || !out.length) { return null; }
+      if (covered !== (ORDER ? ORDER.length : UNITS.length)) { return null; }
+      return out;
     }
-    if (!keep.length || covered !== UNITS.length) { return null; }
+    var key = String(D.id).replace(/-en$/, '');
+    var p2 = PARTS[key];
+    if (!p2 || !p2.length) { return null; }
+    var maxTo = 0;
+    for (var t = 0; t < p2.length; t++) { if (p2[t].to > maxTo) { maxTo = p2[t].to; } }
+    var expected = maxTo + 1, covered2 = 0, keep = [];
+    for (var j = 0; j < p2.length; j++) {
+      if (p2[j].from > p2[j].to) { continue; }
+      keep.push(p2[j]);
+      covered2 += (p2[j].to - p2[j].from + 1);
+    }
+    if (!keep.length || covered2 !== expected) { return null; }
     return keep;
   }
   var PARTS_DEF = partDefs();
@@ -397,9 +470,9 @@
   if (HAS_PARTS) { partIdx = termPartIdx(); } else { partIdx = -1; }
 
   function unitsOfPart(pi) {
-    if (!HAS_PARTS || pi < 0) { return UNITS; }
+    if (!HAS_PARTS || pi < 0 || !PARTS_DEF[pi]) { return UNITS; }
     var p = PARTS_DEF[pi], out = [];
-    for (var i = p.from; i <= p.to; i++) { out.push(UNITS[i]); }
+    for (var i = p.from; i <= p.to && i < UNITS.length; i++) { out.push(UNITS[i]); }
     return out;
   }
   function unitIndexIn(all, u) {
@@ -443,6 +516,21 @@
     if (s.length <= max) { return s; }
     return s.slice(0, max - 1).replace(/\s+\S*$/, '') + '…';
   }
+  /* اسم الوحدة أو الدرس اللي جواه أقواس فيها أقسام الكتاب (Section A / Section B):
+     الاسم القصير فوق، والأقسام في سطر صغير تحته، بدل زرار طويل على الموبايل. */
+  function splitSections(name) {
+    var s = String(name == null ? '' : name).trim();
+    var m = s.match(/^(.*?)\s*\(([^()]*)\)\s*$/);
+    if (m && /(section|part|القسم|جزء)/i.test(m[2])) {
+      return { short: m[1].trim(), sec: m[2].trim() };
+    }
+    return { short: s, sec: '' };
+  }
+  function secLine(parts) {
+    if (!parts.sec) { return ''; }
+    return '<span class="sub2 secs' + (EN ? ' ci' : '') + '" dir="' + CDIR + '">'
+      + (EN ? parts.sec : isoText(parts.sec)) + '</span>';
+  }
   function lessonLabel(name) {
     /* «الوحدة 9: …» جوه وحدة اسمها نفس الاسم — بنشيل التكرار */
     return String(name).replace(/^الوحدة\s*[0-9٠-٩]+\s*[:：]\s*/, '');
@@ -456,6 +544,7 @@
   /* ---------- الأجزاء ---------- */
   function renderParts() {
     stopTimer();
+    if (!PARTS_DEF) { HAS_PARTS = false; partIdx = -1; return renderUnits(); }
     view = 'parts';
     var h = '<div class="band"><span class="kick">مادة</span><h1>' + D.subject + '</h1>'
       + '<p>المنهج مقسوم إلى جزأين كالكتاب. اختر الجزء، ثم الوحدة، ثم الدرس.</p></div>'
@@ -547,11 +636,13 @@
       var nLessons = u.lessons.length;
       var sub = (nLessons > 1 ? arNum(nLessons) + ' دروس · ' : '')
         + (rest === 0 ? 'أُتمّت أسئلة الوحدة' : 'متبقٍ ' + arNum(rest) + ' سؤال');
+      var uparts = splitSections(stripPartPrefix(u.name));
       h += '<button class="unit" type="button" data-unit="' + unitIndexIn(us, u) + '">'
         + '<span class="top"><span class="ttl' + (EN ? ' ci' : '') + '" dir="' + CDIR + '">'
-        + (EN ? stripPartPrefix(u.name) : isoText(stripPartPrefix(u.name))) + '</span>'
+        + (EN ? uparts.short : isoText(uparts.short)) + '</span>'
         + '<span class="cnt"><b>' + arNum(d) + '</b> من ' + arNum(total)
         + '<span class="pc' + (rest === 0 ? ' full' : '') + '">' + arNum(pct) + '٪</span></span></span>'
+        + secLine(uparts)
         + '<span class="bar"><i style="width:' + pct + '%"></i></span>'
         + '<span class="sub">' + sub + '</span>'
         + '</button>';
@@ -609,10 +700,12 @@
       var l = u.lessons[i];
       var ld = answeredIn(l.items), lt = l.items.length, lrest = lt - ld;
       var lpct = lt ? Math.round(ld / lt * 100) : 0;
+      var lparts = splitSections(lessonLabel(l.name));
       h += '<button class="unit les" type="button" data-lesson="' + i + '">'
         + '<span class="top"><span class="ttl' + (EN ? ' ci' : '') + '" dir="' + CDIR + '">'
-        + (EN ? lessonLabel(l.name) : isoText(lessonLabel(l.name))) + '</span>'
+        + (EN ? lparts.short : isoText(lparts.short)) + '</span>'
         + '<span class="cnt"><b>' + arNum(ld) + '</b> من ' + arNum(lt) + '</span></span>'
+        + secLine(lparts)
         + '<span class="bar"><i style="width:' + lpct + '%"></i></span>'
         + '<span class="sub">' + (lrest === 0 ? 'أُتمّت أسئلة الدرس' : 'متبقٍ ' + arNum(lrest) + ' سؤال') + '</span>'
         + '</button>';
@@ -644,13 +737,13 @@
     if (!rest.length) { return view === 'unit' ? renderUnit() : renderUnits(); }
     var size = chunkSize(items.length);
     if (!lesson) {
-      /* التدريب الشامل على الوحدة: زي الامتحان — مفيش تصحيح لكل سؤال، والنتيجة في الآخر.
-         من غير وقت: الوقت مكانه في وضع الامتحان. */
-      var qq = shuffle(rest.slice(0, size));
-      exam = { kind: 'unit', unit: ui, title: stripPartPrefix(u.name), queue: qq, qi: 0,
-               answers: [], total: qq.length, timed: false };
-      view = 'exam';
-      renderExamQ();
+      /* التدريب الشامل على الوحدة: نفس مسار الدرس — اختيار، ثم تأكيد، ثم
+         تصحيح بالصح والخطأ والشرح، والسؤال اللي تخطئ فيه يتسجل في «أخطائي»
+         على طول. مفيش هنا أي انتقال تلقائي لغير السؤال. */
+      dr = { unit: ui, lesson: null, items: items, size: size, queue: rest.slice(0, size),
+             qi: 0, hit: 0, missed: [], mode: 'unit', picked: null };
+      view = 'drill';
+      renderQ();
       return;
     }
     dr = { unit: ui, lesson: lesson, items: items, size: size, queue: rest.slice(0, size), qi: 0, hit: 0, missed: [], picked: null };
@@ -830,12 +923,11 @@
     }
     h += '</div>';
     h += '<div class="qside">';
-    h += '<div id="whywrap"></div>';
     h += '<div class="opts" id="opts">';
     for (var i = 0; i < ord.length; i++) {
       h += '<button class="opt' + (EN ? ' ci' : '') + '" dir="' + CDIR + '" type="button" aria-pressed="false" data-i="' + ord[i] + '">' + (EN ? tx(item.o[ord[i]]) : isoText(item.o[ord[i]])) + '</button>';
     }
-    h += '</div><div id="confirmwrap"></div><div id="fb"></div>';
+    h += '</div><div id="confirmwrap"></div><div id="fb"></div><div id="whywrap"></div><div id="nextwrap"></div>';
     h += '</div></div></div>';
     root.innerHTML = h;
     hookSay(item);
@@ -926,12 +1018,16 @@
       ? '<div class="fb fbrow ' + (ok ? 'ok' : 'no') + '"><span>' + (ok ? 'صحيح' : (cLong ? 'خطأ' : 'خطأ · الصحيح:')) + '</span>'
         + ((ok || cLong) ? '' : '<span class="ci" dir="ltr">' + tx(item.c) + '</span>') + '</div>'
       : '<div class="fb ' + (ok ? 'ok' : 'no') + '">' + (ok ? 'صحيح' : (cLong ? 'خطأ' : 'خطأ · الصحيح: ' + isoText(item.c))) + '</div>';
-    fb.innerHTML = fbHtml
-      + '<button class="next" type="button" id="nx">' + (last ? 'انتهت المجموعة' : 'التالي') + '</button>';
+    fb.innerHTML = fbHtml;
+    /* الشرح بين التصحيح وزرار «التالي»، فالطالب يقرأ السبب قبل ما يكمّل. */
+    var nw = document.getElementById('nextwrap');
+    if (nw) {
+      nw.innerHTML = '<button class="next" type="button" id="nx">' + (last ? 'انتهت المجموعة' : 'التالي') + '</button>';
+    }
     if (!ok && item.e) {
       document.getElementById('whywrap').innerHTML =
-        '<div class="whywrap"><button class="why" type="button" id="why" aria-expanded="false">شرح السؤال</button></div>'
-        + '<div class="panel" id="panel" hidden><div class="ph"><b>شرح مبسط</b>'
+        '<div class="whywrap"><button class="why" type="button" id="why" aria-expanded="true">شرح السؤال</button></div>'
+        + '<div class="panel" id="panel"><div class="ph"><b>شرح مبسط</b>'
         + '<button class="x" type="button" id="px" aria-label="إغلاق الشرح">×</button></div>'
         + '<p' + (EN ? ' class="ci" dir="ltr"' : '') + '>' + (EN ? tx(item.e) : isoText(item.e)) + '</p></div>';
       document.getElementById('why').addEventListener('click', function () {

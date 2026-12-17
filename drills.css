@@ -133,6 +133,8 @@ button:focus-visible,a:focus-visible{outline:3px solid #4a5bd0;outline-offset:3p
 
 /* ---------- الجزء → الوحدة → الدروس ---------- */
 .unit .sub2{font-size:.8125rem;color:#6b7490;line-height:1.5;display:block}
+/* سطر أقسام الكتاب تحت اسم الدرس/الوحدة */
+.unit .sub2.secs{font-weight:700;margin-top:-4px}
 .unit.les{border-color:rgba(74,91,208,.28)}
 .unit.allq{border-color:rgba(74,91,208,.55);background:linear-gradient(180deg,#f4f6ff,#fdfdff)}
 .unit.allq .ttl{color:#2f3a8f}
