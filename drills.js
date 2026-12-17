@@ -4,7 +4,7 @@
 (function () {
   "use strict";
 
-  var BUILD = 'BAC-DRILLS-BUILD-2026-12-17-7';
+  var BUILD = 'BAC-DRILLS-BUILD-2026-12-17-9';
   var KEY = 'bac-drill-v1';
   var PROF = 'bac-profile-v1';
   var PART = 30;
@@ -110,7 +110,7 @@
      أي مادة مش موجودة هنا بتفضل على الوحدات على طول، من غير خطوة جزء. */
   var PARTS = {
     ar:     [{ n: 'الجزء الأول', from: 0, to: 2 }, { n: 'الجزء الثاني', from: 3, to: 5 },
-             { n: 'النحو', from: 6, to: 6, term: false }],
+             { n: 'النحو', from: 6, to: 9, term: false }],
     hist:   [{ n: 'الجزء الأول', from: 0, to: 2 }, { n: 'الجزء الثاني', from: 3, to: 5 }],
     psy:    [{ n: 'الجزء الأول', from: 0, to: 2 }, { n: 'الجزء الثاني', from: 3, to: 5 }],
     chem:   [{ n: 'الجزء الأول', from: 0, to: 1 }, { n: 'الجزء الثاني', from: 2, to: 3 }],
@@ -649,6 +649,18 @@
       + '<span class="cnt"><b>' + cnt(EXAM_N, NUM_Q) + '</b></span></span>'
       + '<span class="sub">على وحدة أو على الترم كاملًا · دقيقة لكل سؤال · دون تصحيح أثناء الحل</span>'
       + '</button>';
+    /* فرع اتختار ومالوش أسئلة: بنقولها صريح بدل صفحة فاضية.
+       ده بيحصل لما ملف بيانات الفرع ما يوصلش للجهاز. */
+    if (!us.length) {
+      var secName = '';
+      if (SEC_DEF) {
+        for (var q0 = 0; q0 < SEC_DEF.length; q0++) { if (SEC_DEF[q0].k === secKey) { secName = SEC_DEF[q0].n; } }
+      }
+      h += '<div class="card" id="secempty"><p class="lead">'
+        + (secName ? 'أسئلة «' + esc(secName) + '» لم تصل إلى هذا الجهاز.' : 'أسئلة هذه المادة لم تصل إلى هذا الجهاز.')
+        + '</p><p class="note">افتح الصفحة مرة واحدة مع اتصال بالإنترنت، وبعدها تعمل بدون نت.</p>'
+        + '<button class="next" type="button" id="retry-sec">إعادة المحاولة</button></div>';
+    }
     for (var i = 0; i < us.length; i++) {
       var u = us[i], d = answeredIn(u.items), total = u.items.length, rest = total - d;
       var pct = total ? Math.round(d / total * 100) : 0;
@@ -687,6 +699,8 @@
     wireSecRow();
     var rl2 = document.getElementById('retryload');
     if (rl2) { rl2.addEventListener('click', function () { PENDING = (window.__DEFER || []).slice(); renderUnits(); loadDeferred(); }); }
+    var rs = document.getElementById('retry-sec');
+    if (rs) { rs.addEventListener('click', function () { PENDING = (window.__DEFER || []).slice(); renderUnits(); loadDeferred(); }); }
     var btns = root.querySelectorAll('[data-unit]');
     for (var b = 0; b < btns.length; b++) {
       btns[b].addEventListener('click', function (e) { openUnit(parseInt(e.currentTarget.getAttribute('data-unit'), 10)); });
