@@ -325,7 +325,8 @@ body[data-question-size] .question-focus .qgrid .opt{border-width:2px;font-weigh
 
 /* شريط فروع المادة فوق قايمة الوحدات: نحو / قراءة / مختلط */
 .secrow{display:flex;gap:.5rem;flex-wrap:wrap;margin:0 0 .85rem}
-.secrow button{font-family:inherit;font-size:.9rem;font-weight:800;color:var(--dim);background:var(--card);
+.secrow button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;
+  font-family:inherit;font-size:.9rem;font-weight:800;color:var(--dim);background:var(--card);
   border:1px solid var(--line);border-radius:999px;padding:.42rem 1rem;cursor:pointer;line-height:1.45}
 .secrow button.on{color:#fff;background:var(--accent);border-color:transparent}
 html[data-mode="dark"] .secrow button.on{color:#141a2c;background:var(--accent)}
