@@ -2407,7 +2407,7 @@ renderHome();
     location.reload();
   });
   window.addEventListener('load', function () {
-    navigator.serviceWorker.register('sw.js', { scope: './', updateViaCache: 'none' })
+    navigator.serviceWorker.register('sw.js?v=12', { scope: './', updateViaCache: 'none' })
       .then(function (reg) { try { reg.update(); } catch (e) {} })
       .catch(function () {});
   });
