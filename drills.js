@@ -142,6 +142,9 @@
   function isoText(v) {
     var str = String(v);
     if (EN) { return esc(str); }
+    /* نص فيه عزل اتجاه جاهز (LRI/PDI): الكاتب ضبط ترتيبه بنفسه، فلا نكسره
+       بتقسيمه لمقاطع. التقسيم بيفصل علامات زي | عن بعضها فترجع بالمقلوب. */
+    if (str.indexOf('\u2066') >= 0 || str.indexOf('\u2069') >= 0) { return esc(str); }
     var out = '', last = 0, m;
     RX_ISO.lastIndex = 0;
     while ((m = RX_ISO.exec(str))) {
