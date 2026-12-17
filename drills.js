@@ -4,7 +4,7 @@
 (function () {
   "use strict";
 
-  var BUILD = 'BAC-DRILLS-BUILD-2026-12-17-9';
+  var BUILD = 'BAC-DRILLS-BUILD-2026-12-17-10';
   var KEY = 'bac-drill-v1';
   var PROF = 'bac-profile-v1';
   var PART = 30;
@@ -43,6 +43,7 @@
     return -1;
   }
   function rebuildItems() {
+    BYID = null;
     var rows = PUSHED.slice();
     rows.sort(function (a, b) {
       var ia = a.i < 0 ? 1e6 : a.i, ib = b.i < 0 ? 1e6 : b.i;
@@ -109,8 +110,8 @@
      from/to = ترتيب الوحدة أو الفصل في الكتاب، من الصفر.
      أي مادة مش موجودة هنا بتفضل على الوحدات على طول، من غير خطوة جزء. */
   var PARTS = {
-    ar:     [{ n: 'الجزء الأول', from: 0, to: 2 }, { n: 'الجزء الثاني', from: 3, to: 5 },
-             { n: 'النحو', from: 6, to: 9, term: false }],
+    ar:     [{ n: 'الجزء الأول', from: 0, to: 2, sec: 'text' }, { n: 'الجزء الثاني', from: 3, to: 5, sec: 'text' },
+             { n: 'النحو', from: 6, to: 9, term: false, sec: 'nahw' }],
     hist:   [{ n: 'الجزء الأول', from: 0, to: 2 }, { n: 'الجزء الثاني', from: 3, to: 5 }],
     psy:    [{ n: 'الجزء الأول', from: 0, to: 2 }, { n: 'الجزء الثاني', from: 3, to: 5 }],
     chem:   [{ n: 'الجزء الأول', from: 0, to: 1 }, { n: 'الجزء الثاني', from: 2, to: 3 }],
@@ -123,6 +124,26 @@
     fr:     [{ n: 'الجزء الأول', from: 0, to: 2 }, { n: 'الجزء الثاني', from: 3, to: 5 }],
     zh:     [{ n: 'الجزء الأول', from: 0, to: 5 }, { n: 'الجزء الثاني', from: 6, to: 8 }]
   };
+
+  /* فروع المادة (نحو / نصوص وقراءة…). لازم تتعرف قبل partDefs لأن
+     تقسيم الأجزاء بيعتمد على الفرع المختار. */
+  var SECTIONS = {
+    ar:  [{ k: 'nahw', n: 'نحو', t: 'النحو' }, { k: 'text', n: 'نصوص وقراءة', t: 'نصوص وقراءة' }],
+    eng: [{ k: 'vocab', n: 'كلمات' }, { k: 'gram', n: 'جرامر' }, { k: 'text', n: 'قراءة' }],
+    fr:  [{ k: 'gram', n: 'قواعد' }, { k: 'vocab', n: 'مفردات' }, { k: 'text', n: 'قراءة' }],
+    es:  [{ k: 'gram', n: 'قواعد' }, { k: 'vocab', n: 'مفردات' }, { k: 'text', n: 'قراءة' }],
+    zh:  [{ k: 'gram', n: 'قواعد' }, { k: 'vocab', n: 'مفردات' }, { k: 'text', n: 'قراءة' }],
+    it:  [{ k: 'gram', n: 'قواعد' }, { k: 'vocab', n: 'مفردات' }, { k: 'text', n: 'قراءة' }]
+  };
+  var SEC_DEF = SECTIONS[String(D.id).replace(/-en$/, '')] || null;
+  var secKey = '';
+  /* الشامل على كل الفروع مع بعض (بيوصل من ملف البيانات في D.mix) */
+  var MIX = D.mix || null;
+  function secDefOf(k) {
+    if (!SEC_DEF || !k) { return null; }
+    for (var i = 0; i < SEC_DEF.length; i++) { if (SEC_DEF[i].k === k) { return SEC_DEF[i]; } }
+    return null;
+  }
 
   /* محتوى إنجليزي جوه صفحة عربية: كل نص إنجليزي بيتحط في جزيرة LTR لوحده
      (dir=ltr + isolate) عشان العربي اللي جنبه ميعيدش ترتيبه بالعربي اللي جنبه. */
@@ -324,6 +345,35 @@
     var key = String(D.id).replace(/-en$/, '');
     var p2 = PARTS[key];
     if (!p2 || !p2.length) { return null; }
+    /* جزء بيخص فرعًا واحد (النحو مثلًا): بنحوّل مداه من ترتيب الوحدة في الكتاب
+       لترتيبها جوه الفرع اللي الطالب واقف فيه. من غير كده الجزء كان بيتقص
+       على قايمة وحدات مفلترة، فكان بيطلع فاضي أو بياخد وحدات مش بتاعته. */
+    var secDef0 = SECTIONS[key] || null;
+    var hasSec = false;
+    for (var s0 = 0; s0 < p2.length; s0++) { if (p2[s0].sec) { hasSec = true; } }
+    if (hasSec && secDef0) {
+      /* «مختلط» = كل الفروع مع بعض، ومكانه شاشة الشامل مش خطوة أجزاء */
+      if (!secKey) { return null; }
+      var allU = buildUnits(D.items), filt = buildUnits(secItems(secKey)), rank = {};
+      for (var f0 = 0; f0 < filt.length; f0++) { rank[filt[f0].name] = f0; }
+      var out3 = [], cov = 0;
+      for (var j0 = 0; j0 < p2.length; j0++) {
+        if (p2[j0].sec !== secKey) { continue; }
+        var f1 = -1, t1 = -1;
+        for (var g0 = p2[j0].from; g0 <= p2[j0].to && g0 < allU.length; g0++) {
+          var r0 = rank[allU[g0].name];
+          if (r0 === undefined) { continue; }
+          if (f1 < 0 || r0 < f1) { f1 = r0; }
+          if (r0 > t1) { t1 = r0; }
+        }
+        if (f1 < 0) { continue; }
+        out3.push({ n: p2[j0].n, from: f1, to: t1, term: p2[j0].term !== false });
+        cov += (t1 - f1 + 1);
+      }
+      if (!out3.length || cov !== filt.length) { return null; }
+      /* جزء واحد بس بيغطي الفرع كله: خطوة اختيار الجزء مالهاش لازمة */
+      return out3.length > 1 ? out3 : null;
+    }
     var maxTo = 0;
     for (var t = 0; t < p2.length; t++) { if (p2[t].to > maxTo) { maxTo = p2[t].to; } }
     var expected = maxTo + 1, covered2 = 0, keep = [];
@@ -369,16 +419,6 @@
      بعض المواد ليها فروع (نحو / نصوص وقراءة، كلمات / جرامر). فرع كل سؤال في الحقل s،
      والطالب بيختار الفرع من شريط فوق قايمة الوحدات. الافتراضي «مختلط» = كل الأسئلة،
      والاختيار بيتحفظ لكل مادة في بروفايل الجهاز. */
-  var SECTIONS = {
-    ar:  [{ k: 'nahw', n: 'نحو' }, { k: 'text', n: 'نصوص وقراءة' }],
-    eng: [{ k: 'vocab', n: 'كلمات' }, { k: 'gram', n: 'جرامر' }, { k: 'text', n: 'قراءة' }],
-    fr:  [{ k: 'gram', n: 'قواعد' }, { k: 'vocab', n: 'مفردات' }, { k: 'text', n: 'قراءة' }],
-    es:  [{ k: 'gram', n: 'قواعد' }, { k: 'vocab', n: 'مفردات' }, { k: 'text', n: 'قراءة' }],
-    zh:  [{ k: 'gram', n: 'قواعد' }, { k: 'vocab', n: 'مفردات' }, { k: 'text', n: 'قراءة' }],
-    it:  [{ k: 'gram', n: 'قواعد' }, { k: 'vocab', n: 'مفردات' }, { k: 'text', n: 'قراءة' }]
-  };
-  var SEC_DEF = SECTIONS[String(D.id).replace(/-en$/, '')] || null;
-  var secKey = '';
   function secOf(it) {
     if (it && it.s) { return it.s; }
     return SEC_DEF && SEC_DEF.length ? SEC_DEF[SEC_DEF.length - 1].k : '';
@@ -617,9 +657,96 @@
       + ' · ' + PARTS_DEF[partIdx].n + '</span></div>';
   }
 
+  /* الأداتين اللي فوق قايمة الوحدات: أخطائي، وامتحان بالوقت */
+  function toolCards() {
+    var mc = missItems().length;
+    return '<button class="unit tool" type="button" id="openmiss">'
+      + '<span class="top"><span class="ttl">أخطائي</span>'
+      + '<span class="cnt"><b>' + cnt(mc, NUM_Q) + '</b></span></span>'
+      + '<span class="sub">' + (mc
+        ? 'الأسئلة التي أخطأت فيها · الأكثر خطأً يأتي أولًا'
+        : 'لا توجد أخطاء حتى الآن · أي سؤال تخطئ فيه يُسجَّل هنا') + '</span>'
+      + '</button>'
+      + '<button class="unit tool exam" type="button" id="openexam">'
+      + '<span class="top"><span class="ttl">امتحان بالوقت</span>'
+      + '<span class="cnt"><b>' + cnt(EXAM_N, NUM_Q) + '</b></span></span>'
+      + '<span class="sub">على وحدة أو على الترم كاملًا · دقيقة لكل سؤال · دون تصحيح أثناء الحل</span>'
+      + '</button>';
+  }
+  function wireToolCards() {
+    var om = document.getElementById('openmiss');
+    if (om) { om.addEventListener('click', renderMistakes); }
+    var oe = document.getElementById('openexam');
+    if (oe) { oe.addEventListener('click', renderExamSetup); }
+  }
+
+  /* ---------- مختلط: الشامل على الفرعين معًا ---------- */
+  function mixItems() {
+    if (!MIX || !MIX.ids) { return []; }
+    var out = [];
+    for (var i = 0; i < MIX.ids.length; i++) {
+      var it = metaOf(MIX.ids[i]);
+      if (it) { out.push(it); }
+    }
+    return out;
+  }
+  function renderMixed() {
+    stopTimer();
+    view = 'units';
+    partIdx = -1;
+    var items = mixItems();
+    var d = answeredIn(items), total = items.length, rest = total - d;
+    var pct = total ? Math.round(d / total * 100) : 0;
+    var nn = 0, nt = 0;
+    for (var i = 0; i < items.length; i++) {
+      if (secOf(items[i]) === 'nahw') { nn++; } else { nt++; }
+    }
+    var h = '<div class="band"><span class="kick">' + D.subject + '</span><h1>مختلط</h1>'
+      + '<p>الشامل على الفرعين معًا: أسئلة نحو وأسئلة نصوص وقراءة في مجموعة واحدة، بالتبادل.</p></div>';
+    if (D.note) { h += '<div class="card"><p class="note">' + D.note + '</p></div>'; }
+    h += secRow() + pendingNote();
+    h += '<div class="list">';
+    h += '<button class="unit allq" type="button" id="mixall">'
+      + '<span class="top"><span class="ttl">الشامل: نحو ونصوص</span>'
+      + '<span class="cnt"><b>' + arNum(d) + '</b> من ' + arNum(total)
+      + '<span class="pc' + (rest === 0 ? ' full' : '') + '">' + arNum(pct) + '٪</span></span></span>'
+      + '<span class="bar"><i style="width:' + pct + '%"></i></span>'
+      + '<span class="sub">' + (rest === 0
+        ? 'أُتمّت أسئلة الشامل · اضغط للمراجعة من جديد'
+        : 'الأسئلة اللي لسه ما اتجاوبتش · ' + cnt(rest, NUM_Q)) + '</span>'
+      + '<span class="sub2">من النحو ' + arNum(nn) + ' · من نصوص وقراءة ' + arNum(nt) + '</span>'
+      + '</button>';
+    h += toolCards();
+    h += '</div>';
+    root.innerHTML = h;
+    var ma = document.getElementById('mixall');
+    if (ma) { ma.addEventListener('click', startMix); }
+    wireToolCards();
+    wireSecRow();
+    var rlm = document.getElementById('retryload');
+    if (rlm) { rlm.addEventListener('click', function () { PENDING = (window.__DEFER || []).slice(); renderUnits(); loadDeferred(); }); }
+  }
+
+  function startMix() {
+    var items = mixItems();
+    /* ملفات وحدات لسه بتوصل: منبدأش بمجموعة ناقصة */
+    if (PENDING.length && MIX && MIX.ids && items.length < MIX.ids.length) { return renderMixed(); }
+    if (!items.length) { return renderMixed(); }
+    var rest = unansweredIn(items);
+    /* خلص الشامل: الضغط عليه يرجّعك عليه من الأول للمراجعة */
+    if (!rest.length) { rest = items.slice(); }
+    var size = chunkSize(items.length);
+    dr = { unit: -1, lesson: null, items: items, size: size, queue: rest.slice(0, size),
+           qi: 0, hit: 0, missed: [], mode: 'mix', title: (MIX && MIX.n) || 'الشامل: نحو ونصوص' };
+    view = 'drill';
+    renderQ();
+  }
+
   function renderUnits() {
     stopTimer();
     view = 'units';
+    /* مختلط: مجموعة واحدة فيها نحو ونصوص مع بعض */
+    if (MIX && SEC_DEF && !secKey) { return renderMixed(); }
     if (HAS_PARTS && partIdx < 0) { return renderParts(); }
     var us = unitsOfPart(partIdx);
     var h = '';
@@ -629,26 +756,18 @@
         + '<p>الوحدات في هذا الجزء. اختر وحدة لدراسة دروسها، وفي آخرها تدريب شامل عليها.</p></div>'
         + termRow();
     } else {
-      h += '<div class="band"><span class="kick">مادة</span><h1>' + D.subject + '</h1>'
-        + '<p>تدريبات على المنهج. اختر وحدة لدراسة دروسها، وفي آخرها تدريب شامل عليها.</p></div>';
+      var sd0 = secDefOf(secKey);
+      h += '<div class="band"><span class="kick">' + D.subject + '</span>'
+        + '<h1>' + (sd0 && sd0.t ? sd0.t : D.subject) + '</h1>'
+        + '<p>' + (sd0 && sd0.t
+          ? 'الوحدات في هذا الفرع، كل وحدة بدروسها وفي آخرها تدريب شامل عليها.'
+          : 'تدريبات على المنهج. اختر وحدة لدراسة دروسها، وفي آخرها تدريب شامل عليها.') + '</p></div>';
     }
     if (D.note) { h += '<div class="card"><p class="note">' + D.note + '</p></div>'; }
     h += secRow() + pendingNote();
     h += '<div class="list">';
     /* أداتين على طول في أول القايمة: أخطائي، وامتحان بالوقت */
-    var mc = missItems().length;
-    h += '<button class="unit tool" type="button" id="openmiss">'
-      + '<span class="top"><span class="ttl">أخطائي</span>'
-      + '<span class="cnt"><b>' + cnt(mc, NUM_Q) + '</b></span></span>'
-      + '<span class="sub">' + (mc
-        ? 'الأسئلة التي أخطأت فيها · الأكثر خطأً يأتي أولًا'
-        : 'لا توجد أخطاء حتى الآن · أي سؤال تخطئ فيه يُسجَّل هنا') + '</span>'
-      + '</button>';
-    h += '<button class="unit tool exam" type="button" id="openexam">'
-      + '<span class="top"><span class="ttl">امتحان بالوقت</span>'
-      + '<span class="cnt"><b>' + cnt(EXAM_N, NUM_Q) + '</b></span></span>'
-      + '<span class="sub">على وحدة أو على الترم كاملًا · دقيقة لكل سؤال · دون تصحيح أثناء الحل</span>'
-      + '</button>';
+    h += toolCards();
     /* فرع اتختار ومالوش أسئلة: بنقولها صريح بدل صفحة فاضية.
        ده بيحصل لما ملف بيانات الفرع ما يوصلش للجهاز. */
     if (!us.length) {
@@ -682,10 +801,7 @@
     root.innerHTML = h;
     var tp = document.getElementById('toparts');
     if (tp) { tp.addEventListener('click', renderParts); }
-    var om = document.getElementById('openmiss');
-    if (om) { om.addEventListener('click', renderMistakes); }
-    var oe = document.getElementById('openexam');
-    if (oe) { oe.addEventListener('click', renderExamSetup); }
+    wireToolCards();
     var tp2 = document.getElementById('toparts2');
     if (tp2) { tp2.addEventListener('click', renderParts); }
     var ct = document.getElementById('chgterm');
@@ -787,7 +903,7 @@
   function scopeLabel() {
     if (!dr) { return ''; }
     if (dr.mode === 'miss') { return 'أخطائي'; }
-    if (dr.mode === 'exam') { return dr.title; }
+    if (dr.mode === 'exam' || dr.mode === 'mix') { return dr.title; }
     return dr.lesson ? lessonLabel(dr.lesson.name) : 'تدريب شامل على الوحدة';
   }
 
@@ -986,6 +1102,7 @@
     hookSay(item);
     document.getElementById('quit').addEventListener('click', function () {
       if (dr.mode === 'miss') { return renderMistakes(); }
+      if (dr.mode === 'mix') { return renderUnits(); }
       if (UNITS[dr.unit].lessons.length <= 1 || view !== 'drill') { return renderUnits(); }
       renderUnit();
     });
@@ -1161,7 +1278,7 @@
 
   function renderDone() {
     view = 'done';
-    var u = UNITS[dr.unit];
+    var u = UNITS[dr.unit] || { name: (dr.title || D.subject) };
     var rest = unansweredIn(dr.items);
     var counts = doneCounts(), perfect = counts.perfect;
     var h = '<div class="band"><span class="kick">' + u.name + '</span>'
@@ -1182,15 +1299,15 @@
         + cnt(Math.min(rest.length, dr.size), NUM_Q) + '</button>';
     } else {
       h += '<div class="fb ok" style="text-align:center">'
-        + (dr.lesson ? 'أُتمّ الدرس · ' : 'أُتمّت الوحدة · ') + cnt(dr.items.length, NUM_Q) + '</div>';
+        + (dr.mode === 'mix' ? 'أُتمّ الشامل · ' : (dr.lesson ? 'أُتمّ الدرس · ' : 'أُتمّت الوحدة · ')) + cnt(dr.items.length, NUM_Q) + '</div>';
     }
     h += '<button class="next ghost" type="button" id="back">رجوع</button>';
     h += '</div></div>';
     root.innerHTML = h;
     var again = document.getElementById('again');
-    if (again) { again.addEventListener('click', function () { startDrill(dr.unit, dr.lesson); }); }
+    if (again) { again.addEventListener('click', function () { if (dr.mode === 'mix') { startMix(); } else { startDrill(dr.unit, dr.lesson); } }); }
     document.getElementById('back').addEventListener('click', function () {
-      if (UNITS[dr.unit].lessons.length <= 1) { return renderUnits(); }
+      if (dr.mode === 'mix' || !UNITS[dr.unit] || UNITS[dr.unit].lessons.length <= 1) { return renderUnits(); }
       renderUnit();
     });
   }
