@@ -715,7 +715,7 @@
       + '<span class="cnt"><b>' + arNum(d) + '</b> من ' + arNum(total)
       + '<span class="pc' + (rest === 0 ? ' full' : '') + '">' + arNum(pct) + '٪</span></span></span>'
       + '<span class="bar"><i style="width:' + pct + '%"></i></span>'
-      + '<span class="sub">' + (rest === 0 ? 'أُتمّت أسئلة الوحدة كلها' : 'أسئلة الوحدة كلها معًا · متبقٍ ' + arNum(rest)) + '</span>'
+      + '<span class="sub">' + (rest === 0 ? 'أُتمّت أسئلة الوحدة كلها' : 'الأسئلة اللي لسه ما اتجاوبتش · ' + arNum(rest) + ' سؤال') + '</span>'
       + '</button>';
     h += '</div>';
     root.innerHTML = h;
@@ -1340,6 +1340,14 @@
     renderExamResult(e2, hit, wrong, skipped, why);
   }
 
+  /* صياغة عربية سليمة لعدد الأسئلة اللي ما اتجاوبتش في الامتحان */
+  function skippedText(n) {
+    if (n === 1) { return 'سؤال واحد ما اتجاوبش'; }
+    if (n === 2) { return 'سؤالين ما اتجاوبوش'; }
+    if (n <= 10) { return arNum(n) + ' أسئلة ما اتجاوبتش'; }
+    return arNum(n) + ' سؤال ما اتجاوبش';
+  }
+
   function renderExamResult(e2, hit, wrong, skipped, why) {
     var pct = e2.total ? Math.round(hit / e2.total * 100) : 0;
     var unitRun = (e2.kind === 'unit');
@@ -1360,6 +1368,8 @@
       }
       h += '</ul></div>'
         + '<p class="lead" style="margin-top:10px">أُضيفت هذه الأسئلة إلى «أخطائي».</p>';
+    } else if (skipped) {
+      h += '<div class="fb ok">فيه ' + skippedText(skipped) + (hit ? '، والباقي كله صح.' : '.') + '</div>';
     } else {
       h += '<div class="fb ok">لا توجد أخطاء. أجبت عن جميع الأسئلة إجابة صحيحة.</div>';
     }
