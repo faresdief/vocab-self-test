@@ -4,7 +4,7 @@
 (function () {
   "use strict";
 
-  var BUILD = 'BAC-DRILLS-BUILD-2026-12-17-5';
+  var BUILD = 'BAC-DRILLS-BUILD-2026-12-17-6';
   var KEY = 'bac-drill-v1';
   var PROF = 'bac-profile-v1';
   var PART = 30;
@@ -132,7 +132,10 @@
   var MCH = '0-9A-Za-z\u0660-\u0669\u06F0-\u06F9'
     + '\u00B0%^\/=+\\-\u2212\u00D7\u00F7\u00B7\u2022.,()\\[\\]{}<>'
     + '\u00B2\u00B3\u00B9\u2070-\u209F\u207A-\u207F'
-    + '\u221A\u03C0\u2264\u2265\u2260\u2248\u221E';
+    + '\u221A\u03C0\u2264\u2265\u2260\u2248\u221E'
+    /* الفاصلة العلوية جوه الكلمة جزء منها: Thaler's وdon't لازم يفضلوا مقطع واحد،
+       وإلا بيتقسموا لجزر LTR منفصلة وتظهر مسافات حوالين العلامة. */
+    + '\u0027\u2019';
   var RX_ISO = new RegExp('[' + MCH + ']+(?:[ \t]+[' + MCH + ']+)*', 'g');
   var RX_MATHY = new RegExp('[0-9A-Za-z\u0660-\u0669\u00B2\u00B3\u00B9\u2070-\u209F'
     + '\u2212\u00D7\u00F7\u221A\u03C0\u2264\u2265\u2260\u2248\u221E%^\/=+\-]');
@@ -1125,10 +1128,19 @@
              perfect: (answered === dr.queue.length && dr.missed.length === 0) };
   }
 
+  /* صيغة العدد مع «سؤال»: واحد -> سؤال واحد، اتنين -> سؤالين،
+     من ٣ لـ ١٠ -> جمع (أسئلة)، وأكتر من كده -> مفرد منصوب (سؤالًا). */
+  function countQuestions(n) {
+    if (n === 1) { return 'سؤال واحد'; }
+    if (n === 2) { return 'سؤالين'; }
+    if (n <= 10) { return arNum(n) + ' أسئلة'; }
+    return arNum(n) + ' سؤالًا';
+  }
+
   function doneLine(c) {
     if (c.perfect) { return 'أجبت عن جميع الأسئلة إجابة صحيحة: ' + arNum(dr.queue.length) + '.'; }
     return 'أجبت إجابة صحيحة عن ' + arNum(dr.hit) + ' من ' + arNum(dr.queue.length) + '.'
-      + (c.skipped ? ' ولم تُجب عن ' + arNum(c.skipped) + ' سؤال.' : '');
+      + (c.skipped ? ' ولم تُجب عن ' + countQuestions(c.skipped) + '.' : '');
   }
 
   function renderDone() {
