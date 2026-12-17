@@ -908,6 +908,25 @@
     if (reopen) { open(); }
   }
 
+  /* التنقل بين الأسئلة من غير إجابة: السؤال اللي بنسيبه بيفضل زي ما هو،
+     ما بيتحسبش غلط وما بيتسجّلش، وبنرجع له في أي وقت. */
+  function navHtml(ix, len, prevId, nextId) {
+    var off = ' disabled style="opacity:.45"';
+    return '<span class="qnav">'
+      + '<button class="back" type="button" id="' + prevId + '"' + (ix === 0 ? off : '') + '>السؤال السابق</button>'
+      + '<button class="back" type="button" id="' + nextId + '"' + (ix === len - 1 ? off : '') + '>السؤال التالي</button>'
+      + '</span>';
+  }
+
+  function goTo(ix) {
+    if (!dr || ix < 0 || ix >= dr.queue.length || ix === dr.qi) { return; }
+    var wasFocused = !!closeActiveFocus;
+    if (wasFocused) { closeActiveFocus(false); }
+    dr.qi = ix;
+    dr.picked = null;
+    renderQ(wasFocused);
+  }
+
   function renderQ(reopenFocus) {
     var u = UNITS[dr.unit];
     var item = dr.queue[dr.qi];
@@ -924,6 +943,7 @@
     h += '<div class="qhead"><button class="back" type="button" id="quit">رجوع</button>'
       + '<span class="step"><span class="uname"><bdi' + (EN ? ' class="ci" dir="ltr"' : '') + '>'
       + (EN ? scopeLabel() : shortName(scopeLabel(), 34)) + '</bdi> · </span>' + stepTxt + '</span></div>'
+      + '<div class="qhead qnav">' + navHtml(dr.qi, dr.queue.length, 'navprev', 'navnext') + '</div>'
       + '<div class="bar qbar"><i style="width:' + Math.round((dr.qi + 1) / dr.queue.length * 100) + '%"></i></div>';
     h += '<div class="qgrid' + (EN ? ' en' : '') + '">';
     h += '<div class="qstem">' + questionSizeButton(false) + sayButton() + srcLine(item);
@@ -952,6 +972,10 @@
       if (UNITS[dr.unit].lessons.length <= 1 || view !== 'drill') { return renderUnits(); }
       renderUnit();
     });
+    var np = document.getElementById('navprev');
+    if (np) { np.addEventListener('click', function () { goTo(dr.qi - 1); }); }
+    var nn = document.getElementById('navnext');
+    if (nn) { nn.addEventListener('click', function () { goTo(dr.qi + 1); }); }
     hookQuestionFocus(stepTxt, reopenFocus);
     var cardEl = root.querySelector('.card');
     if (!reopenFocus && cardEl && cardEl.scrollIntoView) {
@@ -1294,6 +1318,14 @@
     }, 1000);
   }
 
+  /* في الامتحان: التنقل بيسيب السؤال من غير إجابة، والإجابة اللي اتسجلت قبل
+     كده بتفضل مكانها لما نرجع له. */
+  function examGoTo(ix) {
+    if (!exam || ix < 0 || ix >= exam.total || ix === exam.qi) { return; }
+    exam.qi = ix;
+    renderExamQ();
+  }
+
   function renderExamQ() {
     var item = exam.queue[exam.qi], ord = [];
     for (var z = 0; z < item.o.length; z++) { ord.push(z); }
@@ -1308,14 +1340,17 @@
         : '<span class="clock2">' + (exam.kind === 'unit' ? 'تدريب شامل' : '') + '</span>') + '</div>';
     h += '<div class="qhead"><span class="step">'
       + (exam.kind === 'unit' ? 'السؤال ' : 'امتحان · السؤال ') + arNum(exam.qi + 1)
-      + ' من ' + arNum(exam.total) + '</span></div>';
+      + ' من ' + arNum(exam.total) + '</span></div>'
+      + '<div class="qhead qnav">' + navHtml(exam.qi, exam.total, 'xnavprev', 'xnavnext') + '</div>';
     h += '<div class="bar qbar"><i style="width:' + Math.round((exam.qi + 1) / exam.total * 100) + '%"></i></div>';
     h += '<div class="qgrid' + (EN ? ' en' : '') + '">';
     h += '<div class="qstem">' + questionSizeButton(true) + sayButton() + srcLine(item) + '<div class="qtext' + (EN ? ' ci' : '') + '" id="question-text" dir="' + CDIR + '">'
       + qHtml(item) + '</div></div>';
     h += '<div class="qside"><div class="opts" id="opts">';
     for (var i = 0; i < ord.length; i++) {
-      h += '<button class="opt' + (EN ? ' ci' : '') + '" dir="' + CDIR + '" type="button" data-i="' + ord[i] + '">'
+      var sel = (exam.answers[exam.qi] === ord[i]);
+      h += '<button class="opt' + (EN ? ' ci' : '') + (sel ? ' sel' : '') + '" dir="' + CDIR + '" type="button" aria-pressed="'
+        + (sel ? 'true' : 'false') + '" data-i="' + ord[i] + '">'
         + (EN ? tx(item.o[ord[i]]) : isoText(item.o[ord[i]])) + '</button>';
     }
     h += '</div></div></div></div>';
@@ -1327,6 +1362,10 @@
       try { cardEl.scrollIntoView({ block: 'start' }); } catch (e) { window.scrollTo(0, 0); }
     }
     document.getElementById('quit').addEventListener('click', function () { submitExam('quit'); });
+    var xp = document.getElementById('xnavprev');
+    if (xp) { xp.addEventListener('click', function () { examGoTo(exam.qi - 1); }); }
+    var xn = document.getElementById('xnavnext');
+    if (xn) { xn.addEventListener('click', function () { examGoTo(exam.qi + 1); }); }
     var opts = root.querySelectorAll('.opt');
     for (var k = 0; k < opts.length; k++) { opts[k].addEventListener('click', onPickExam); }
   }
