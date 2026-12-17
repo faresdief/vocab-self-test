@@ -114,7 +114,8 @@
              { n: 'النحو', from: 6, to: 9, term: false, sec: 'nahw' }],
     hist:   [{ n: 'الجزء الأول', from: 0, to: 2 }, { n: 'الجزء الثاني', from: 3, to: 5 }],
     psy:    [{ n: 'الجزء الأول', from: 0, to: 2 }, { n: 'الجزء الثاني', from: 3, to: 5 }],
-    chem:   [{ n: 'الجزء الأول', from: 0, to: 1 }, { n: 'الجزء الثاني', from: 2, to: 3 }],
+    chem:   [{ n: 'الجزء الأول', from: 0, to: 1 }, { n: 'الجزء الثاني', from: 2, to: 3 },
+             { n: 'الكيمياء كلها', from: 4, to: 4, term: false }],
     phys:   [{ n: 'الجزء الأول', from: 0, to: 1 }, { n: 'الجزء الثاني', from: 2, to: 6 }],
     math:   [{ n: 'الجزء الأول', from: 0, to: 3 }, { n: 'الجزء الثاني', from: 4, to: 7 }],
     acc:    [{ n: 'الجزء الأول', from: 0, to: 4 }, { n: 'الجزء الثاني', from: 5, to: 9 }],
@@ -859,17 +860,23 @@
         + '<span class="sub">' + (lrest === 0 ? 'أُتمّت أسئلة الدرس' : 'متبقٍ ' + cnt(lrest, NUM_Q)) + '</span>'
         + '</button>';
     }
-    h += '<button class="unit allq" type="button" id="unitall">'
+    /* وحدة فيها درس شامل جاهز في بياناتها: مانعرضش كارت الشامل التلقائي فوقه */
+    var hasOwnComp = false;
+    for (var hc = 0; hc < u.lessons.length; hc++) {
+      if (/^تدريب شامل/.test(String(u.lessons[hc].name))) { hasOwnComp = true; break; }
+    }
+    if (!hasOwnComp) { h += '<button class="unit allq" type="button" id="unitall">'
       + '<span class="top"><span class="ttl">تدريب شامل على الوحدة</span>'
       + '<span class="cnt"><b>' + arNum(d) + '</b> من ' + arNum(total)
       + '<span class="pc' + (rest === 0 ? ' full' : '') + '">' + arNum(pct) + '٪</span></span></span>'
       + '<span class="bar"><i style="width:' + pct + '%"></i></span>'
       + '<span class="sub">' + (rest === 0 ? 'أُتمّت أسئلة الوحدة كلها' : 'الأسئلة اللي لسه ما اتجاوبتش · ' + cnt(rest, NUM_Q)) + '</span>'
-      + '</button>';
+      + '</button>'; }
     h += '</div>';
     root.innerHTML = h;
     document.getElementById('tounits').addEventListener('click', renderUnits);
-    document.getElementById('unitall').addEventListener('click', function () { startDrill(unitIdx, null); });
+    var ua = document.getElementById('unitall');
+    if (ua) { ua.addEventListener('click', function () { startDrill(unitIdx, null); }); }
     var btns = root.querySelectorAll('[data-lesson]');
     for (var b = 0; b < btns.length; b++) {
       btns[b].addEventListener('click', function (e) {
