@@ -4,7 +4,7 @@
 (function () {
   "use strict";
 
-  var BUILD = 'BAC-DRILLS-BUILD-2026-12-17-6';
+  var BUILD = 'BAC-DRILLS-BUILD-2026-12-17-7';
   var KEY = 'bac-drill-v1';
   var PROF = 'bac-profile-v1';
   var PART = 30;
@@ -585,7 +585,7 @@
         + '<span class="pc' + (rest === 0 ? ' full' : '') + '">' + arNum(pct) + '٪</span></span></span>'
         + '<span class="bar"><i style="width:' + pct + '%"></i></span>'
         + '<span class="sub">' + arNum(us.length) + ' وحدة · '
-        + (rest === 0 ? 'أُتمّت أسئلة الجزء' : 'متبقٍ ' + arNum(rest) + ' سؤال') + '</span>'
+        + (rest === 0 ? 'أُتمّت أسئلة الجزء' : 'متبقٍ ' + cnt(rest, NUM_Q)) + '</span>'
         + '<span class="sub2">' + names.join(' · ') + '</span>'
         + '</button>';
     }
@@ -639,22 +639,22 @@
     var mc = missItems().length;
     h += '<button class="unit tool" type="button" id="openmiss">'
       + '<span class="top"><span class="ttl">أخطائي</span>'
-      + '<span class="cnt"><b>' + arNum(mc) + '</b> سؤال</span></span>'
+      + '<span class="cnt"><b>' + cnt(mc, NUM_Q) + '</b></span></span>'
       + '<span class="sub">' + (mc
         ? 'الأسئلة التي أخطأت فيها · الأكثر خطأً يأتي أولًا'
         : 'لا توجد أخطاء حتى الآن · أي سؤال تخطئ فيه يُسجَّل هنا') + '</span>'
       + '</button>';
     h += '<button class="unit tool exam" type="button" id="openexam">'
       + '<span class="top"><span class="ttl">امتحان بالوقت</span>'
-      + '<span class="cnt"><b>' + arNum(EXAM_N) + '</b> سؤال</span></span>'
+      + '<span class="cnt"><b>' + cnt(EXAM_N, NUM_Q) + '</b></span></span>'
       + '<span class="sub">على وحدة أو على الترم كاملًا · دقيقة لكل سؤال · دون تصحيح أثناء الحل</span>'
       + '</button>';
     for (var i = 0; i < us.length; i++) {
       var u = us[i], d = answeredIn(u.items), total = u.items.length, rest = total - d;
       var pct = total ? Math.round(d / total * 100) : 0;
       var nLessons = u.lessons.length;
-      var sub = (nLessons > 1 ? arNum(nLessons) + ' دروس · ' : '')
-        + (rest === 0 ? 'أُتمّت أسئلة الوحدة' : 'متبقٍ ' + arNum(rest) + ' سؤال');
+      var sub = (nLessons > 1 ? cnt(nLessons, NUM_D) + ' · ' : '')
+        + (rest === 0 ? 'أُتمّت أسئلة الوحدة' : 'متبقٍ ' + cnt(rest, NUM_Q));
       var uparts = splitSections(stripPartPrefix(u.name));
       h += '<button class="unit" type="button" data-unit="' + unitIndexIn(us, u) + '">'
         + '<span class="top"><span class="ttl' + (EN ? ' ci' : '') + '" dir="' + CDIR + '">'
@@ -712,7 +712,7 @@
       + (HAS_PARTS && partIdx >= 0 ? ' · ' + PARTS_DEF[partIdx].n : '') + '</span>'
       + '<h1' + (EN ? ' class="ci" dir="ltr" style="text-align:left"' : '') + '>'
       + (EN ? stripPartPrefix(u.name) : isoText(stripPartPrefix(u.name))) + '</h1>'
-      + '<p>' + arNum(u.lessons.length) + ' دروس · تم حل ' + arNum(d) + ' من ' + arNum(total) + ' سؤال</p></div>';
+      + '<p>' + cnt(u.lessons.length, NUM_D) + ' · تم حل ' + arNum(d) + ' من ' + cnt(total, NUM_Q) + '</p></div>';
     h += backRow('الوحدات', 'tounits');
     h += '<div class="list">';
     for (var i = 0; i < u.lessons.length; i++) {
@@ -726,7 +726,7 @@
         + '<span class="cnt"><b>' + arNum(ld) + '</b> من ' + arNum(lt) + '</span></span>'
         + secLine(lparts)
         + '<span class="bar"><i style="width:' + lpct + '%"></i></span>'
-        + '<span class="sub">' + (lrest === 0 ? 'أُتمّت أسئلة الدرس' : 'متبقٍ ' + arNum(lrest) + ' سؤال') + '</span>'
+        + '<span class="sub">' + (lrest === 0 ? 'أُتمّت أسئلة الدرس' : 'متبقٍ ' + cnt(lrest, NUM_Q)) + '</span>'
         + '</button>';
     }
     h += '<button class="unit allq" type="button" id="unitall">'
@@ -734,7 +734,7 @@
       + '<span class="cnt"><b>' + arNum(d) + '</b> من ' + arNum(total)
       + '<span class="pc' + (rest === 0 ? ' full' : '') + '">' + arNum(pct) + '٪</span></span></span>'
       + '<span class="bar"><i style="width:' + pct + '%"></i></span>'
-      + '<span class="sub">' + (rest === 0 ? 'أُتمّت أسئلة الوحدة كلها' : 'الأسئلة اللي لسه ما اتجاوبتش · ' + arNum(rest) + ' سؤال') + '</span>'
+      + '<span class="sub">' + (rest === 0 ? 'أُتمّت أسئلة الوحدة كلها' : 'الأسئلة اللي لسه ما اتجاوبتش · ' + cnt(rest, NUM_Q)) + '</span>'
       + '</button>';
     h += '</div>';
     root.innerHTML = h;
@@ -1128,19 +1128,21 @@
              perfect: (answered === dr.queue.length && dr.missed.length === 0) };
   }
 
-  /* صيغة العدد مع «سؤال»: واحد -> سؤال واحد، اتنين -> سؤالين،
+  /* صيغة العدد مع الاسم: واحد -> سؤال واحد، اتنين -> سؤالين،
      من ٣ لـ ١٠ -> جمع (أسئلة)، وأكتر من كده -> مفرد منصوب (سؤالًا). */
-  function countQuestions(n) {
-    if (n === 1) { return 'سؤال واحد'; }
-    if (n === 2) { return 'سؤالين'; }
-    if (n <= 10) { return arNum(n) + ' أسئلة'; }
-    return arNum(n) + ' سؤالًا';
+  var NUM_Q = { one: 'سؤال واحد', two: 'سؤالين', few: 'أسئلة', many: 'سؤالًا' };
+  var NUM_D = { one: 'درس واحد', two: 'درسين', few: 'دروس', many: 'درسًا' };
+  function cnt(n, f) {
+    if (n === 1) { return f.one; }
+    if (n === 2) { return f.two; }
+    if (n <= 10) { return arNum(n) + ' ' + f.few; }
+    return arNum(n) + ' ' + f.many;
   }
 
   function doneLine(c) {
     if (c.perfect) { return 'أجبت عن جميع الأسئلة إجابة صحيحة: ' + arNum(dr.queue.length) + '.'; }
     return 'أجبت إجابة صحيحة عن ' + arNum(dr.hit) + ' من ' + arNum(dr.queue.length) + '.'
-      + (c.skipped ? ' ولم تُجب عن ' + countQuestions(c.skipped) + '.' : '');
+      + (c.skipped ? ' ولم تُجب عن ' + cnt(c.skipped, NUM_Q) + '.' : '');
   }
 
   function renderDone() {
@@ -1163,10 +1165,10 @@
     h += '<div style="margin-top:14px" class="list">';
     if (rest.length) {
       h += '<button class="next" type="button" id="again">المجموعة التالية · '
-        + arNum(Math.min(rest.length, dr.size)) + ' سؤال</button>';
+        + cnt(Math.min(rest.length, dr.size), NUM_Q) + '</button>';
     } else {
       h += '<div class="fb ok" style="text-align:center">'
-        + (dr.lesson ? 'أُتمّ الدرس · ' : 'أُتمّت الوحدة · ') + arNum(dr.items.length) + ' سؤال</div>';
+        + (dr.lesson ? 'أُتمّ الدرس · ' : 'أُتمّت الوحدة · ') + cnt(dr.items.length, NUM_Q) + '</div>';
     }
     h += '<button class="next ghost" type="button" id="back">رجوع</button>';
     h += '</div></div>';
@@ -1195,12 +1197,18 @@
     var list = missItems(), m = missMap();
     var h = '<div class="band"><span class="kick">' + D.subject + '</span><h1>أخطائي</h1>'
       + '<p>' + (list.length
-        ? arNum(list.length) + ' سؤال أخطأت فيه. يبقى السؤال هنا حتى تجيب عنه إجابة صحيحة، والأكثر خطأً يأتي أولًا.'
+        ? (list.length === 1
+            ? 'سؤال واحد أخطأت فيه. يبقى السؤال هنا حتى تجيب عنه إجابة صحيحة، والأكثر خطأً يأتي أولًا.'
+            : list.length === 2
+              ? 'سؤالين أخطأت فيهما. يبقى السؤالان هنا حتى تجيب عنهما إجابة صحيحة، والأكثر خطأً يأتي أولًا.'
+              : list.length <= 10
+                ? cnt(list.length, NUM_Q) + ' أخطأت فيها. تبقى الأسئلة هنا حتى تجيب عنها إجابة صحيحة، والأكثر خطأً يأتي أولًا.'
+                : cnt(list.length, NUM_Q) + ' أخطأت فيه. تبقى الأسئلة هنا حتى تجيب عنها إجابة صحيحة، والأكثر خطأً يأتي أولًا.')
         : 'لا توجد أخطاء حتى الآن. أي سؤال تخطئ فيه يُسجَّل هنا، ويمكنك الرجوع إليه في أي وقت.') + '</p></div>';
     h += backRow('الوحدات', 'tounits');
     if (list.length) {
       h += '<div class="list"><button class="next" type="button" id="dodrill">'
-        + 'تدرّب على أخطائي · ' + arNum(Math.min(list.length, PART)) + ' سؤال</button></div>';
+        + 'تدرّب على أخطائي · ' + cnt(Math.min(list.length, PART), NUM_Q) + '</button></div>';
       h += '<div class="card"><div class="missed"><div class="mtitle">الأسئلة التي أخطأت فيها</div><ul>';
       for (var i = 0; i < list.length && i < 30; i++) {
         var it = list[i], meta = metaOf(it.id) || {};
@@ -1212,7 +1220,8 @@
       }
       h += '</ul></div></div>';
       if (list.length > 30) {
-        h += '<div class="card"><p class="lead">وهناك ' + arNum(list.length - 30) + ' سؤال آخر، جميعها داخل التدريب.</p></div>';
+        var moreN = list.length - 30;
+        h += '<div class="card"><p class="lead">وهناك ' + (moreN === 1 ? 'سؤال واحد آخر' : cnt(moreN, NUM_Q) + ' أخرى') + '، جميعها داخل التدريب.</p></div>';
       }
     }
     root.innerHTML = h;
@@ -1239,11 +1248,11 @@
       + '<div class="verdict">' + (perfect ? 'أتقنتها كلها' : 'انتهت المجموعة') + '</div>'
       + '<p>' + doneLine(counts) + '</p></div>';
     h += '<div class="card"><p class="lead">'
-      + (left ? 'متبقٍ ' + arNum(left) + ' سؤال في أخطائي.' : 'لا توجد أسئلة في أخطائي. أي سؤال تخطئ فيه سيُسجَّل من جديد.')
+      + (left ? 'متبقٍ ' + cnt(left, NUM_Q) + ' في أخطائي.' : 'لا توجد أسئلة في أخطائي. أي سؤال تخطئ فيه سيُسجَّل من جديد.')
       + '</p><div class="list" style="margin-top:14px">';
     if (left) {
       h += '<button class="next" type="button" id="moremiss">أكمل على أخطائي · '
-        + arNum(Math.min(left, PART)) + ' سؤال</button>';
+        + cnt(Math.min(left, PART), NUM_Q) + '</button>';
     }
     h += '<button class="next ghost" type="button" id="backmiss">رجوع لأخطائي</button>'
       + '<button class="next ghost" type="button" id="backunits">رجوع للوحدات</button>'
@@ -1283,13 +1292,13 @@
     var us = unitsOfPart(partIdx), all = [];
     for (var i = 0; i < us.length; i++) { all = all.concat(us[i].items); }
     var h = '<div class="band"><span class="kick">' + D.subject + '</span><h1>امتحان بالوقت</h1>'
-      + '<p>اختر الوحدة أو الترم كاملًا. الامتحان ' + arNum(EXAM_N) + ' سؤال (أو كل أسئلة الوحدة إن كانت أقل)، '
+      + '<p>اختر الوحدة أو الترم كاملًا. الامتحان ' + cnt(EXAM_N, NUM_Q) + ' (أو كل أسئلة الوحدة إن كانت أقل)، '
       + 'ودقيقة لكل سؤال، دون تصحيح أثناء الحل. النتيجة والأسئلة التي أخطأت فيها في النهاية.</p></div>';
     h += backRow('الوحدات', 'tounits');
     h += '<div class="list">';
     h += examCard('الترم كله', arNum(us.length) + ' وحدات', all.length, 'all');
     for (var j = 0; j < us.length; j++) {
-      h += examCard(us[j].name, arNum(us[j].lessons.length) + ' دروس', us[j].items.length, String(unitIndexIn(us, us[j])));
+      h += examCard(us[j].name, cnt(us[j].lessons.length, NUM_D), us[j].items.length, String(unitIndexIn(us, us[j])));
     }
     h += '</div>';
     root.innerHTML = h;
@@ -1311,7 +1320,7 @@
       + '<p>الامتحان على ' + (EN ? sc.title : isoText(sc.title)) + '.</p></div>';
     h += backRow('رجوع', 'back');
     h += '<div class="card"><div class="missed"><div class="mtitle">قبل البدء</div><ul>'
-      + '<li><span class="mw">عدد الأسئلة</span><span class="mm">' + arNum(n) + ' سؤال</span></li>'
+      + '<li><span class="mw">عدد الأسئلة</span><span class="mm">' + cnt(n, NUM_Q) + '</span></li>'
       + '<li><span class="mw">الوقت</span><span class="mm">' + arNum(mins) + ' دقيقة · دقيقة لكل سؤال</span></li>'
       + '<li><span class="mw">التصحيح</span><span class="mm">لا يوجد أثناء الحل</span></li>'
       + '<li><span class="mw">الأسئلة التي تخطئ فيها</span><span class="mm">تُضاف إلى «أخطائي» تلقائيًا</span></li>'
@@ -1418,12 +1427,20 @@
     renderExamResult(e2, hit, wrong, skipped, why);
   }
 
+  /* جملة «لم تُجب عن» بصيغة العدد الصحيحة */
+  function skippedPhrase(n) {
+    if (n === 1) { return 'سؤال واحد لم تُجب عنه'; }
+    if (n === 2) { return 'سؤالين لم تُجب عنهما'; }
+    if (n <= 10) { return arNum(n) + ' أسئلة لم تُجب عنها'; }
+    return arNum(n) + ' سؤالًا لم تُجب عنه';
+  }
+
   /* صياغة عربية سليمة لعدد الأسئلة اللي ما اتجاوبتش في الامتحان */
   function skippedText(n) {
     if (n === 1) { return 'سؤال واحد ما اتجاوبش'; }
     if (n === 2) { return 'سؤالين ما اتجاوبوش'; }
     if (n <= 10) { return arNum(n) + ' أسئلة ما اتجاوبتش'; }
-    return arNum(n) + ' سؤال ما اتجاوبش';
+    return arNum(n) + ' سؤالًا ما اتجاوبش';
   }
 
   function renderExamResult(e2, hit, wrong, skipped, why) {
@@ -1433,7 +1450,7 @@
       + (unitRun ? (EN ? e2.title : isoText(e2.title)) : 'امتحان') + '</span>'
       + '<div class="verdict">' + arNum(hit) + ' من ' + arNum(e2.total) + '</div>'
       + '<p>' + arNum(pct) + '٪ صحيحة'
-      + (skipped ? ' · ' + arNum(skipped) + ' سؤال لم تُجب عنه' : '')
+      + (skipped ? ' · ' + skippedPhrase(skipped) : '')
       + (why === 'time' ? ' · انتهى الوقت' : '') + '</p></div>';
     h += '<div class="card">';
     if (wrong.length) {
@@ -1456,12 +1473,12 @@
       var uu = UNITS[e2.unit], left = unansweredIn(uu.items).length;
       if (left) {
         h += '<button class="next" type="button" id="nextbatch">المجموعة التالية · '
-          + arNum(Math.min(left, chunkSize(uu.items.length))) + ' سؤال</button>';
+          + cnt(Math.min(left, chunkSize(uu.items.length)), NUM_Q) + '</button>';
       }
     }
     if (wrong.length) {
       h += '<button class="next' + (unitRun ? ' ghost' : '') + '" type="button" id="tomiss">راجع أخطائي · '
-        + arNum(wrong.length) + ' سؤال</button>';
+        + cnt(wrong.length, NUM_Q) + '</button>';
     }
     h += '<button class="next ghost" type="button" id="backunits">رجوع للوحدات</button></div></div>';
     root.innerHTML = h;
