@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0d1117">
 <script>try{var m=localStorage.getItem("bac-color-mode");if(m!=="light"&&m!=="dark"){m=(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";}document.documentElement.setAttribute("data-mode",m);}catch(e){}</script>
-<meta name="build" content="BAC-PLATFORM-BUILD-2026-12-17-4">
+<meta name="build" content="BAC-PLATFORM-BUILD-2026-12-17-5">
 <title>منصة غرب القاهرة</title>
-<!-- BAC-PLATFORM-BUILD-2026-12-17-4 -->
+<!-- BAC-PLATFORM-BUILD-2026-12-17-5 -->
 <link rel="stylesheet" href="engine.css?v=b18">
 <link rel="stylesheet" href="theme.css?v=b1">
 <style>
@@ -52,7 +52,7 @@
 (function(){
   "use strict";
   var KEY = 'bac-profile-v1';
-  var BUILD = 'BAC-PLATFORM-BUILD-2026-12-17-4';
+  var BUILD = 'BAC-PLATFORM-BUILD-2026-12-17-5';
 
   /* كل مسار: صفحته، ومادتين بيختار واحدة منهم. */
   var TRACKS = [
@@ -74,6 +74,28 @@
      1 = النسخة جاهزة ومبنية، 0 = المنهج ليه نسخة إنجليزية لكن الأسئلة لسه بتتضاف.
      أي مادة مش موجودة هنا (عربي، تاريخ، علم النفس) بتعدّي على الوحدات على طول بالعربي. */
   var MED = { chem: 1, prog: 1, phys: 1, math: 1, acc: 1, bizadm: 1 };
+
+  /* صفحة كل مادة: الملف اللي موجود فعلًا في المستودع. مفيش صفحات مسارات خلاص. */
+  var PAGE = {
+    phys: 'physics.html', math: 'math.html', chem: 'chemistry.html', prog: 'prog.html',
+    acc: 'accounting.html', bizadm: 'business.html', psy: 'psych.html',
+    fr: 'french.html', es: 'spanish.html', it: 'italian.html', zh: 'chinese.html'
+  };
+
+  /* «اللغة الأجنبية الثانية» مادتها واحدة، لكن صفحتها بتتحدد باللغة اللي يختارها. */
+  var LANGS = [
+    { id: 'fr', name: '\u0627\u0644\u0644\u063a\u0629 \u0627\u0644\u0641\u0631\u0646\u0633\u064a\u0629' },
+    { id: 'es', name: '\u0627\u0644\u0644\u063a\u0629 \u0627\u0644\u0625\u0633\u0628\u0627\u0646\u064a\u0629' },
+    { id: 'it', name: '\u0627\u0644\u0644\u063a\u0629 \u0627\u0644\u0625\u064a\u0637\u0627\u0644\u064a\u0629' },
+    { id: 'zh', name: '\u0627\u0644\u0644\u063a\u0629 \u0627\u0644\u0635\u064a\u0646\u064a\u0629' }
+  ];
+
+  /* لينك صفحة المادة، واختيار عربي/لغات بيتنقل معاه في العنوان. */
+  function pageFor(id, med){
+    var f = PAGE[id];
+    if(!f){ return null; }
+    return (med === 'en') ? (f + '?med=en') : f;
+  }
 
   var root = document.getElementById('root');
   var foot = document.getElementById('foot');
@@ -105,10 +127,8 @@
   /* لو اختار قبل كده، بندخّله على صفحة مساره على طول.
      ?pick=1 معناها إنه جاي يغيّر، فبنوريه الاختيار. */
   var forcing = location.search.indexOf('pick=1') >= 0;
-  if(!forcing && p.track && trackById(p.track)){
-    location.replace('track-' + p.track + '.html');
-    return;
-  }
+  var saved = (!forcing && p.subj) ? pageFor(p.subj, p.med) : null;
+  if(saved){ location.replace(saved); return; }
 
   function steps(active, total){
     return '<div class="stepwrap"><span class="steptxt">خطوة ' + arNum(active) + ' من ' + arNum(total) + '</span>'
@@ -193,6 +213,19 @@
       h += '</div>';
       h += '<div style="margin-top:14px"><button class="pill sm" type="button" id="back" style="width:100%">رجوع للمسارات</button></div>';
       h += '</div>';
+    }else if(step === 'lang'){
+      h += '<div class="card">' + steps(3, totalSteps());
+      h += '<h1>أي لغة تدرس؟</h1>';
+      h += '<p class="lead">تدرس لغة واحدة من الأربع، وتُحفظ على جهازك. اخترها لننقلك إلى صفحتها.</p></div>';
+      h += '<div class="list">';
+      for(var L=0;L<LANGS.length;L++){
+        var lg = LANGS[L];
+        h += '<button class="opt" type="button" data-lang="' + lg.id + '">'
+          +  '<span class="meta"><span class="ttl">' + lg.name + '</span></span>'
+          +  '</button>';
+      }
+      h += '</div>';
+      h += '<div style="margin-top:14px"><button class="pill sm" type="button" id="backlang" style="width:100%">رجوع للمواد</button></div>';
     }else{
       /* خطوة اللغة: نفس شكل خطوة المادة — كروت بعرض الصفحة، والمختار عليه نفس العلامة. */
       var ready = !!MED[subjPick];
@@ -233,6 +266,10 @@
     if(back){ back.addEventListener('click', function(){ step='track'; render(); }); }
     var backmed = document.getElementById('backmed');
     if(backmed){ backmed.addEventListener('click', function(){ step='pair'; render(); }); }
+    var lb = root.querySelectorAll('[data-lang]');
+    for(var l0=0;l0<lb.length;l0++){ lb[l0].addEventListener('click', onLang); }
+    var backlang = document.getElementById('backlang');
+    if(backlang){ backlang.addEventListener('click', function(){ step='pair'; render(); }); }
 
     foot.innerHTML = '<p>تُضاف الأسئلة مادةً مادة من كتب الوزارة.</p>'
       + '<span class="credit">إعداد: فارس محمود</span>';
@@ -251,17 +288,24 @@
   }
 
   function go(subj, med){
-    var t = trackById(pick);
     var next = {year:(p.year || 'g11'), track:pick, subj:subj, part:(partPick || p.part || 'p1'), at:Date.now()};
     if(med){ next.med = med; } else if(p.med){ next.med = p.med; }
+    var url = pageFor(subj, next.med);
+    if(!url){ return; }
     save(next);
     p = next;
-    location.href = 'track-' + t.id + '.html';
+    location.href = url;
+  }
+
+  /* اللغة الأجنبية الثانية: بنسأل عن اللغة الأول، وبعدها بننقل لصفحتها. */
+  function onLang(e){
+    go(e.currentTarget.getAttribute('data-lang'), null);
   }
 
   function onSubj(e){
     var id = e.currentTarget.getAttribute('data-subj');
     /* المادة اللي ليها نسخة إنجليزية بتاخد خطوة اللغة، والباقي على الوحدات على طول. */
+    if(id === 'fl2'){ step = 'lang'; render(); return; }
     if(MED.hasOwnProperty(id)){ subjPick = id; step = 'med'; render(); return; }
     go(id, null);
   }
