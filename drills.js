@@ -837,6 +837,28 @@
     onPick(fake);
   }
 
+  function deepHtml(dp) {
+    var h = '';
+    if (dp.req) { h += '<p class="dreq">' + dp.req + '</p>'; }
+    if (dp.steps && dp.steps.length) {
+      h += '<ol class="dsteps">';
+      for (var i = 0; i < dp.steps.length; i++) { h += '<li>' + dp.steps[i] + '</li>'; }
+      h += '</ol>';
+    }
+    var ruleTxt = dp.rule || ((window.DEEP_RULES && dp.r) ? window.DEEP_RULES[dp.r] : '');
+    if (ruleTxt) { h += '<div class="drule"><b>القاعدة</b><p>' + ruleTxt + '</p></div>'; }
+    if (dp.wrong) {
+      var ks = Object.keys(dp.wrong);
+      if (ks.length) {
+        h += '<div class="dwrong"><b>لماذا الخيارات الأخرى خطأ</b><ul>';
+        for (var k = 0; k < ks.length; k++) { h += '<li><span class="dopt">' + ks[k] + '</span><span class="dwhy">' + dp.wrong[ks[k]] + '</span></li>'; }
+        h += '</ul></div>';
+      }
+    }
+    if (dp.tip) { h += '<p class="dtip"><b>تلميح</b> ' + dp.tip + '</p>'; }
+    return h;
+  }
+
   function onPick(e) {
     var item = dr.queue[dr.qi];
     var picked = parseInt(e.currentTarget.getAttribute('data-i'), 10);
@@ -880,6 +902,27 @@
         document.getElementById('panel').hidden = true;
         document.getElementById('why').setAttribute('aria-expanded', 'false');
         document.getElementById('why').focus();
+      });
+    }
+    /* «مش فاهم؟» — شرح أعمق خطوة بخطوة، يظهر دائمًا إن كان للدرس شرح عميق متاح. */
+    var dp = (window.DEEP && window.DEEP[item.id]) || null;
+    if (dp) {
+      var ww = document.getElementById('whywrap');
+      ww.insertAdjacentHTML('beforeend',
+        '<div class="whywrap"><button class="why deep" type="button" id="whydeep" aria-expanded="false">مش فاهم؟ شرح خطوة بخطوة</button></div>'
+        + '<div class="panel" id="deeppanel" hidden><div class="ph"><b>خطوة بخطوة</b>'
+        + '<button class="x" type="button" id="dpx" aria-label="إغلاق الشرح">×</button></div>'
+        + deepHtml(dp) + '</div>');
+      document.getElementById('whydeep').addEventListener('click', function () {
+        var dpn = document.getElementById('deeppanel');
+        dpn.hidden = !dpn.hidden;
+        this.setAttribute('aria-expanded', dpn.hidden ? 'false' : 'true');
+        if (!dpn.hidden) { dpn.scrollIntoView({ block: 'nearest' }); }
+      });
+      document.getElementById('dpx').addEventListener('click', function () {
+        document.getElementById('deeppanel').hidden = true;
+        document.getElementById('whydeep').setAttribute('aria-expanded', 'false');
+        document.getElementById('whydeep').focus();
       });
     }
     document.getElementById('nx').addEventListener('click', next);
