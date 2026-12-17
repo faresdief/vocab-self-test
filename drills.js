@@ -144,7 +144,9 @@
     if (EN) { return esc(str); }
     /* نص فيه عزل اتجاه جاهز (LRI/PDI): الكاتب ضبط ترتيبه بنفسه، فلا نكسره
        بتقسيمه لمقاطع. التقسيم بيفصل علامات زي | عن بعضها فترجع بالمقلوب. */
-    if (str.indexOf('\u2066') >= 0 || str.indexOf('\u2069') >= 0) { return esc(str); }
+    if (str.indexOf('\u2066') >= 0 || str.indexOf('\u2069') >= 0) {
+      return esc(str).replace(/\u2066([\s\S]*?)\u2069/g, '<span class="ci iso" dir="ltr">$1</span>');
+    }
     var out = '', last = 0, m;
     RX_ISO.lastIndex = 0;
     while ((m = RX_ISO.exec(str))) {

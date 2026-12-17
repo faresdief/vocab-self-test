@@ -370,3 +370,6 @@ html[data-mode="dark"] .dtip{background:rgba(60,180,130,.14);border-color:rgba(6
 .sayq:hover{background:rgba(74,91,208,.16)}
 .sayq:focus-visible{outline:2px solid #4a5bd0;outline-offset:2px}
 html[data-mode="dark"] .sayq{border-color:rgba(140,160,255,.45);background:rgba(120,140,255,.14)}
+
+/* جزيرة LTR جوه نص عربي: ما تتكسرش على سطرين، فتلفّ كلها لسطر جديد */
+.iso{display:inline-block;max-width:100%;vertical-align:baseline}
