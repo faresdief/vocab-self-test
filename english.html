@@ -2393,6 +2393,25 @@ function renderResult(){
 
 renderHome();
 </script>
-<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{scope:'./'}).then(function(){return navigator.serviceWorker.ready;}).then(function(){if(navigator.serviceWorker.controller){return;}var k='sw-reload';try{if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,'1');location.reload();}}catch(e){}}).catch(function(){});});}</script>
+<script>
+/* عامل الخدمة: بيسجّل نفسه من غير ما يعطّل الصفحة. ولما نسخة جديدة تاخد
+   السيطرة، الصفحة بتعمل إعادة تحميل واحدة تلقائيًا، فالزائر بيشوف آخر نسخة
+   على طول من غير ما يعمل تحديث يدوي أو يمسح الكاش. */
+(function () {
+  if (!('serviceWorker' in navigator)) { return; }
+  var had = !!navigator.serviceWorker.controller;
+  var done = false;
+  navigator.serviceWorker.addEventListener('controllerchange', function () {
+    if (!had || done) { return; }
+    done = true;
+    location.reload();
+  });
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js', { scope: './', updateViaCache: 'none' })
+      .then(function (reg) { try { reg.update(); } catch (e) {} })
+      .catch(function () {});
+  });
+})();
+</script>
 </body>
 </html>

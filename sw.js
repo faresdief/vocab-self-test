@@ -1,6 +1,9 @@
-/* عامل الخدمة: بيخزّن هيكل التطبيق وصفحات المواد، فالتطبيق بيفتح من غير نت. */
+/* عامل الخدمة: بيخلي أحدث نسخة توصل للزائر على طول، والكاش شغّال للوضع من غير نت.
+   الصفحات وملفات الأسئلة والأكواد بتتجاب من الشبكة الأول، بطلب بيتأكد من السيرفر
+   إن الملف اتغيّر ولا لأ، والكاش هو البديل لو مفيش نت.
+   الخطوط والأيقونات بس هي اللي بتتجاب من الكاش الأول لأنها ما بتتغيّرش أبدًا. */
 var PREFIX = 'gh-faresdief-vocab-self-test::';
-var V = PREFIX + 'shell-v11';
+var V = PREFIX + 'shell-v12';
 var SHELL = [
   "index.html",
   "about.html",
@@ -57,6 +60,9 @@ var SHELL = [
   "zh-u1.js"
 ];
 
+/* ملفات ما بتتغيّرش: صور وأيقونات وخطوط. دي بتتجاب من الكاش على طول. */
+var IMMUTABLE = /\.(?:woff2?|png|jpe?g|gif|svg|ico|webp)$/i;
+
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(V).then(function (c) {
     return Promise.all(SHELL.map(function (u) {
@@ -84,25 +90,39 @@ function cachePut(req, res) {
   return res;
 }
 
+function isPage(req) {
+  return req.mode === 'navigate' || (req.headers.get('accept') || '').indexOf('text/html') >= 0;
+}
+
+/* الكاش الأول: الخطوط والأيقونات، لأنها ما بتتغيّرش. */
+function cacheFirst(req) {
+  return caches.match(req, { ignoreSearch: true }).then(function (hit) {
+    if (hit) { return hit; }
+    return fetch(req).then(function (res) { return cachePut(req, res); });
+  });
+}
+
+/* الشبكة الأول: كل حاجة بتتغيّر. الطلب بيتخطّى كاش المتصفح وبيتأكد من السيرفر،
+   فلو الملف اتغيّر بيرجع النسخة الجديدة من أول تحميل. ولو مفيش نت بنرجع الكاش. */
+function networkFirst(req) {
+  var ask = new Request(req.url, { cache: 'no-cache', credentials: 'same-origin' });
+  return fetch(ask).then(function (res) {
+    if (res && res.ok) { return cachePut(req, res); }
+    return caches.match(req, { ignoreSearch: true }).then(function (hit) { return hit || res; });
+  }).catch(function () {
+    return caches.match(req, { ignoreSearch: true }).then(function (hit) {
+      if (hit) { return hit; }
+      if (isPage(req)) { return caches.match('index.html', { ignoreSearch: true }); }
+      return Response.error();
+    });
+  });
+}
+
 self.addEventListener('fetch', function (e) {
   var req = e.request;
   if (req.method !== 'GET') { return; }
   var url = new URL(req.url);
   if (url.origin !== location.origin) { return; }
-  /* الصفحات: نجيب الجديد من الشبكة، ولو مفيش نت نرجع النسخة المخزّنة. */
-  if (req.mode === 'navigate' || (req.headers.get('accept') || '').indexOf('text/html') >= 0) {
-    e.respondWith(fetch(req).then(function (r) { return cachePut(req, r); }).catch(function () {
-      return caches.match(req, { ignoreSearch: true }).then(function (r) {
-        return r || caches.match('index.html', { ignoreSearch: true });
-      });
-    }));
-    return;
-  }
-  /* الملفات: نعرض المخزّن فورًا ونحدّثه في الخلفية. */
-  /* الصفحات بتطلب الملفات بأسئلة نسخة (?v=...)، والمخزَّن بالمسار المجرد،
-     فبنقبل المطابقة بتجاهل سؤال النسخة، وإلا الأوفلاين بيرجع صفحة فاضية. */
-  e.respondWith(caches.match(req, { ignoreSearch: true }).then(function (hit) {
-    var net = fetch(req).then(function (r) { return cachePut(req, r); }).catch(function () { return hit; });
-    return hit || net;
-  }));
+  if (IMMUTABLE.test(url.pathname)) { e.respondWith(cacheFirst(req)); return; }
+  e.respondWith(networkFirst(req));
 });
