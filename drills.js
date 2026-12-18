@@ -4,7 +4,7 @@
 (function () {
   "use strict";
 
-  var BUILD = 'BAC-DRILLS-BUILD-2026-12-17-10';
+  var BUILD = 'BAC-DRILLS-BUILD-2026-12-18-1';
   var KEY = 'bac-drill-v1';
   var PROF = 'bac-profile-v1';
   var PART = 30;
@@ -112,15 +112,19 @@
   var PARTS = {
     ar:     [{ n: 'الجزء الأول', from: 0, to: 2, sec: 'text' }, { n: 'الجزء الثاني', from: 3, to: 5, sec: 'text' },
              { n: 'النحو', from: 6, to: 9, term: false, sec: 'nahw' }],
-    hist:   [{ n: 'الجزء الأول', from: 0, to: 2 }, { n: 'الجزء الثاني', from: 3, to: 5 }],
+    hist:   [{ n: 'الجزء الأول', from: 0, to: 2 }, { n: 'الجزء الثاني', from: 3, to: 5 },
+             { n: 'التاريخ المصري كله', from: 6, to: 6, term: false }],
     psy:    [{ n: 'الجزء الأول', from: 0, to: 2 }, { n: 'الجزء الثاني', from: 3, to: 5 }],
     chem:   [{ n: 'الجزء الأول', from: 0, to: 1 }, { n: 'الجزء الثاني', from: 2, to: 3 },
              { n: 'الكيمياء كلها', from: 4, to: 4, term: false }],
-    phys:   [{ n: 'الجزء الأول', from: 0, to: 1 }, { n: 'الجزء الثاني', from: 2, to: 6 }],
-    math:   [{ n: 'الجزء الأول', from: 0, to: 3 }, { n: 'الجزء الثاني', from: 4, to: 7 }],
+    phys:   [{ n: 'الجزء الأول', from: 0, to: 1 }, { n: 'الجزء الثاني', from: 2, to: 6 },
+             { n: 'الفيزياء كلها', from: 7, to: 7, term: false }],
+    math:   [{ n: 'الجزء الأول', from: 0, to: 3 }, { n: 'الجزء الثاني', from: 4, to: 7 },
+             { n: 'الرياضيات كلها', from: 8, to: 8, term: false }],
     acc:    [{ n: 'الجزء الأول', from: 0, to: 4 }, { n: 'الجزء الثاني', from: 5, to: 9 }],
     bizadm: [{ n: 'الجزء الأول', from: 0, to: 4 }, { n: 'الجزء الثاني', from: 5, to: 9 }],
-    prog:   [{ n: 'الجزء الأول', from: 0, to: 3 }, { n: 'الجزء الثاني', from: 4, to: 6 }],
+    prog:   [{ n: 'الجزء الأول', from: 0, to: 3 }, { n: 'الجزء الثاني', from: 4, to: 6 },
+             { n: 'البرمجة والذكاء الاصطناعي كلها', from: 7, to: 7, term: false }],
     eng:    [{ n: 'الجزء الأول', from: 0, to: 4 }, { n: 'الجزء الثاني', from: 5, to: 9 }],
     fr:     [{ n: 'الجزء الأول', from: 0, to: 2 }, { n: 'الجزء الثاني', from: 3, to: 5 }],
     zh:     [{ n: 'الجزء الأول', from: 0, to: 5 }, { n: 'الجزء الثاني', from: 6, to: 8 }]
@@ -620,8 +624,12 @@
       var pct = total ? Math.round(d / total * 100) : 0;
       var names = [];
       for (var k2 = 0; k2 < us.length; k2++) { names.push(stripPartPrefix(us[k2].name)); }
+      /* جزء فيه وحدة واحدة = الشامل على المادة. الاسم بيتاخد من الوحدة نفسها
+         مش من خريطة الأجزاء، فالإصدار الإنجليزي بياخد اسمه بدل الاسم العربي. */
+      var pTitle = (us.length === 1) ? stripPartPrefix(us[0].name) : p.n;
       h += '<button class="unit" type="button" data-part="' + i + '">'
-        + '<span class="top"><span class="ttl' + (EN ? ' ci' : '') + '" dir="' + CDIR + '">' + p.n + '</span>'
+        + '<span class="top"><span class="ttl' + (EN ? ' ci' : '') + '" dir="' + CDIR + '">'
+        + (EN ? pTitle : isoText(pTitle)) + '</span>'
         + '<span class="cnt"><b>' + arNum(d) + '</b> من ' + arNum(total)
         + '<span class="pc' + (rest === 0 ? ' full' : '') + '">' + arNum(pct) + '٪</span></span></span>'
         + '<span class="bar"><i style="width:' + pct + '%"></i></span>'
