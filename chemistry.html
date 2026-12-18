@@ -36,7 +36,22 @@
 })();
 </script>
 <script src="drills.js?v=b20"></script>
-<script src="chem-comp.js?v=1"></script>
+<script>
+(function(){
+  /* نسخة عربي ونسخة إنجليزي: كل واحدة بتاخد ملف الشامل بتاعها، زي صفحة البرمجة. */
+  var ar = 'chem-comp.js?v=1', en = 'chem-comp-en.js?v=1', f = ar;
+  try{
+    var q = /[?&]med=([a-z]+)/.exec(location.search);
+    var m = q ? q[1] : null;
+    if(!m){
+      var p = JSON.parse(localStorage.getItem('bac-profile-v1') || 'null');
+      m = p && p.med;
+    }
+    if(m === 'en'){ f = en; }
+  }catch(e){}
+  document.write('<scr' + 'ipt src="' + f + '"><\/scr' + 'ipt>');
+})();
+</script>
 <script src="chem-deep-v2.js?v=2"></script>
 <script src="theme.js?v=b1"></script>
 <script>
