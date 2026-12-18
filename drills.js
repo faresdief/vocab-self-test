@@ -51,7 +51,7 @@
     });
     var out = BASE_ITEMS.slice();
     for (var k = 0; k < rows.length; k++) { out = out.concat(rows[k].a); }
-    D.items = out;
+    D.items = normalizeItems(out);
   }
   function refreshAfterPush() {
     UNITS = buildUnits(secItems(secKey));
@@ -145,12 +145,58 @@
   };
   var SEC_DEF = SECTIONS[String(D.id).replace(/-en$/, '')] || null;
   var secKey = '';
-  /* الشامل على كل الفروع مع بعض (بيوصل من ملف البيانات في D.mix) */
+  /* «مختلط»: كل مجموعة قايمة أسئلتها جاهزة بمعرّفاتها. المادة بتوصل مجموعتها
+     الأساسية في D.mix، وأي مجموعة تانية بتتضاف هنا في المحرّك. */
   var MIX = D.mix || null;
+  var MIX_EXTRA = {
+    ar: [{
+      n: 'مراجعة شاملة: نحو ونصوص وقصة',
+      sub: 'على المنهج كله: دروس النحو الخمسة ودروس النصوص الستة والقصة',
+      one: true,
+      ids: ['nh-001', 'ar-001', 'ar-s1-01', 'nh-003', 'ar-002', 'ar-s2-01', 'nh-005', 'ar-008', 'ar-s3-01', 'nh-006', 'ar-015', 'ar-s4-01', 'nh-101', 'ar-018', 'ar-s5-01', 'nh-102', 'ar-019', 'ar-s6-01', 'nh-104', 'ar-026', 'ar-s7-01', 'nh-105', 'ar-034', 'ar-s8-01', 'nh-301', 'ar-040', 'ar-s9-01', 'nh-302', 'ar-048', 'ar-s10-01', 'nh-304', 'ar-056', 'nh-305', 'ar-062', 'nh-401', 'ar-069', 'nh-402', 'ar-074', 'nh-403', 'ar-082', 'nh-406', 'ar-089', 'nh-501', 'ar-096', 'nh-503', 'ar-103', 'nh-505', 'ar-108', 'nh-506', 'ar-115']
+    }]
+  };
+  function mixSets() {
+    var out = [];
+    if (MIX && MIX.ids && MIX.ids.length) { out.push({ n: MIX.n || 'الشامل', ids: MIX.ids }); }
+    var ex = MIX_EXTRA[String(D.id).replace(/-en$/, '')] || null;
+    if (ex) { for (var i = 0; i < ex.length; i++) { out.push(ex[i]); } }
+    return out;
+  }
+  var MIXES = mixSets();
   function secDefOf(k) {
     if (!SEC_DEF || !k) { return null; }
     for (var i = 0; i < SEC_DEF.length; i++) { if (SEC_DEF[i].k === k) { return SEC_DEF[i]; } }
     return null;
+  }
+
+  /* دروس إضافية خارج المنهج: في بعض المواد فيه دروس في بيانات المادة مش من كتاب
+     الوزارة، ومعلَّمة في اسمها بكلمة «إضافي». الدروس دي بتتجمّع في وحدة واحدة
+     في آخر فرعها، فمش بتتخلط بدروس الكتاب ولا بتدخل في تدريب الوحدة الشامل. */
+  var OFFBOOK = {
+    ar: { sec: 'nahw', mark: /\s*·\s*إضافي\s*$/, unit: 'دروس إضافية (خارج منهج البكالوريا)' }
+  };
+  var OFF = OFFBOOK[String(D.id).replace(/-en$/, '')] || null;
+  function offbookItem(it) {
+    if (!OFF) { return false; }
+    if (it.__off) { return true; }
+    if (secOf(it) === OFF.sec && OFF.mark.test(String(it.l || ''))) { it.__off = 1; return true; }
+    return false;
+  }
+  /* الأسئلة الإضافية بتتنقل لآخر قايمة الأسئلة، فبتطلع وحدة في آخر الفرع،
+     واسم الدرس بيتشال منه «· إضافي» لأن اسم الوحدة بيقولها. */
+  function normalizeItems(arr) {
+    if (!OFF) { return arr; }
+    var keep = [], off = [];
+    for (var i = 0; i < arr.length; i++) {
+      var it = arr[i];
+      if (offbookItem(it)) {
+        it.l = String(it.l || '').replace(OFF.mark, '');
+        it.u = OFF.unit;
+        off.push(it);
+      } else { keep.push(it); }
+    }
+    return off.length ? keep.concat(off) : arr;
   }
 
   /* محتوى إنجليزي جوه صفحة عربية: كل نص إنجليزي بيتحط في جزيرة LTR لوحده
@@ -325,6 +371,7 @@
     }
     return out;
   }
+  D.items = normalizeItems(D.items);
   var UNITS = buildUnits(D.items);
 
   /* أجزاء المادة — بنستخدمها بس لو التقسيم بيغطي الوحدات كلها بالظبط.
@@ -484,6 +531,7 @@
     var head = 'من نص';
     if (sec === 'gram') { head = 'من درس القواعد'; }
     else if (sec === 'vocab') { head = 'من كلمات'; }
+    else if (sec === 'story') { head = 'من قصة'; }
     else if (/شعري/.test(lesson)) { head = 'من نص شعري'; }
     return name ? head + ': ' + shortName(name, 46) : head;
   }
@@ -724,63 +772,90 @@
   }
 
   /* ---------- مختلط: الشامل على الفرعين معًا ---------- */
-  function mixItems() {
-    if (!MIX || !MIX.ids) { return []; }
+  function mixItems(set) {
+    if (!set || !set.ids) { return []; }
     var out = [];
-    for (var i = 0; i < MIX.ids.length; i++) {
-      var it = metaOf(MIX.ids[i]);
+    for (var i = 0; i < set.ids.length; i++) {
+      var it = metaOf(set.ids[i]);
       if (it) { out.push(it); }
     }
     return out;
+  }
+  /* توزيع أسئلة المجموعة على فروع المادة، بيتكتب في سطر صغير تحت الكارت */
+  function mixSecLine(items) {
+    var seen = {}, out = [];
+    for (var i = 0; i < items.length; i++) {
+      var k = secOf(items[i]);
+      seen[k] = (seen[k] || 0) + 1;
+    }
+    if (SEC_DEF) {
+      for (var j = 0; j < SEC_DEF.length; j++) {
+        var n = seen[SEC_DEF[j].k];
+        if (!n) { continue; }
+        out.push('من ' + (SEC_DEF[j].t || SEC_DEF[j].n) + ' ' + arNum(n));
+        delete seen[SEC_DEF[j].k];
+      }
+    }
+    for (var k2 in seen) { if (seen[k2]) { out.push('من ' + esc(k2) + ' ' + arNum(seen[k2])); } }
+    return out.join(' · ');
+  }
+  function mixCard(si) {
+    var set = MIXES[si];
+    var items = mixItems(set);
+    var total = items.length || (set && set.ids ? set.ids.length : 0);
+    var d = answeredIn(items), rest = total - d;
+    var pct = total ? Math.round(d / total * 100) : 0;
+    var secs = mixSecLine(items);
+    return '<button class="unit allq" type="button" data-mix="' + si + '">'
+      + '<span class="top"><span class="ttl">' + esc(set.n) + '</span>'
+      + '<span class="cnt"><b>' + arNum(d) + '</b> من ' + arNum(total)
+      + '<span class="pc' + (rest === 0 ? ' full' : '') + '">' + arNum(pct) + '٪</span></span></span>'
+      + '<span class="bar"><i style="width:' + pct + '%"></i></span>'
+      + '<span class="sub">' + (rest === 0
+        ? 'أُتمّت أسئلة المجموعة · اضغط للمراجعة من جديد'
+        : (set.sub ? esc(set.sub) + ' · ' : 'الأسئلة اللي لسه ما اتجاوبتش · ') + 'متبقٍ ' + cnt(rest, NUM_Q)) + '</span>'
+      + (secs ? '<span class="sub2">' + secs + '</span>' : '')
+      + '</button>';
   }
   function renderMixed() {
     stopTimer();
     view = 'units';
     partIdx = -1;
-    var items = mixItems();
-    var d = answeredIn(items), total = items.length, rest = total - d;
-    var pct = total ? Math.round(d / total * 100) : 0;
-    var nn = 0, nt = 0;
-    for (var i = 0; i < items.length; i++) {
-      if (secOf(items[i]) === 'nahw') { nn++; } else { nt++; }
-    }
     var h = '<div class="band"><span class="kick">' + D.subject + '</span><h1>مختلط</h1>'
-      + '<p>الشامل على الفرعين معًا: أسئلة نحو وأسئلة نصوص وقراءة في مجموعة واحدة، بالتبادل.</p></div>';
+      + '<p>مراجعة على فروع المادة معًا: نحو ونصوص وقراءة وقصة في مجموعة واحدة، بالتبادل.</p></div>';
     if (D.note) { h += '<div class="card"><p class="note">' + D.note + '</p></div>'; }
     h += secRow() + pendingNote();
     h += '<div class="list">';
-    h += '<button class="unit allq" type="button" id="mixall">'
-      + '<span class="top"><span class="ttl">الشامل: نحو ونصوص</span>'
-      + '<span class="cnt"><b>' + arNum(d) + '</b> من ' + arNum(total)
-      + '<span class="pc' + (rest === 0 ? ' full' : '') + '">' + arNum(pct) + '٪</span></span></span>'
-      + '<span class="bar"><i style="width:' + pct + '%"></i></span>'
-      + '<span class="sub">' + (rest === 0
-        ? 'أُتمّت أسئلة الشامل · اضغط للمراجعة من جديد'
-        : 'الأسئلة اللي لسه ما اتجاوبتش · ' + cnt(rest, NUM_Q)) + '</span>'
-      + '<span class="sub2">من النحو ' + arNum(nn) + ' · من نصوص وقراءة ' + arNum(nt) + '</span>'
-      + '</button>';
+    for (var si = 0; si < MIXES.length; si++) { h += mixCard(si); }
     h += toolCards();
     h += '</div>';
     root.innerHTML = h;
-    var ma = document.getElementById('mixall');
-    if (ma) { ma.addEventListener('click', startMix); }
+    var mb = root.querySelectorAll('[data-mix]');
+    for (var b = 0; b < mb.length; b++) {
+      mb[b].addEventListener('click', function (e) {
+        startMix(parseInt(e.currentTarget.getAttribute('data-mix'), 10));
+      });
+    }
     wireToolCards();
     wireSecRow();
     var rlm = document.getElementById('retryload');
     if (rlm) { rlm.addEventListener('click', function () { PENDING = (window.__DEFER || []).slice(); renderUnits(); loadDeferred(); }); }
   }
 
-  function startMix() {
-    var items = mixItems();
+  function startMix(si) {
+    var set = MIXES[si] || MIXES[0];
+    if (!set) { return renderUnits(); }
+    var items = mixItems(set);
     /* ملفات وحدات لسه بتوصل: منبدأش بمجموعة ناقصة */
-    if (PENDING.length && MIX && MIX.ids && items.length < MIX.ids.length) { return renderMixed(); }
+    if (PENDING.length && set.ids && items.length < set.ids.length) { return renderMixed(); }
     if (!items.length) { return renderMixed(); }
     var rest = unansweredIn(items);
-    /* خلص الشامل: الضغط عليه يرجّعك عليه من الأول للمراجعة */
+    /* خلصت المجموعة: الضغط عليها يرجّعك عليها من الأول للمراجعة */
     if (!rest.length) { rest = items.slice(); }
-    var size = chunkSize(items.length);
+    /* المجموعة المعلَّمة one بتمشي مرة واحدة كاملة، زي الشامل القديم */
+    var size = set.one ? items.length : chunkSize(items.length);
     dr = { unit: -1, lesson: null, items: items, size: size, queue: rest.slice(0, size),
-           qi: 0, hit: 0, missed: [], mode: 'mix', title: (MIX && MIX.n) || 'الشامل: نحو ونصوص' };
+           qi: 0, hit: 0, missed: [], mode: 'mix', mix: si, title: set.n };
     view = 'drill';
     renderQ();
   }
@@ -789,7 +864,7 @@
     stopTimer();
     view = 'units';
     /* مختلط: مجموعة واحدة فيها نحو ونصوص مع بعض */
-    if (MIX && SEC_DEF && !secKey) { return renderMixed(); }
+    if (MIXES.length && SEC_DEF && !secKey) { return renderMixed(); }
     if (HAS_PARTS && partIdx < 0) { return renderParts(); }
     var us = unitsOfPart(partIdx);
     var h = '';
@@ -1365,7 +1440,7 @@
     h += '</div></div>';
     root.innerHTML = h;
     var again = document.getElementById('again');
-    if (again) { again.addEventListener('click', function () { if (dr.mode === 'mix') { startMix(); } else { startDrill(dr.unit, dr.lesson); } }); }
+    if (again) { again.addEventListener('click', function () { if (dr.mode === 'mix') { startMix(dr.mix || 0); } else { startDrill(dr.unit, dr.lesson); } }); }
     document.getElementById('back').addEventListener('click', function () {
       if (dr.mode === 'mix' || !UNITS[dr.unit] || UNITS[dr.unit].lessons.length <= 1) { return renderUnits(); }
       renderUnit();
