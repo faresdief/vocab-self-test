@@ -36,6 +36,22 @@
 })();
 </script>
 <script src="drills.js?v=b20"></script>
+<script>
+/* ملف الشامل: بيتحمّل بعد المحرّك، وبيختار نسخة العربي أو اللغات زي ملف البيانات. */
+(function(){
+  var list = 'acc-comp.js';
+  try{
+    var q = /[?&]med=([a-z]+)/.exec(location.search);
+    var m = q ? q[1] : null;
+    if(!m){
+      var p = JSON.parse(localStorage.getItem('bac-profile-v1') || 'null');
+      m = p && p.med;
+    }
+    if(m === 'en'){ list = 'acc-en-comp.js'; }
+  }catch(e){}
+  document.write('<scr' + 'ipt src="' + list + '?v=1"><\/scr' + 'ipt>');
+})();
+</script>
 <script src="theme.js?v=b1"></script>
 <script>
 /* عامل الخدمة: بيسجّل نفسه من غير ما يعطّل الصفحة. ولما نسخة جديدة تاخد
