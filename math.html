@@ -36,7 +36,22 @@
 })();
 </script>
 <script src="drills.js?v=b21"></script>
-<script src="math-comp.js?v=1"></script>
+<script>
+(function(){
+  /* الشامل بيتحمّل بنسخة نفس الطبعة: عربي مع العربي، وإنجليزي مع الإنجليزي. */
+  var ar = 'math-comp.js', en = 'math-comp-en.js', f = ar;
+  try{
+    var q = /[?&]med=([a-z]+)/.exec(location.search);
+    var m = q ? q[1] : null;
+    if(!m){
+      var p = JSON.parse(localStorage.getItem('bac-profile-v1') || 'null');
+      m = p && p.med;
+    }
+    if(m === 'en'){ f = en; }
+  }catch(e){}
+  document.write('<scr' + 'ipt src="' + f + '?v=1"><\/scr' + 'ipt>');
+})();
+</script>
 <script src="theme.js?v=b1"></script>
 <script>
 /* عامل الخدمة: بيسجّل نفسه من غير ما يعطّل الصفحة. ولما نسخة جديدة تاخد
