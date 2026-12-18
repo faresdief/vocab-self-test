@@ -394,8 +394,11 @@ html[data-mode="dark"] .qnavbtn:active:not([disabled]){background:#2b3350}
 html[data-mode="dark"] .qnavbtn.nxt{background:#8b9bff;border-color:#8b9bff;color:#0d1017}
 html[data-mode="dark"] .qnavbtn.nxt:active:not([disabled]){background:#7b8bf0}
 html[data-mode="dark"] .qnavbtn[disabled]{opacity:.5}
-.qnavrow.answered .qnavbtn.nxt{background:#fdfdff;border-color:rgba(74,91,208,.35);color:#2f3a8f;box-shadow:none}
-html[data-mode="dark"] .qnavrow.answered .qnavbtn.nxt{background:#232a3f;border-color:#3a4460;color:#c9d0ff}
+/* بعد الإجابة: التالي الأساسي هو الطريق الوحيد للأمام، والرجوع للسؤال السابق
+   بيفضل متاح كزرار ثانوي صغير، فالزرارين ما يقفوش جنب بعض بنفس الشكل. */
+.qnavrow.answered{justify-content:flex-start;margin-top:12px}
+.qnavrow.answered .qnavbtn{flex:0 0 auto;min-height:44px;padding:8px 18px;font-size:.875rem}
+.qnavrow.answered .qnavbtn.nxt{display:none}
 
 /* جزيرة LTR جوه نص عربي: ما تتكسرش على سطرين، فتلفّ كلها لسطر جديد */
 .iso{display:inline-block;max-width:100%;vertical-align:baseline}
