@@ -1332,8 +1332,11 @@
       h += '<div class="qtext' + (EN ? ' ci' : '') + '" id="question-text" dir="' + CDIR + '">' + qHtml(item) + '</div>';
     }
     if (item.p) {
+      /* صفحة واحدة أو مدى صفحات: «ص ٦» أو «ص ١ إلى ٦». */
       h += '<div class="ref">المرجع: ' + (item.ps ? item.ps + '، ص ' : 'ص ')
-        + '<bdi class="ci" dir="ltr">' + arNum(item.p) + '</bdi></div>';
+        + '<bdi class="ci" dir="ltr">' + arNum(item.p) + '</bdi>'
+        + (item.p2 ? ' إلى <bdi class="ci" dir="ltr">' + arNum(item.p2) + '</bdi>' : '')
+        + '</div>';
     }
     h += '</div>';
     h += '<div class="qside">';
