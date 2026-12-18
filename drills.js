@@ -215,7 +215,9 @@
   /* المقاطع الرياضية جوه نص عربي: أرقام وحروف وأسطر وأسس وعلامات حساب.
      بنلفّها كلها في جزيرة LTR واحدة، وإلا الأس والأقواس والإشارات بتتقلب. */
   var MCH = '0-9A-Za-z\u0660-\u0669\u06F0-\u06F9'
-    + '\u00B0%^\/=+\\-\u2212\u00D7\u00F7\u00B7\u2022.,()\\[\\]{}<>'
+    /* الأقواس مش جزء من الجزيرة: القوس لوحده بيتفصل عن شريكه، فـ«(كتاب الوزارة، ص٦)»
+       بيطلع القوس في جزيرة لوحده. الفاصلة والنقطة وأكبر/أصغر بس اللي بيفضلوا. */
+    + '\u00B0%^\/=+\\-\u2212\u00D7\u00F7\u00B7\u2022.,<>'
     + '\u00B2\u00B3\u00B9\u2070-\u209F\u207A-\u207F'
     + '\u221A\u2264\u2265\u2260\u2248\u221E'
     /* حروف يونانية (θ، Δ، Σ، λ…) جزء من المعادلة، فلازم تدخل في الجزيرة نفسها؛
@@ -319,6 +321,72 @@
     return true;
   }
 
+  /* ---------- ترحيل معرّفات بنك الصينية ----------
+     معرّفات الصينية كانت ch-001..ch-144، وده نفس بادئة بنك الكيمياء، فتقدّم
+     الطالب في مادة كان ممكن يتلبّس على التانية. المعرّفات بقت zh-c001..zh-c144،
+     وتقدّم الطالب المسجّل على القديم بيتنقل للجديد مرة واحدة، في مادة الصينية بس. */
+  var RENAMED_IDS = {
+    'ch-001': 'zh-c001', 'ch-002': 'zh-c002', 'ch-003': 'zh-c003', 'ch-004': 'zh-c004',
+    'ch-005': 'zh-c005', 'ch-006': 'zh-c006', 'ch-007': 'zh-c007', 'ch-008': 'zh-c008',
+    'ch-009': 'zh-c009', 'ch-010': 'zh-c010', 'ch-011': 'zh-c011', 'ch-012': 'zh-c012',
+    'ch-013': 'zh-c013', 'ch-014': 'zh-c014', 'ch-015': 'zh-c015', 'ch-016': 'zh-c016',
+    'ch-017': 'zh-c017', 'ch-018': 'zh-c018', 'ch-019': 'zh-c019', 'ch-020': 'zh-c020',
+    'ch-021': 'zh-c021', 'ch-022': 'zh-c022', 'ch-023': 'zh-c023', 'ch-024': 'zh-c024',
+    'ch-025': 'zh-c025', 'ch-026': 'zh-c026', 'ch-027': 'zh-c027', 'ch-028': 'zh-c028',
+    'ch-029': 'zh-c029', 'ch-030': 'zh-c030', 'ch-031': 'zh-c031', 'ch-032': 'zh-c032',
+    'ch-033': 'zh-c033', 'ch-034': 'zh-c034', 'ch-035': 'zh-c035', 'ch-036': 'zh-c036',
+    'ch-037': 'zh-c037', 'ch-038': 'zh-c038', 'ch-039': 'zh-c039', 'ch-040': 'zh-c040',
+    'ch-041': 'zh-c041', 'ch-042': 'zh-c042', 'ch-043': 'zh-c043', 'ch-044': 'zh-c044',
+    'ch-045': 'zh-c045', 'ch-046': 'zh-c046', 'ch-047': 'zh-c047', 'ch-048': 'zh-c048',
+    'ch-049': 'zh-c049', 'ch-050': 'zh-c050', 'ch-051': 'zh-c051', 'ch-052': 'zh-c052',
+    'ch-053': 'zh-c053', 'ch-054': 'zh-c054', 'ch-055': 'zh-c055', 'ch-056': 'zh-c056',
+    'ch-057': 'zh-c057', 'ch-058': 'zh-c058', 'ch-059': 'zh-c059', 'ch-060': 'zh-c060',
+    'ch-061': 'zh-c061', 'ch-062': 'zh-c062', 'ch-063': 'zh-c063', 'ch-064': 'zh-c064',
+    'ch-065': 'zh-c065', 'ch-066': 'zh-c066', 'ch-067': 'zh-c067', 'ch-068': 'zh-c068',
+    'ch-069': 'zh-c069', 'ch-070': 'zh-c070', 'ch-071': 'zh-c071', 'ch-072': 'zh-c072',
+    'ch-073': 'zh-c073', 'ch-074': 'zh-c074', 'ch-075': 'zh-c075', 'ch-076': 'zh-c076',
+    'ch-077': 'zh-c077', 'ch-078': 'zh-c078', 'ch-079': 'zh-c079', 'ch-080': 'zh-c080',
+    'ch-081': 'zh-c081', 'ch-082': 'zh-c082', 'ch-083': 'zh-c083', 'ch-084': 'zh-c084',
+    'ch-085': 'zh-c085', 'ch-086': 'zh-c086', 'ch-087': 'zh-c087', 'ch-088': 'zh-c088',
+    'ch-089': 'zh-c089', 'ch-090': 'zh-c090', 'ch-091': 'zh-c091', 'ch-092': 'zh-c092',
+    'ch-093': 'zh-c093', 'ch-094': 'zh-c094', 'ch-095': 'zh-c095', 'ch-096': 'zh-c096',
+    'ch-097': 'zh-c097', 'ch-098': 'zh-c098', 'ch-099': 'zh-c099', 'ch-100': 'zh-c100',
+    'ch-101': 'zh-c101', 'ch-102': 'zh-c102', 'ch-103': 'zh-c103', 'ch-104': 'zh-c104',
+    'ch-105': 'zh-c105', 'ch-106': 'zh-c106', 'ch-107': 'zh-c107', 'ch-108': 'zh-c108',
+    'ch-109': 'zh-c109', 'ch-110': 'zh-c110', 'ch-111': 'zh-c111', 'ch-112': 'zh-c112',
+    'ch-113': 'zh-c113', 'ch-114': 'zh-c114', 'ch-115': 'zh-c115', 'ch-116': 'zh-c116',
+    'ch-117': 'zh-c117', 'ch-118': 'zh-c118', 'ch-119': 'zh-c119', 'ch-120': 'zh-c120',
+    'ch-121': 'zh-c121', 'ch-122': 'zh-c122', 'ch-123': 'zh-c123', 'ch-124': 'zh-c124',
+    'ch-125': 'zh-c125', 'ch-126': 'zh-c126', 'ch-127': 'zh-c127', 'ch-128': 'zh-c128',
+    'ch-129': 'zh-c129', 'ch-130': 'zh-c130', 'ch-131': 'zh-c131', 'ch-132': 'zh-c132',
+    'ch-133': 'zh-c133', 'ch-134': 'zh-c134', 'ch-135': 'zh-c135', 'ch-136': 'zh-c136',
+    'ch-137': 'zh-c137', 'ch-138': 'zh-c138', 'ch-139': 'zh-c139', 'ch-140': 'zh-c140',
+    'ch-141': 'zh-c141', 'ch-142': 'zh-c142', 'ch-143': 'zh-c143', 'ch-144': 'zh-c144'
+  };
+  var RENAMED_ONCE = 'zh-ids-2026-12-19';
+  /* بيرجّع true لما التخزين يتلمس (الترحيل اتنفّذ أول مرة)، فنحفظ مرة واحدة بس.
+     الترحيل ده مقصور على مادة الصينية (subjects.zh) عشان بنك الكيمياء لسه
+     بيستخدم ch-001..ch-144 وتقدّمه ما يتغيّرش. */
+  function migrateRenamed(o) {
+    if (!o.renamed || typeof o.renamed !== 'object') { o.renamed = {}; }
+    if (owns(o.renamed, RENAMED_ONCE)) { return false; }
+    var st = (o.subjects || {}).zh;
+    if (st) {
+      var fields = ['answered', 'miss'];
+      for (var fi = 0; fi < fields.length; fi++) {
+        var m = st[fields[fi]];
+        if (!m || typeof m !== 'object') { continue; }
+        for (var from in RENAMED_IDS) {
+          if (!owns(RENAMED_IDS, from) || !owns(m, from)) { continue; }
+          if (!owns(m, RENAMED_IDS[from])) { m[RENAMED_IDS[from]] = m[from]; }
+          delete m[from];
+        }
+      }
+    }
+    o.renamed[RENAMED_ONCE] = Date.now();
+    return true;
+  }
+
   function load() {
     try {
       var o = JSON.parse(localStorage.getItem(KEY) || '{}');
@@ -326,6 +394,8 @@
       if (!o.subjects) { o.subjects = {}; }
       /* ترحيل مرة واحدة: تقدّم الأسئلة المكرّرة اللي اتشالت بيتنقل لتوأمها. */
       if (migrateMerged(o)) { save(o); }
+      /* ترحيل معرّفات الصينية ch-* إلى zh-c*: مرة واحدة لكل جهاز. */
+      if (migrateRenamed(o)) { save(o); }
       if (!o.subjects[D.id]) { o.subjects[D.id] = { answered: {} }; }
       if (!o.subjects[D.id].answered) { o.subjects[D.id].answered = {}; }
       return o;
@@ -1455,10 +1525,12 @@
        ما يبقاش قدام الطالب زرارين بنفس الشكل بيعملوا حاجة واحدة. */
     var nr = root.querySelector('.qnavrow');
     if (nr) { nr.className = 'qnavrow answered'; }
-    if (!ok && item.e) {
+    /* الشرح متاح بعد أي إجابة، صح أو غلط: لو الإجابة غلط اللوحة مفتوحة زي الأول،
+       ولو صح اللوحة مقفولة والزرار بيقول إن فيه شرح تحت. */
+    if (item.e) {
       document.getElementById('whywrap').innerHTML =
-        '<div class="whywrap"><button class="why" type="button" id="why" aria-expanded="true">شرح السؤال</button></div>'
-        + '<div class="panel" id="panel"><div class="ph"><b>شرح مبسط</b>'
+        '<div class="whywrap"><button class="why" type="button" id="why" aria-expanded="' + (ok ? 'false' : 'true') + '">شرح السؤال</button></div>'
+        + '<div class="panel" id="panel"' + (ok ? ' hidden' : '') + '><div class="ph"><b>شرح مبسط</b>'
         + '<button class="x" type="button" id="px" aria-label="إغلاق الشرح">×</button></div>'
         + '<p' + (EN ? ' class="ci" dir="ltr"' : '') + '>' + (EN ? tx(item.e) : isoText(item.e)) + '</p></div>';
       document.getElementById('why').addEventListener('click', function () {

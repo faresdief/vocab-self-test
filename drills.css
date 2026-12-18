@@ -283,8 +283,7 @@ html[data-mode="dark"] .qgrid .qstem{border-color:var(--line)}
   body[data-question-size] .qgrid.en{direction:ltr}
   body[data-question-size] .qgrid .qstem{position:sticky;inset-block-start:8px;min-width:0;max-height:max(12rem,calc(100dvh - 148px));
     overflow:auto;align-self:start;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px}
-  body[data-question-size] .qgrid .qside{min-width:0;max-height:max(12rem,calc(100dvh - 148px));
-    overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;padding:5px}
+  body[data-question-size] .qgrid .qside{min-width:0;padding:5px}
   body[data-question-size] .qgrid .qstem{overscroll-behavior:contain}
 }
 @media (min-width:640px) and (max-width:759px){
@@ -315,7 +314,7 @@ body[data-question-size] .question-focus .qgrid .qtext{font-size:clamp(1.5rem,3.
   padding:0;overflow-wrap:anywhere}
 .question-focus .qgrid .ref{font-size:.85rem;margin:10px 0 0;line-height:1.5}
 .question-focus .opts{gap:clamp(6px,1.3vh,12px)}
-body[data-question-size] .question-focus .qgrid .opt{font-size:clamp(1rem,2.15vw,1.375rem);line-height:1.4;
+body[data-question-size] .question-focus .qgrid .opt{font-size:clamp(1.375rem,2.6vw,1.75rem);line-height:1.4;
   min-height:clamp(44px,7vh,66px);padding:clamp(7px,1.35vh,13px) clamp(10px,1.65vw,18px);border-radius:14px}
 .question-focus .qgrid .next{min-height:44px;font-size:1.05rem;margin-top:clamp(8px,1.4vh,14px)}
 .question-focus .next:disabled{background:var(--card);border-color:var(--line);color:var(--dim);cursor:default}
