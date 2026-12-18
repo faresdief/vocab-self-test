@@ -76,6 +76,10 @@ p.lead{margin:0;color:var(--dim);font-size:.9375rem;line-height:1.6}
   font-size:1rem;font-weight:600;line-height:1.55;cursor:pointer;
   box-shadow:var(--shadow)}
 .opt:active{background:#f4f6fd}
+/* نص الخيار كتلة واحدة: الفليكس بتاع الزرار مش بيقسّم الجملة لكلمات/أعمدة. */
+.opt .otxt{flex:1 1 auto;min-width:0;display:block}
+.opt .otxt[dir=rtl]{text-align:right}
+.opt .otxt[dir=ltr]{text-align:left}
 /* اختيار قبل التأكيد: الاختيار بيتعلّم الأول، وزرار «كمل» هو اللي بيثبّته */
 .opt.sel{border-color:#4a5bd0;border-width:2.5px;background:#eef1fb;font-weight:800}
 .opt.sel::after{content:"\2713";font-size:1.05rem;font-weight:800;color:#2f3a8f;line-height:1}

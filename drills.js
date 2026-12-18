@@ -252,6 +252,8 @@
       .replace(/([A-Za-z]) \(/g, '$1\u00A0(');
   }
   var CDIR = EN ? 'ltr' : 'auto';
+  /* اتجاه الخيار: عربي دايمًا RTL، فالجزيرة اللاتينية تفضل جوه السطر بدل ما تقلب الاتجاه. */
+  var ODIR = EN ? 'ltr' : 'rtl';
   var CCLS = EN ? ' class="ci"' : '';
 
   var root = document.getElementById('root');
@@ -1282,7 +1284,10 @@
     h += '<div class="qside">';
     h += '<div class="opts" id="opts">';
     for (var i = 0; i < ord.length; i++) {
-      h += '<button class="opt' + (EN ? ' ci' : '') + '" dir="' + CDIR + '" type="button" aria-pressed="false" data-i="' + ord[i] + '">' + (EN ? tx(item.o[ord[i]]) : isoText(item.o[ord[i]])) + '</button>';
+      /* خيار واحد = سطر واحد: النص كله جوه عنصر واحد عشان الجزيرة اللاتينية
+         (أو المعادلة) تفضل جوه الجملة، ما تتحولش لعمود لوحدها في الفليكس. */
+      h += '<button class="opt' + (EN ? ' ci' : '') + '" dir="' + ODIR + '" type="button" aria-pressed="false" data-i="' + ord[i] + '">'
+        + '<span class="otxt" dir="' + ODIR + '">' + (EN ? tx(item.o[ord[i]]) : isoText(item.o[ord[i]])) + '</span></button>';
     }
     h += '</div><div id="confirmwrap"></div><div id="fb"></div><div id="whywrap"></div><div id="nextwrap"></div>';
     /* التنقل بين الأسئلة تحت الإجابات: السؤال، الإجابات، وبعدها الزرارين */
@@ -1706,9 +1711,9 @@
     h += '<div class="qside"><div class="opts" id="opts">';
     for (var i = 0; i < ord.length; i++) {
       var sel = (exam.answers[exam.qi] === ord[i]);
-      h += '<button class="opt' + (EN ? ' ci' : '') + (sel ? ' sel' : '') + '" dir="' + CDIR + '" type="button" aria-pressed="'
+      h += '<button class="opt' + (EN ? ' ci' : '') + (sel ? ' sel' : '') + '" dir="' + ODIR + '" type="button" aria-pressed="'
         + (sel ? 'true' : 'false') + '" data-i="' + ord[i] + '">'
-        + (EN ? tx(item.o[ord[i]]) : isoText(item.o[ord[i]])) + '</button>';
+        + '<span class="otxt" dir="' + ODIR + '">' + (EN ? tx(item.o[ord[i]]) : isoText(item.o[ord[i]])) + '</span></button>';
     }
     h += '</div>' + navHtml(exam.qi, exam.total, 'xnavprev', 'xnavnext') + '</div></div></div>';
     root.innerHTML = h;
