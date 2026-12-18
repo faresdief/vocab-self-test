@@ -56,11 +56,18 @@
   function refreshAfterPush() {
     UNITS = buildUnits(secItems(secKey));
     PARTS_DEF = partDefs();
-    /* آخر ملف وصل: لو التقسيم مش مغطّي الوحدات كلها بالظبط، منعرضش أجزاء. */
+    /* آخر ملف وصل: لو التقسيم مش مغطّي الوحدات المعلنة في البيانات، منعرضش أجزاء.
+       المقارنة بعدد الوحدات المعلن (D.order، أو آخر جزء في PARTS) مش بعدد الملفات
+       اللي وصلت: ملف الشامل بيتحمّل بعد ملفات الوحدات، فكانت خطوة الأجزاء بتختفي
+       لحظة وصول آخر ملف وتفضل مخفية بعدها. ولو البيانات فيها وحدات أكتر من
+       المعلن، يبقى التقسيم مش مغطّيها، ومنعرضش أجزاء. */
     if (!PENDING.length && PARTS_DEF) {
-      var n = 0;
-      for (var pi = 0; pi < PARTS_DEF.length; pi++) { n += (PARTS_DEF[pi].to - PARTS_DEF[pi].from + 1); }
-      if (n !== UNITS.length) { PARTS_DEF = null; }
+      var n = 0, want = ORDER ? ORDER.length : 0;
+      for (var pi = 0; pi < PARTS_DEF.length; pi++) {
+        n += (PARTS_DEF[pi].to - PARTS_DEF[pi].from + 1);
+        if (!ORDER && PARTS_DEF[pi].to + 1 > want) { want = PARTS_DEF[pi].to + 1; }
+      }
+      if (n !== want || UNITS.length > want) { PARTS_DEF = null; }
     }
     HAS_PARTS = !!PARTS_DEF;
     if (!HAS_PARTS) { partIdx = -1; }
@@ -128,9 +135,12 @@
              { n: 'إدارة الأعمال كلها', from: 10, to: 10, term: false }],
     prog:   [{ n: 'الجزء الأول', from: 0, to: 3 }, { n: 'الجزء الثاني', from: 4, to: 6 },
              { n: 'البرمجة والذكاء الاصطناعي كلها', from: 7, to: 7, term: false }],
-    eng:    [{ n: 'الجزء الأول', from: 0, to: 4 }, { n: 'الجزء الثاني', from: 5, to: 9 }],
-    fr:     [{ n: 'الجزء الأول', from: 0, to: 2 }, { n: 'الجزء الثاني', from: 3, to: 5 }],
-    zh:     [{ n: 'الجزء الأول', from: 0, to: 5 }, { n: 'الجزء الثاني', from: 6, to: 8 }]
+    eng:    [{ n: 'الجزء الأول', from: 0, to: 4 }, { n: 'الجزء الثاني', from: 5, to: 9 },
+             { n: 'الإنجليزية كلها', from: 10, to: 10, term: false }],
+    fr:     [{ n: 'الجزء الأول', from: 0, to: 2 }, { n: 'الجزء الثاني', from: 3, to: 5 },
+             { n: 'الفرنسية كلها', from: 6, to: 6, term: false }],
+    zh:     [{ n: 'الجزء الأول', from: 0, to: 5 }, { n: 'الجزء الثاني', from: 6, to: 8 },
+             { n: 'الصينية كلها', from: 9, to: 9, term: false }]
   };
 
   /* فروع المادة (نحو / نصوص وقراءة…). لازم تتعرف قبل partDefs لأن
