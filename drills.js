@@ -279,11 +279,53 @@
   var EXAM_N = 20;          /* عدد أسئلة الامتحان */
   var EXAM_MIN = 1;         /* دقيقة لكل سؤال */
 
+
+  /* ---------- ترحيل التقدّم بعد حذف الأسئلة المكرّرة ----------
+     كل سؤال مكرّر اتشال من البنك ليه توأم اتساب في نفس الدرس. تقدّم الطالب
+     اللي كان مسجّل على المحذوف بيتنقل للمتروك مرة واحدة بس عند أول تحميل،
+     وبعدها مفتاح المحذوف بيتشال. مفيش أي تقدّم تاني بيتغيّر. */
+  var MERGED_IDS = {
+    'eng-5c02': 'eng-152',
+    'eng-5c03': 'eng-153',
+    'eng-6d05': 'eng-185',
+    'bizadm-n001': 'bus-011',
+    'bizadm-n004': 'bus-002',
+    'bizadm-n009': 'bus-017',
+    'bizadm-n017': 'bus-039',
+    'fr-320': 'fr-313',
+    'mat-en-2306': 'mat-en-2303'
+  };
+  var MERGED_ONCE = 'merged-dup-2026-12-18';
+  function owns(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
+  /* بيرجّع true لما التخزين يتلمس (الترحيل اتنفّذ أول مرة)، فنحفظ مرة واحدة بس. */
+  function migrateMerged(o) {
+    if (!o.merged || typeof o.merged !== 'object') { o.merged = {}; }
+    if (owns(o.merged, MERGED_ONCE)) { return false; }
+    var subs = o.subjects || {};
+    for (var sid in subs) {
+      if (!owns(subs, sid)) { continue; }
+      var st = subs[sid] || {}, fields = ['answered', 'miss'];
+      for (var fi = 0; fi < fields.length; fi++) {
+        var m = st[fields[fi]];
+        if (!m || typeof m !== 'object') { continue; }
+        for (var from in MERGED_IDS) {
+          if (!owns(MERGED_IDS, from) || !owns(m, from)) { continue; }
+          if (!owns(m, MERGED_IDS[from])) { m[MERGED_IDS[from]] = m[from]; }
+          delete m[from];
+        }
+      }
+    }
+    o.merged[MERGED_ONCE] = Date.now();
+    return true;
+  }
+
   function load() {
     try {
       var o = JSON.parse(localStorage.getItem(KEY) || '{}');
       if (!o || typeof o !== 'object') { o = {}; }
       if (!o.subjects) { o.subjects = {}; }
+      /* ترحيل مرة واحدة: تقدّم الأسئلة المكرّرة اللي اتشالت بيتنقل لتوأمها. */
+      if (migrateMerged(o)) { save(o); }
       if (!o.subjects[D.id]) { o.subjects[D.id] = { answered: {} }; }
       if (!o.subjects[D.id].answered) { o.subjects[D.id].answered = {}; }
       return o;
