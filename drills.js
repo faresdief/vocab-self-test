@@ -4,7 +4,7 @@
 (function () {
   "use strict";
 
-  var BUILD = 'BAC-DRILLS-BUILD-2026-12-18-1';
+  var BUILD = 'BAC-DRILLS-BUILD-2026-12-18-2';
   var KEY = 'bac-drill-v1';
   var PROF = 'bac-profile-v1';
   var PART = 30;
@@ -333,6 +333,50 @@
   function arNum(n) {
     var d = '٠١٢٣٤٥٦٧٨٩';
     return String(n).replace(/[0-9]/g, function (c) { return d.charAt(+c); });
+  }
+
+  /* ---------- رقم الوحدة في ترتيب الكتاب ----------
+     كارت الوحدة بيحمل اسمها بس، فمش باين رقمها. بنحسب الرقم من ترتيب الوحدة
+     في كتاب المادة (نفس الترتيب اللي الأجزاء ماشية عليه) وبنكتبه فوق الاسم:
+     «الوحدة الأولى»، «الوحدة الثانية»…
+     لو اسم الوحدة فيه رقمها أصلًا (الوحدة الأولى: …، Unit 3: …، الوحدة ١ · …)
+     مانضيفش رقم تاني فوقه. والفرع اللي هو نفسه الوحدة (النحو) أو فرع مش وحدات
+     (القصة) والدروس الإضافية مابياخدوش رقم. */
+  var ORD = ['الأولى', 'الثانية', 'الثالثة', 'الرابعة', 'الخامسة', 'السادسة', 'السابعة',
+             'الثامنة', 'التاسعة', 'العاشرة', 'الحادية عشرة', 'الثانية عشرة'];
+  var RX_UNIT_AR = /الوحدة\s*(?:[٠-٩0-9]+|الأولى|الثانية|الثالثة|الرابعة|الخامسة|السادسة|السابعة|الثامنة|التاسعة|العاشرة)/;
+  var RX_UNIT_LAT = /\b(?:unit|unité|unidad|unità)\s*[0-9]+/i;
+  function hasUnitNumber(name) {
+    var s = String(name == null ? '' : name);
+    return RX_UNIT_AR.test(s) || RX_UNIT_LAT.test(s);
+  }
+  function unitOrdinal(n) {
+    return ORD[n - 1] || arNum(n);
+  }
+  function unitNumberLabel(u, all) {
+    if (!u) { return ''; }
+    var name = String(u.name == null ? '' : u.name).trim();
+    if (!name || hasUnitNumber(name)) { return ''; }
+    if (secKey === 'story') { return ''; }
+    var sd = secDefOf(secKey);
+    if (sd && name === String(sd.t || sd.n).trim()) { return ''; }
+    if (/^دروس\s+إضافية/.test(name)) { return ''; }
+    /* وحدة الشامل على المادة كلها مش وحدة في الكتاب، فمش بتاخد رقم */
+    if (/(كلها|كله)\s*$/.test(name) || /^\s*all\b/i.test(name) || /\bas a whole\b/i.test(name) || /\ball units\b/i.test(name)) { return ''; }
+    var ls = u.lessons || [];
+    if (ls.length === 1 && /^تدريب شامل/.test(String(ls[0].name || ''))) { return ''; }
+    var its = u.items || [];
+    if (its.length) {
+      var whole = true;
+      for (var k = 0; k < its.length; k++) {
+        if (!/-all-\d+$/.test(String(its[k].id || ''))) { whole = false; break; }
+      }
+      if (whole) { return ''; }
+    }
+    var pos = -1;
+    for (var i = 0; i < UNITS.length; i++) { if (UNITS[i] === u) { pos = i; break; } }
+    if (pos < 0) { return ''; }
+    return 'الوحدة ' + unitOrdinal(pos + 1);
   }
 
   /* ترتيب الوحدات من ملف البيانات لو موجود (D.order). ده اللي بيثبّت ترتيب
@@ -910,7 +954,9 @@
       var sub = (nLessons > 1 ? cnt(nLessons, NUM_D) + ' · ' : '')
         + (rest === 0 ? 'أُتمّت أسئلة الوحدة' : 'متبقٍ ' + cnt(rest, NUM_Q));
       var uparts = splitSections(stripPartPrefix(u.name));
+      var ulab = unitNumberLabel(u, us);
       h += '<button class="unit" type="button" data-unit="' + unitIndexIn(us, u) + '">'
+        + (ulab ? '<span class="unum">' + ulab + '</span>' : '')
         + '<span class="top"><span class="ttl' + (EN ? ' ci' : '') + '" dir="' + CDIR + '">'
         + (EN ? uparts.short : isoText(uparts.short)) + '</span>'
         + '<span class="cnt"><b>' + arNum(d) + '</b> من ' + arNum(total)

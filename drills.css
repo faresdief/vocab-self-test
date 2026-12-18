@@ -48,6 +48,7 @@ p.lead{margin:0;color:var(--dim);font-size:.9375rem;line-height:1.6}
 .unit:active{background:#f4f6fd;border-color:var(--accent);transform:scale(.995)}
 .unit .top{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .unit .ttl{font-size:1rem;font-weight:800;line-height:1.35}
+.unit .unum{display:block;font-size:.75rem;font-weight:800;letter-spacing:.03em;line-height:1.2;color:#4a5bd0}
 .unit .cnt{display:inline-flex;align-items:baseline;gap:5px;font-size:.875rem;font-weight:800;color:#3a4795;
   background:#eef1fb;border:1px solid #c9d0ee;border-radius:999px;padding:4px 10px;white-space:nowrap}
 .unit .cnt b{font-size:1.375rem;font-weight:800;color:#16205e;font-variant-numeric:tabular-nums;letter-spacing:.04em}
@@ -186,6 +187,7 @@ html[data-mode="dark"] .missed{background:#1a1f2b}
 html[data-mode="dark"] .missed .mtitle, html[data-mode="dark"] .missed .mm{color:var(--dim)}
 html[data-mode="dark"] .missed .mw{color:var(--txt)}
 html[data-mode="dark"] .unit .sub2{color:var(--dim)}
+html[data-mode="dark"] .unit .unum{color:#8b9bff}
 html[data-mode="dark"] .unit.allq{background:linear-gradient(180deg,#1e2338,#1b1e26)}
 html[data-mode="dark"] .unit.tool{background:linear-gradient(180deg,#1e2338,#1b1e26)}
 html[data-mode="dark"] .unit.tool .ttl{color:#c9d0ff}
