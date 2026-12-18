@@ -114,15 +114,18 @@
              { n: 'النحو', from: 6, to: 9, term: false, sec: 'nahw' }],
     hist:   [{ n: 'الجزء الأول', from: 0, to: 2 }, { n: 'الجزء الثاني', from: 3, to: 5 },
              { n: 'التاريخ المصري كله', from: 6, to: 6, term: false }],
-    psy:    [{ n: 'الجزء الأول', from: 0, to: 2 }, { n: 'الجزء الثاني', from: 3, to: 5 }],
+    psy:    [{ n: 'الجزء الأول', from: 0, to: 2 }, { n: 'الجزء الثاني', from: 3, to: 5 },
+             { n: 'علم النفس كله', from: 6, to: 6, term: false }],
     chem:   [{ n: 'الجزء الأول', from: 0, to: 1 }, { n: 'الجزء الثاني', from: 2, to: 3 },
              { n: 'الكيمياء كلها', from: 4, to: 4, term: false }],
     phys:   [{ n: 'الجزء الأول', from: 0, to: 1 }, { n: 'الجزء الثاني', from: 2, to: 6 },
              { n: 'الفيزياء كلها', from: 7, to: 7, term: false }],
     math:   [{ n: 'الجزء الأول', from: 0, to: 3 }, { n: 'الجزء الثاني', from: 4, to: 7 },
              { n: 'الرياضيات كلها', from: 8, to: 8, term: false }],
-    acc:    [{ n: 'الجزء الأول', from: 0, to: 4 }, { n: 'الجزء الثاني', from: 5, to: 9 }],
-    bizadm: [{ n: 'الجزء الأول', from: 0, to: 4 }, { n: 'الجزء الثاني', from: 5, to: 9 }],
+    acc:    [{ n: 'الجزء الأول', from: 0, to: 4 }, { n: 'الجزء الثاني', from: 5, to: 9 },
+             { n: 'المحاسبة كلها', from: 10, to: 10, term: false }],
+    bizadm: [{ n: 'الجزء الأول', from: 0, to: 4 }, { n: 'الجزء الثاني', from: 5, to: 9 },
+             { n: 'إدارة الأعمال كلها', from: 10, to: 10, term: false }],
     prog:   [{ n: 'الجزء الأول', from: 0, to: 3 }, { n: 'الجزء الثاني', from: 4, to: 6 },
              { n: 'البرمجة والذكاء الاصطناعي كلها', from: 7, to: 7, term: false }],
     eng:    [{ n: 'الجزء الأول', from: 0, to: 4 }, { n: 'الجزء الثاني', from: 5, to: 9 }],
@@ -544,6 +547,36 @@
     return 0;
   }
 
+  /* جزء الشامل على المادة: جزء فيه وحدة واحدة بدروس واحدة (مراجعة شاملة).
+     بنستخدمه عشان كارت الشامل يفضل متاح من شاشة الوحدات كمان، مش من شاشة
+     الأجزاء بس: الطالب اللي عنده ترم محفوظ بيدخل على الوحدات على طول. */
+  function wholePart() {
+    if (!PARTS_DEF) { return null; }
+    for (var i = 0; i < PARTS_DEF.length; i++) {
+      var p = PARTS_DEF[i];
+      if (p.term !== false) { continue; }
+      var us = unitsOfPart(i);
+      if (us.length === 1 && us[0].lessons.length === 1) { return { i: i, p: p, u: us[0] }; }
+    }
+    return null;
+  }
+  function wholeCard(wp) {
+    var items = wp.u.items;
+    var d = answeredIn(items), total = items.length, rest = total - d;
+    var pct = total ? Math.round(d / total * 100) : 0;
+    var ttl = stripPartPrefix(wp.u.name);
+    return '<button class="unit allq" type="button" id="allsubj">'
+      + '<span class="top"><span class="ttl' + (EN ? ' ci' : '') + '" dir="' + CDIR + '">'
+      + (EN ? ttl : isoText(ttl)) + '</span>'
+      + '<span class="cnt"><b>' + arNum(d) + '</b> من ' + arNum(total)
+      + '<span class="pc' + (rest === 0 ? ' full' : '') + '">' + arNum(pct) + '٪</span></span></span>'
+      + '<span class="bar"><i style="width:' + pct + '%"></i></span>'
+      + '<span class="sub">' + (rest === 0
+        ? 'أُتمّت أسئلة الشامل · اضغط للمراجعة من جديد'
+        : 'الشامل على المادة كلها · متبقٍ ' + cnt(rest, NUM_Q)) + '</span>'
+      + '</button>';
+  }
+
   function answeredIn(items) {
     var st = answeredMap(), n = 0;
     for (var i = 0; i < items.length; i++) { if (st[items[i].id]) { n++; } }
@@ -661,7 +694,8 @@
       return '<div class="qhead"><button class="back" type="button" id="toparts2">الأجزاء</button>'
         + '<span class="step">' + PARTS_DEF[partIdx].n + '</span></div>';
     }
-    return '<div class="qhead"><button class="back" type="button" id="chgterm">تغيير الترم</button>'
+    return '<div class="qhead"><button class="back" type="button" id="toparts3">الأجزاء</button>'
+      + '<button class="back" type="button" id="chgterm">تغيير الترم</button>'
       + '<span class="step">الترم ' + (partIdx === 0 ? 'الأول' : 'الثاني')
       + ' · ' + PARTS_DEF[partIdx].n + '</span></div>';
   }
@@ -775,6 +809,11 @@
     if (D.note) { h += '<div class="card"><p class="note">' + D.note + '</p></div>'; }
     h += secRow() + pendingNote();
     h += '<div class="list">';
+    /* الشامل على المادة: كارت فوق القايمة كمان، عشان يوصل له الطالب اللي
+       بيدخل على الوحدات على طول من غير ما يعدّي على شاشة الأجزاء. */
+    var wpTop = (HAS_PARTS && partIdx >= 0 && !(PARTS_DEF[partIdx] && PARTS_DEF[partIdx].term === false))
+      ? wholePart() : null;
+    if (wpTop) { h += wholeCard(wpTop); }
     /* أداتين على طول في أول القايمة: أخطائي، وامتحان بالوقت */
     h += toolCards();
     /* فرع اتختار ومالوش أسئلة: بنقولها صريح بدل صفحة فاضية.
@@ -813,6 +852,12 @@
     wireToolCards();
     var tp2 = document.getElementById('toparts2');
     if (tp2) { tp2.addEventListener('click', renderParts); }
+    var tp3 = document.getElementById('toparts3');
+    if (tp3) { tp3.addEventListener('click', renderParts); }
+    var wcTop = document.getElementById('allsubj');
+    if (wcTop && wpTop) {
+      wcTop.addEventListener('click', function () { openUnit(unitIndexIn(UNITS, wpTop.u)); });
+    }
     var ct = document.getElementById('chgterm');
     if (ct) {
       ct.addEventListener('click', function () {
