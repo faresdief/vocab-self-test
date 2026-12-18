@@ -607,7 +607,7 @@
     if (!PARTS_DEF) { HAS_PARTS = false; partIdx = -1; return renderUnits(); }
     view = 'parts';
     var h = '<div class="band"><span class="kick">مادة</span><h1>' + D.subject + '</h1>'
-      + '<p>المنهج مقسوم إلى جزأين كالكتاب. اختر الجزء، ثم الوحدة، ثم الدرس.</p></div>'
+      + '<p>' + (PARTS_DEF.length > 2 ? 'المنهج كالكتاب. اختر الجزء، ثم الوحدة، ثم الدرس.' : 'المنهج مقسوم إلى جزأين كالكتاب. اختر الجزء، ثم الوحدة، ثم الدرس.') + '</p></div>'
       + (D.note ? '<div class="card"><p class="note">' + D.note + '</p></div>' : '');
     h += secRow() + pendingNote();
     h += '<div class="list">';
@@ -829,7 +829,7 @@
     unitIdx = i;
     var u = UNITS[i];
     /* وحدة بدرس واحد: مفيش قايمة دروس، بندخل على تدريبها على طول */
-    if (u.lessons.length <= 1) { return startDrill(i, null); }
+    if (u.lessons.length <= 1) { return startDrill(i, u.lessons[0] || null); }
     renderUnit();
   }
 
