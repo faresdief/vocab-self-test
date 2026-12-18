@@ -137,7 +137,7 @@
      تقسيم الأجزاء بيعتمد على الفرع المختار. */
   var SECTIONS = {
     ar:  [{ k: 'nahw', n: 'نحو', t: 'النحو' }, { k: 'text', n: 'نصوص وقراءة', t: 'نصوص وقراءة' }, { k: 'story', n: 'القصة', t: 'القصة' }],
-    eng: [{ k: 'vocab', n: 'كلمات' }, { k: 'gram', n: 'جرامر' }, { k: 'text', n: 'قراءة' }],
+    eng: [{ k: 'vocab', n: 'كلمات' }, { k: 'gram', n: 'قواعد' }, { k: 'text', n: 'قراءة' }],
     fr:  [{ k: 'gram', n: 'قواعد' }, { k: 'vocab', n: 'مفردات' }, { k: 'text', n: 'قراءة' }],
     es:  [{ k: 'gram', n: 'قواعد' }, { k: 'vocab', n: 'مفردات' }, { k: 'text', n: 'قراءة' }],
     zh:  [{ k: 'gram', n: 'قواعد' }, { k: 'vocab', n: 'مفردات' }, { k: 'text', n: 'قراءة' }],
@@ -787,8 +787,8 @@
         + '<span class="step">' + PARTS_DEF[partIdx].n + '</span></div>';
     }
     return '<div class="qhead"><button class="back" type="button" id="toparts3">الأجزاء</button>'
-      + '<button class="back" type="button" id="chgterm">تغيير الترم</button>'
-      + '<span class="step">الترم ' + (partIdx === 0 ? 'الأول' : 'الثاني')
+      + '<button class="back" type="button" id="chgterm">تغيير الفصل الدراسي</button>'
+      + '<span class="step">الفصل الدراسي ' + (partIdx === 0 ? 'الأول' : 'الثاني')
       + ' · ' + PARTS_DEF[partIdx].n + '</span></div>';
   }
 
@@ -805,7 +805,7 @@
       + '<button class="unit tool exam" type="button" id="openexam">'
       + '<span class="top"><span class="ttl">امتحان بالوقت</span>'
       + '<span class="cnt"><b>' + cnt(EXAM_N, NUM_Q) + '</b></span></span>'
-      + '<span class="sub">على وحدة أو على الترم كاملًا · دقيقة لكل سؤال · دون تصحيح أثناء الحل</span>'
+      + '<span class="sub">على وحدة أو على الفصل الدراسي كاملًا · دقيقة لكل سؤال · دون تصحيح أثناء الحل</span>'
       + '</button>';
   }
   function wireToolCards() {
@@ -857,7 +857,7 @@
       + '<span class="bar"><i style="width:' + pct + '%"></i></span>'
       + '<span class="sub">' + (rest === 0
         ? 'أُتمّت أسئلة المجموعة · اضغط للمراجعة من جديد'
-        : (set.sub ? esc(set.sub) + ' · ' : 'الأسئلة اللي لسه ما اتجاوبتش · ') + 'متبقٍ ' + cnt(rest, NUM_Q)) + '</span>'
+        : (set.sub ? esc(set.sub) + ' · ' : 'الأسئلة التي لم تُجب عنها · ') + 'متبقٍ ' + cnt(rest, NUM_Q)) + '</span>'
       + (secs ? '<span class="sub2">' + secs + '</span>' : '')
       + '</button>';
   }
@@ -944,7 +944,7 @@
       }
       h += '<div class="card" id="secempty"><p class="lead">'
         + (secName ? 'أسئلة «' + esc(secName) + '» لم تصل إلى هذا الجهاز.' : 'أسئلة هذه المادة لم تصل إلى هذا الجهاز.')
-        + '</p><p class="note">افتح الصفحة مرة واحدة مع اتصال بالإنترنت، وبعدها تعمل بدون نت.</p>'
+        + '</p><p class="note">افتح الصفحة مرة واحدة مع اتصال بالإنترنت، وبعدها تعمل دون اتصال.</p>'
         + '<button class="next" type="button" id="retry-sec">إعادة المحاولة</button></div>';
     }
     for (var i = 0; i < us.length; i++) {
@@ -1044,7 +1044,7 @@
       + '<span class="cnt"><b>' + arNum(d) + '</b> من ' + arNum(total)
       + '<span class="pc' + (rest === 0 ? ' full' : '') + '">' + arNum(pct) + '٪</span></span></span>'
       + '<span class="bar"><i style="width:' + pct + '%"></i></span>'
-      + '<span class="sub">' + (rest === 0 ? 'أُتمّت أسئلة الوحدة كلها' : 'الأسئلة اللي لسه ما اتجاوبتش · ' + cnt(rest, NUM_Q)) + '</span>'
+      + '<span class="sub">' + (rest === 0 ? 'أُتمّت أسئلة الوحدة كلها' : 'الأسئلة التي لم تُجب عنها · ' + cnt(rest, NUM_Q)) + '</span>'
       + '</button>'; }
     h += '</div>';
     root.innerHTML = h;
@@ -1125,7 +1125,7 @@
     if (item.o && item.o.length) { parts.push('الخيارات: ' + item.o.join('، ')); }
     return parts.join('. ');
   }
-  var SAY_NOVOICE = 'مفيش صوت عربي متاح على الجهاز ده. فعّل صوت عربي من إعدادات الجهاز.';
+  var SAY_NOVOICE = 'لا يوجد صوت عربي على هذا الجهاز. فعّل صوتًا عربيًا من إعدادات الجهاز.';
   function hookSay(item) {
     var b = document.getElementById('sayq');
     if (!b) { return; }
@@ -1523,12 +1523,12 @@
     var h = '<div class="band"><span class="kick">' + D.subject + '</span><h1>أخطائي</h1>'
       + '<p>' + (list.length
         ? (list.length === 1
-            ? 'سؤال واحد أخطأت فيه. يبقى السؤال هنا حتى تجيب عنه إجابة صحيحة، والأكثر خطأً يأتي أولًا.'
+            ? 'سؤال واحد أخطأت فيه. ويبقى السؤال هنا إلى أن تُجيب عنه إجابةً صحيحة، والأكثر خطأً يأتي أولًا.'
             : list.length === 2
-              ? 'سؤالين أخطأت فيهما. يبقى السؤالان هنا حتى تجيب عنهما إجابة صحيحة، والأكثر خطأً يأتي أولًا.'
+              ? 'سؤالين أخطأت فيهما. ويبقى السؤالان هنا إلى أن تُجيب عنهما إجابةً صحيحة، والأكثر خطأً يأتي أولًا.'
               : list.length <= 10
-                ? cnt(list.length, NUM_Q) + ' أخطأت فيها. تبقى الأسئلة هنا حتى تجيب عنها إجابة صحيحة، والأكثر خطأً يأتي أولًا.'
-                : cnt(list.length, NUM_Q) + ' أخطأت فيه. تبقى الأسئلة هنا حتى تجيب عنها إجابة صحيحة، والأكثر خطأً يأتي أولًا.')
+                ? cnt(list.length, NUM_Q) + ' أخطأت فيها. وتبقى الأسئلة هنا إلى أن تُجيب عنها إجابةً صحيحة، والأكثر خطأً يأتي أولًا.'
+                : cnt(list.length, NUM_Q) + ' أخطأت فيه. وتبقى الأسئلة هنا إلى أن تُجيب عنها إجابةً صحيحة، والأكثر خطأً يأتي أولًا.')
         : 'لا توجد أخطاء حتى الآن. أي سؤال تخطئ فيه يُسجَّل هنا، ويمكنك الرجوع إليه في أي وقت.') + '</p></div>';
     h += backRow('الوحدات', 'tounits');
     if (list.length) {
@@ -1546,7 +1546,7 @@
       h += '</ul></div></div>';
       if (list.length > 30) {
         var moreN = list.length - 30;
-        h += '<div class="card"><p class="lead">وهناك ' + (moreN === 1 ? 'سؤال واحد آخر' : cnt(moreN, NUM_Q) + ' أخرى') + '، جميعها داخل التدريب.</p></div>';
+        h += '<div class="card"><p class="lead">وهناك ' + (moreN === 1 ? 'سؤال واحد آخر' : cnt(moreN, NUM_Q) + ' أخرى') + ' داخل التدريب.</p></div>';
       }
     }
     root.innerHTML = h;
@@ -1595,7 +1595,7 @@
     if (key === 'all') {
       var all = [];
       for (var i = 0; i < us.length; i++) { all = all.concat(us[i].items); }
-      return { title: 'الترم كله', items: all };
+      return { title: 'الفصل الدراسي كله', items: all };
     }
     var u = UNITS[parseInt(key, 10)];
     return { title: stripPartPrefix(u.name), items: u.items };
@@ -1617,11 +1617,11 @@
     var us = unitsOfPart(partIdx), all = [];
     for (var i = 0; i < us.length; i++) { all = all.concat(us[i].items); }
     var h = '<div class="band"><span class="kick">' + D.subject + '</span><h1>امتحان بالوقت</h1>'
-      + '<p>اختر الوحدة أو الترم كاملًا. الامتحان ' + cnt(EXAM_N, NUM_Q) + ' (أو كل أسئلة الوحدة إن كانت أقل)، '
+      + '<p>اختر الوحدة أو الفصل الدراسي كاملًا. الامتحان ' + cnt(EXAM_N, NUM_Q) + ' (أو كل أسئلة الوحدة إن كانت أقل)، '
       + 'ودقيقة لكل سؤال، دون تصحيح أثناء الحل. النتيجة والأسئلة التي أخطأت فيها في النهاية.</p></div>';
     h += backRow('الوحدات', 'tounits');
     h += '<div class="list">';
-    h += examCard('الترم كله', arNum(us.length) + ' وحدات', all.length, 'all');
+    h += examCard('الفصل الدراسي كله', arNum(us.length) + ' وحدات', all.length, 'all');
     for (var j = 0; j < us.length; j++) {
       h += examCard(us[j].name, cnt(us[j].lessons.length, NUM_D), us[j].items.length, String(unitIndexIn(us, us[j])));
     }
@@ -1762,10 +1762,10 @@
 
   /* صياغة عربية سليمة لعدد الأسئلة اللي ما اتجاوبتش في الامتحان */
   function skippedText(n) {
-    if (n === 1) { return 'سؤال واحد ما اتجاوبش'; }
-    if (n === 2) { return 'سؤالين ما اتجاوبوش'; }
-    if (n <= 10) { return arNum(n) + ' أسئلة ما اتجاوبتش'; }
-    return arNum(n) + ' سؤالًا ما اتجاوبش';
+    if (n === 1) { return 'سؤال واحد لم تُجب عنه'; }
+    if (n === 2) { return 'سؤالين لم تُجب عنهما'; }
+    if (n <= 10) { return arNum(n) + ' أسئلة لم تُجب عنها'; }
+    return arNum(n) + ' سؤالًا لم تُجب عنه';
   }
 
   function renderExamResult(e2, hit, wrong, skipped, why) {
@@ -1789,7 +1789,7 @@
       h += '</ul></div>'
         + '<p class="lead" style="margin-top:10px">أُضيفت هذه الأسئلة إلى «أخطائي».</p>';
     } else if (skipped) {
-      h += '<div class="fb ok">فيه ' + skippedText(skipped) + (hit ? '، والباقي كله صح.' : '.') + '</div>';
+      h += '<div class="fb ok">' + skippedText(skipped) + (hit ? '، وأجبت عن الباقي إجابةً صحيحة.' : '.') + '</div>';
     } else {
       h += '<div class="fb ok">لا توجد أخطاء. أجبت عن جميع الأسئلة إجابة صحيحة.</div>';
     }

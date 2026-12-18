@@ -3,7 +3,7 @@
    إن الملف اتغيّر ولا لأ، والكاش هو البديل لو مفيش نت.
    الخطوط والأيقونات بس هي اللي بتتجاب من الكاش الأول لأنها ما بتتغيّرش أبدًا. */
 var PREFIX = 'gh-faresdief-vocab-self-test::';
-var V = PREFIX + 'shell-v16';
+var V = PREFIX + 'shell-v17';
 var SHELL = [
   "index.html",
   "about.html",

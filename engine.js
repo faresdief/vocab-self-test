@@ -81,7 +81,7 @@
     var p = load();
     return p.part === 'p2' ? 'p2' : 'p1';
   }
-  function termName() { return term() === 'p2' ? 'الترم الثاني' : 'الترم الأول'; }
+  function termName() { return term() === 'p2' ? 'الفصل الدراسي الثاني' : 'الفصل الدراسي الأول'; }
   function flipTerm() {
     var p = load();
     p.part = (term() === 'p2') ? 'p1' : 'p2';
@@ -159,7 +159,7 @@
   function header(right, sub) {
     return '<header><div class="brand"><b>' + right + '</b><span>' + sub + '</span></div>'
       + '<span class="pills">'
-      + '<button class="pill term" type="button" id="chgterm" aria-label="تغيير الترم">' + termName() + '</button>'
+      + '<button class="pill term" type="button" id="chgterm" aria-label="تغيير الفصل الدراسي">' + termName() + '</button>'
       + '<a class="pill" href="index.html?pick=1">تغيير المسار</a></span></header>';
   }
 
