@@ -4,7 +4,7 @@
 (function () {
   "use strict";
 
-  var BUILD = 'BAC-DRILLS-BUILD-2026-12-18-2';
+  var BUILD = 'BAC-DRILLS-BUILD-2026-12-18-3';
   var KEY = 'bac-drill-v1';
   var PROF = 'bac-profile-v1';
   var PART = 30;
@@ -1112,8 +1112,12 @@
     return null;
   }
   function sayButton() {
-    return '<button type="button" class="sayq" id="sayq" aria-label="قراءة السؤال بصوت عالٍ" hidden>'
-      + '<span aria-hidden="true">🔊</span> اقرأ السؤال</button>';
+    /* الزرار بيظهر طول ما المتصفح بيعرف ينطق. الصوت نفسه بيتحدد وقت الضغط،
+       لأن كروم على أندرويد بيرجع قايمة أصوات فاضية أول ما الصفحة تفتح. */
+    if (!('speechSynthesis' in window) || typeof window.SpeechSynthesisUtterance !== 'function') { return ''; }
+    return '<button type="button" class="sayq" id="sayq" aria-label="قراءة السؤال بصوت عالٍ">'
+      + '<span aria-hidden="true">🔊</span> اقرأ السؤال</button>'
+      + '<span class="sayhint" id="sayhint" role="status" aria-live="polite"></span>';
   }
   function ttsText(item) {
     var parts = [String(item.q || '')];
@@ -1121,24 +1125,29 @@
     if (item.o && item.o.length) { parts.push('الخيارات: ' + item.o.join('، ')); }
     return parts.join('. ');
   }
+  var SAY_NOVOICE = 'مفيش صوت عربي متاح على الجهاز ده. فعّل صوت عربي من إعدادات الجهاز.';
   function hookSay(item) {
     var b = document.getElementById('sayq');
     if (!b) { return; }
-    function refresh() { b.hidden = !arabicVoice(); }
-    refresh();
+    var hint = document.getElementById('sayhint');
+    function tell(msg) { if (hint) { hint.textContent = msg; } }
     b.addEventListener('click', function () {
+      if (!('speechSynthesis' in window)) { tell(SAY_NOVOICE); return; }
+      /* الصوت بيتحدد دلوقتي، وقت الضغط، مش وقت فتح الصفحة. */
+      var v = arabicVoice();
       try {
-        var v = arabicVoice();
-        if (!v) { b.hidden = true; return; }
         window.speechSynthesis.cancel();
         var u = new SpeechSynthesisUtterance(ttsText(item));
-        u.voice = v; u.lang = v.lang; u.rate = 0.95;
+        if (v) { u.voice = v; u.lang = v.lang || 'ar-EG'; } else { u.lang = 'ar-EG'; }
+        u.rate = 0.95;
+        var started = false;
+        u.onstart = function () { started = true; tell(''); };
+        u.onerror = function () { if (!v) { tell(SAY_NOVOICE); } };
         window.speechSynthesis.speak(u);
-      } catch (e) { b.hidden = true; }
+        /* من غير صوت عربي معروف: بنسيب الجهاز يجرب، ولو ما بدأش في لحظة بنقولها صريح */
+        if (!v) { setTimeout(function () { if (!started) { tell(SAY_NOVOICE); } }, 900); }
+      } catch (e) { tell(SAY_NOVOICE); }
     });
-    if ('speechSynthesis' in window && window.speechSynthesis.addEventListener) {
-      window.speechSynthesis.addEventListener('voiceschanged', refresh);
-    }
   }
 
   function hookExamQuestionSize() {
@@ -1225,11 +1234,10 @@
   /* التنقل بين الأسئلة من غير إجابة: السؤال اللي بنسيبه بيفضل زي ما هو،
      ما بيتحسبش غلط وما بيتسجّلش، وبنرجع له في أي وقت. */
   function navHtml(ix, len, prevId, nextId) {
-    var off = ' disabled style="opacity:.45"';
-    return '<span class="qnav">'
-      + '<button class="back" type="button" id="' + prevId + '"' + (ix === 0 ? off : '') + '>السؤال السابق</button>'
-      + '<button class="back" type="button" id="' + nextId + '"' + (ix === len - 1 ? off : '') + '>السؤال التالي</button>'
-      + '</span>';
+    return '<div class="qnavrow">'
+      + '<button class="qnavbtn prev" type="button" id="' + prevId + '"' + (ix === 0 ? ' disabled' : '') + '>السؤال السابق</button>'
+      + '<button class="qnavbtn nxt" type="button" id="' + nextId + '"' + (ix === len - 1 ? ' disabled' : '') + '>السؤال التالي</button>'
+      + '</div>';
   }
 
   function goTo(ix) {
@@ -1257,7 +1265,6 @@
     h += '<div class="qhead"><button class="back" type="button" id="quit">رجوع</button>'
       + '<span class="step"><span class="uname"><bdi' + (EN ? ' class="ci" dir="ltr"' : '') + '>'
       + (EN ? scopeLabel() : shortName(scopeLabel(), 34)) + '</bdi> · </span>' + stepTxt + '</span></div>'
-      + '<div class="qhead qnav">' + navHtml(dr.qi, dr.queue.length, 'navprev', 'navnext') + '</div>'
       + '<div class="bar qbar"><i style="width:' + Math.round((dr.qi + 1) / dr.queue.length * 100) + '%"></i></div>';
     h += '<div class="qgrid' + (EN ? ' en' : '') + '">';
     h += '<div class="qstem">' + questionSizeButton(false) + sayButton() + srcLine(item);
@@ -1278,6 +1285,8 @@
       h += '<button class="opt' + (EN ? ' ci' : '') + '" dir="' + CDIR + '" type="button" aria-pressed="false" data-i="' + ord[i] + '">' + (EN ? tx(item.o[ord[i]]) : isoText(item.o[ord[i]])) + '</button>';
     }
     h += '</div><div id="confirmwrap"></div><div id="fb"></div><div id="whywrap"></div><div id="nextwrap"></div>';
+    /* التنقل بين الأسئلة تحت الإجابات: السؤال، الإجابات، وبعدها الزرارين */
+    h += navHtml(dr.qi, dr.queue.length, 'navprev', 'navnext');
     h += '</div></div></div>';
     root.innerHTML = h;
     hookSay(item);
@@ -1379,6 +1388,10 @@
     if (nw) {
       nw.innerHTML = '<button class="next" type="button" id="nx">' + (last ? 'انتهت المجموعة' : 'التالي') + '</button>';
     }
+    /* بعد الإجابة بقى فيه زرار «التالي» أساسي، فزرار التنقل يرجع ثانوي عشان
+       ما يبقاش قدام الطالب زرارين بنفس الشكل بيعملوا حاجة واحدة. */
+    var nr = root.querySelector('.qnavrow');
+    if (nr) { nr.className = 'qnavrow answered'; }
     if (!ok && item.e) {
       document.getElementById('whywrap').innerHTML =
         '<div class="whywrap"><button class="why" type="button" id="why" aria-expanded="true">شرح السؤال</button></div>'
@@ -1685,7 +1698,7 @@
     h += '<div class="qhead"><span class="step">'
       + (exam.kind === 'unit' ? 'السؤال ' : 'امتحان · السؤال ') + arNum(exam.qi + 1)
       + ' من ' + arNum(exam.total) + '</span></div>'
-      + '<div class="qhead qnav">' + navHtml(exam.qi, exam.total, 'xnavprev', 'xnavnext') + '</div>';
+;
     h += '<div class="bar qbar"><i style="width:' + Math.round((exam.qi + 1) / exam.total * 100) + '%"></i></div>';
     h += '<div class="qgrid' + (EN ? ' en' : '') + '">';
     h += '<div class="qstem">' + questionSizeButton(true) + sayButton() + srcLine(item) + '<div class="qtext' + (EN ? ' ci' : '') + '" id="question-text" dir="' + CDIR + '">'
@@ -1697,7 +1710,7 @@
         + (sel ? 'true' : 'false') + '" data-i="' + ord[i] + '">'
         + (EN ? tx(item.o[ord[i]]) : isoText(item.o[ord[i]])) + '</button>';
     }
-    h += '</div></div></div></div>';
+    h += '</div>' + navHtml(exam.qi, exam.total, 'xnavprev', 'xnavnext') + '</div></div></div>';
     root.innerHTML = h;
     hookExamQuestionSize();
     hookSay(item);

@@ -373,5 +373,29 @@ html[data-mode="dark"] .dtip{background:rgba(60,180,130,.14);border-color:rgba(6
 .sayq:focus-visible{outline:2px solid #4a5bd0;outline-offset:2px}
 html[data-mode="dark"] .sayq{border-color:rgba(140,160,255,.45);background:rgba(120,140,255,.14)}
 
+/* سطر تنبيه تحت زر الصوت: بيظهر لما الجهاز مالوش صوت عربي */
+.sayhint{display:block;margin:6px 0 0;font-size:.8rem;font-weight:700;line-height:1.6;color:#8a4a44}
+.sayhint:empty{display:none}
+html[data-mode="dark"] .sayhint{color:#ffc9c2}
+
+/* ===== التنقل بين الأسئلة: تحت الإجابات =====
+   الزرارين بعرض واحد، والتالي أساسي والسابق ثانوي، وارتفاع مريح للإصبع. */
+.qnavrow{display:flex;gap:10px;margin:14px 0 2px}
+.qnavbtn{flex:1 1 0;min-width:0;min-height:48px;display:inline-flex;align-items:center;justify-content:center;
+  padding:10px 14px;border-radius:14px;font-family:inherit;font-size:.95rem;font-weight:800;line-height:1.2;
+  border:1.5px solid rgba(74,91,208,.35);background:#fdfdff;color:#2f3a8f;cursor:pointer;
+  transition:background .18s ease,border-color .18s ease,transform .12s ease}
+.qnavbtn:active:not([disabled]){transform:scale(.99);background:#f4f6fd}
+.qnavbtn.nxt{background:#4a5bd0;border-color:#4a5bd0;color:#fff;box-shadow:0 10px 22px -16px rgba(43,48,112,.95)}
+.qnavbtn.nxt:active:not([disabled]){background:#3d4cbb}
+.qnavbtn[disabled]{opacity:.45;cursor:default;box-shadow:none}
+html[data-mode="dark"] .qnavbtn{background:#232a3f;border-color:#3a4460;color:#c9d0ff}
+html[data-mode="dark"] .qnavbtn:active:not([disabled]){background:#2b3350}
+html[data-mode="dark"] .qnavbtn.nxt{background:#8b9bff;border-color:#8b9bff;color:#0d1017}
+html[data-mode="dark"] .qnavbtn.nxt:active:not([disabled]){background:#7b8bf0}
+html[data-mode="dark"] .qnavbtn[disabled]{opacity:.5}
+.qnavrow.answered .qnavbtn.nxt{background:#fdfdff;border-color:rgba(74,91,208,.35);color:#2f3a8f;box-shadow:none}
+html[data-mode="dark"] .qnavrow.answered .qnavbtn.nxt{background:#232a3f;border-color:#3a4460;color:#c9d0ff}
+
 /* جزيرة LTR جوه نص عربي: ما تتكسرش على سطرين، فتلفّ كلها لسطر جديد */
 .iso{display:inline-block;max-width:100%;vertical-align:baseline}
