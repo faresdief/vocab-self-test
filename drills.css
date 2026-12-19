@@ -405,3 +405,22 @@ html[data-mode="dark"] .qnavbtn[disabled]{opacity:.5}
 
 /* جزيرة LTR جوه نص عربي: ما تتكسرش على سطرين، فتلفّ كلها لسطر جديد */
 .iso{display:inline-block;max-width:100%;vertical-align:baseline}
+
+/* ===== شاشة «خلصت»: نتيجة التدريب + إعادة ===== */
+.card.result{padding:18px 16px 16px}
+.card.result .scorebox{display:flex;align-items:baseline;justify-content:center;gap:12px;
+  background:linear-gradient(140deg,#eef1fd 0%,#e4eaff 100%);border:1px solid #d3daf7;
+  border-radius:18px;padding:16px 14px;margin-bottom:10px}
+.card.result .pct{font-size:2rem;font-weight:800;color:#2f3a8f;line-height:1.1}
+.card.result .score{font-size:1.05rem;font-weight:800;color:#3f4a75}
+.card.result .scoreline{margin:0;text-align:center;color:var(--dim);font-size:.9375rem;line-height:1.6}
+.card.result .ask{margin:16px 0 0;text-align:center;font-weight:800;color:#111a3a;font-size:1.02rem}
+.next.redo{background:linear-gradient(140deg,#5a6ae8 0%,#4a5bd0 100%);border-color:#4a5bd0;
+  box-shadow:0 12px 24px -16px rgba(74,91,208,.95);letter-spacing:.2px}
+.next.redo:active{filter:brightness(.95)}
+html[data-mode="dark"] .card.result .scorebox{background:#232a3f;border-color:#3a4460}
+html[data-mode="dark"] .card.result .pct{color:#c9d0ff}
+html[data-mode="dark"] .card.result .score{color:#c9d0ff}
+html[data-mode="dark"] .card.result .ask{color:#f0f2f8}
+html[data-mode="dark"] .next.redo{background:#8b9bff;border-color:#8b9bff;color:#0d1017;
+  box-shadow:none}
