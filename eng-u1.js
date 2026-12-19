@@ -2,7 +2,7 @@ window.DRILL = {"id":"eng","subject":"اللغة الإنجليزية","kind":"q
 window.DRILL.order = ["Unit 1: Living Well in a Complex World","Unit 2: Leisure Time","Unit 3: Echoes of the Past","Unit 4: The Power of Choice","Unit 5: The Greenhouse Effect","Unit 6: The Space We Share","Unit 7: Discovering Your Passion","Unit 8: Pathways to Progress","Unit 9: Relationships That Help Us Grow","Unit 10: Invisible Consumption"];
 window.DRILL.parts = [{"n":"الجزء الأول","units":["Unit 1: Living Well in a Complex World","Unit 2: Leisure Time","Unit 3: Echoes of the Past","Unit 4: The Power of Choice","Unit 5: The Greenhouse Effect"]},{"n":"الجزء الثاني","units":["Unit 6: The Space We Share","Unit 7: Discovering Your Passion","Unit 8: Pathways to Progress","Unit 9: Relationships That Help Us Grow","Unit 10: Invisible Consumption"]}];
 
-window.__DEFER = ["eng-u2.js", "eng-u3.js", "eng-u4.js", "eng-u5.js", "eng-u6.js", "eng-u7.js", "eng-u8.js", "eng-u9.js", "eng-u10.js"];
+window.__DEFER = ["eng-vocab.js?v=1", "eng-u2.js", "eng-u3.js", "eng-u4.js", "eng-u5.js", "eng-u6.js", "eng-u7.js", "eng-u8.js", "eng-u9.js", "eng-u10.js"];
 
 window.DRILL.order.push("الإنجليزية كلها");
 window.DRILL.parts[1].units.push("الإنجليزية كلها");
