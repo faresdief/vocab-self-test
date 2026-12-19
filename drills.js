@@ -231,7 +231,10 @@
        وعلامات التشكيل اللاتينية (U+0300-036F) جوه الجزيرة عشان الحرف المفكوك يفضل معاها. */
     + '\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u024F\u1E00-\u1EFF\u0300-\u036F'
     /* علامات الترقيم المقلوبة (¿ ¡) بتاعة الإسباني تفضل جوه الجزيرة. */
-    + '\u00A1\u00BF';
+    + '\u00A1\u00BF'
+    /* علامات تنصيص لاتينية («» “” „ …): جوه الجزيرة عشان جملة إسباني مقتبسة
+       ما تتقسمش لمقطعين يتقلب ترتيبهم في نص عربي. */
+    + '\u00AB\u00BB\u201C\u201D\u201E\u2026';
   var RX_ISO = new RegExp('[' + MCH + ']+(?:[ \t]+[' + MCH + ']+)*', 'g');
   var RX_MATHY = new RegExp('[0-9A-Za-z\u0660-\u0669\u00B2\u00B3\u00B9\u2070-\u209F'
     + '\u2212\u00D7\u00F7\u221A\u0370-\u03FF\u2264\u2265\u2260\u2248\u221E%^\/=+\-'
@@ -243,12 +246,16 @@
   /* كلمة واحدة مسطّرة في نص السؤال: الحقل ul فيه الكلمة، بنسطّرها بعد الهروب
      من الوسوم، فمفيش أي علامات جوّه النص نفسه. */
   function qHtml(it) {
-    var base = EN ? tx(it.q) : isoText(it.q);
-    if (!it.ul) { return base; }
-    var needle = EN ? esc(it.ul) : isoText(it.ul);
-    var pos = needle ? base.indexOf(needle) : -1;
-    if (pos < 0) { return base; }
-    return base.slice(0, pos) + '<u class="ul">' + needle + '</u>' + base.slice(pos + needle.length);
+    var raw = String(it.q);
+    if (!it.ul) { return EN ? tx(it.q) : isoText(it.q); }
+    var pos = it.ul ? raw.indexOf(it.ul) : -1;
+    if (pos < 0) { return EN ? tx(it.q) : isoText(it.q); }
+    /* بنحط علامتين حوالين الكلمة المسطّرة، وبعدين نعزل النص كله مرة واحدة، وبعدها
+       نستبدل العلامتين بالوسم. كده الجزيرة اللاتينية تفضل واحدة والتسطير شغال. */
+    var S = '\u0001', E = '\u0002';
+    var marked = raw.slice(0, pos) + S + it.ul + E + raw.slice(pos + it.ul.length);
+    var out = EN ? esc(marked) : isoText(marked);
+    return out.replace(S, '<u class="ul">').replace(E, '</u>');
   }
   function isoText(v) {
     var str = String(v);
@@ -257,6 +264,12 @@
        بتقسيمه لمقاطع. التقسيم بيفصل علامات زي | عن بعضها فترجع بالمقلوب. */
     if (str.indexOf('\u2066') >= 0 || str.indexOf('\u2069') >= 0) {
       return esc(str).replace(/\u2066([\s\S]*?)\u2069/g, '<span class="ci iso" dir="ltr">$1</span>');
+    }
+    /* نص لاتيني بالكامل (إنجليزي/فرنسي/إسباني/إيطالي…): الجملة كلها جزيرة واحدة،
+       ما بنقسمهاش على المسافات وعلامات الترقيم. التقسيم كان بيقطع الكلمة عند الحرف
+       المشكول (Il est réceptionniste) أو عند علامة تنصيص، والترتيب بيتقلب في نص RTL. */
+    if (!/[\u0600-\u06FF]/.test(str)) {
+      return '<span class="ci" dir="ltr">' + esc(str) + '</span>';
     }
     var out = '', last = 0, m;
     RX_ISO.lastIndex = 0;
