@@ -4,7 +4,7 @@
 (function () {
   "use strict";
 
-  var BUILD = 'BAC-DRILLS-BUILD-2026-12-19-1';
+  var BUILD = 'BAC-DRILLS-BUILD-2026-12-19-2';
   var KEY = 'bac-drill-v1';
   var PROF = 'bac-profile-v1';
   var PART = 30;
@@ -826,6 +826,42 @@
     for (var i = 0; i < items.length; i++) { if (!st[items[i].id]) { out.push(items[i]); } }
     return out;
   }
+  /* ---------- نتيجة التدريب ----------
+     answered فيه حالة كل سؤال (صح/غلط + وقت)، ومنه بنحسب نتيجة أي تدريب.
+     runs فيه آخر نتيجة مسجّلة لكل تدريب (صح/إجمالي + وقت)، وهي اللي بتظهر
+     في شاشة «خلصت» لما الطالب يفتح تدريب خلّصه قبل كده. */
+  function scoreOf(items) {
+    var st = answeredMap(), total = items.length, done = 0, ok = 0, last = 0;
+    for (var i = 0; i < items.length; i++) {
+      var a = st[items[i].id];
+      if (!a) { continue; }
+      done++;
+      if (a.ok) { ok++; }
+      if (a.ts && a.ts > last) { last = a.ts; }
+    }
+    return { total: total, done: done, ok: ok, pct: total ? Math.round(ok / total * 100) : 0, last: last };
+  }
+  function runsMap() {
+    var o = load();
+    return (o.subjects[D.id] && o.subjects[D.id].runs) || {};
+  }
+  function runSave(key, rec) {
+    if (!key) { return; }
+    var o = load();
+    if (!o.subjects[D.id]) { o.subjects[D.id] = { answered: {} }; }
+    if (!o.subjects[D.id].runs) { o.subjects[D.id].runs = {}; }
+    o.subjects[D.id].runs[key] = rec;
+    save(o);
+  }
+  /* مفتاح نتيجة التدريب: الدرس أو الوحدة أو مجموعة المختلط */
+  function scopeKeyOf(d) {
+    if (!d) { return ''; }
+    if (d.mode === 'mix') { return 'M|' + (d.title || ''); }
+    if (d.mode === 'miss') { return ''; }
+    if (d.lesson) { return 'L|' + d.lesson.name; }
+    var u = UNITS[d.unit];
+    return 'U|' + (u ? u.name : '');
+  }
   /* أقرب عدد أجزاء بتخلّي الجزء حوالي PART سؤال */
   function chunkCount(n) {
     var best = 1, bestGap = Math.abs(n - PART);
@@ -1003,7 +1039,7 @@
       + '<span class="pc' + (rest === 0 ? ' full' : '') + '">' + arNum(pct) + '٪</span></span></span>'
       + '<span class="bar"><i style="width:' + pct + '%"></i></span>'
       + '<span class="sub">' + (rest === 0
-        ? 'أُتمّت أسئلة المجموعة · اضغط للمراجعة من جديد'
+        ? 'أُتمّت أسئلة المجموعة · اضغط لنتيجتك'
         : (set.sub ? esc(set.sub) + ' · ' : 'الأسئلة التي لم تُجب عنها · ') + 'متبقٍ ' + cnt(rest, NUM_Q)) + '</span>'
       + (secs ? '<span class="sub2">' + secs + '</span>' : '')
       + '</button>';
@@ -1033,7 +1069,7 @@
     if (rlm) { rlm.addEventListener('click', function () { PENDING = (window.__DEFER || []).slice(); renderUnits(); loadDeferred(); }); }
   }
 
-  function startMix(si) {
+  function startMix(si, force) {
     var set = MIXES[si] || MIXES[0];
     if (!set) { return renderUnits(); }
     var items = mixItems(set);
@@ -1041,11 +1077,12 @@
     if (PENDING.length && set.ids && items.length < set.ids.length) { return renderMixed(); }
     if (!items.length) { return renderMixed(); }
     var rest = unansweredIn(items);
-    /* خلصت المجموعة: الضغط عليها يرجّعك عليها من الأول للمراجعة */
-    if (!rest.length) { rest = items.slice(); }
-    /* المجموعة المعلَّمة one بتمشي مرة واحدة كاملة، زي الشامل القديم */
-    var size = set.one ? items.length : chunkSize(items.length);
-    dr = { unit: -1, lesson: null, items: items, size: size, queue: rest.slice(0, size),
+    /* خلصت المجموعة: بنعرض نتيجتها وزرار «عيد»، مش بنبدأ من غير ما الطالب يطلب. */
+    if (!rest.length && !force) { return showMixResult(si); }
+    /* المجموعة المعلَّمة one بتمشي مرة واحدة كاملة، زي الشامل القديم.
+       والإعادة كمان بتمشي كاملة عشان تطلع نتيجة واحدة واضحة. */
+    var size = (set.one || force) ? items.length : chunkSize(items.length);
+    dr = { unit: -1, lesson: null, items: items, size: size, queue: (force ? items : rest).slice(0, size),
            qi: 0, hit: 0, missed: [], mode: 'mix', mix: si, title: set.n };
     view = 'drill';
     renderQ();
@@ -1207,23 +1244,25 @@
   }
 
   /* ---------- التدريب ---------- */
-  function startDrill(ui, lesson) {
+  function startDrill(ui, lesson, force) {
     var u = UNITS[ui];
     var items = lesson ? lesson.items : u.items;
     var rest = unansweredIn(items);
-    if (!rest.length) { return view === 'unit' ? renderUnit() : renderUnits(); }
-    var size = chunkSize(items.length);
+    /* التدريب خلص قبل كده: بنعرض نتيجته ونخلي الطالب هو اللي يقرر يعيده. */
+    if (!rest.length && !force) { return showLessonResult(ui, lesson); }
+    var size = force ? items.length : chunkSize(items.length);
+    var queue = (force ? items : rest).slice(0, size);
     if (!lesson) {
       /* التدريب الشامل على الوحدة: نفس مسار الدرس — اختيار، ثم تأكيد، ثم
          تصحيح بالصح والخطأ والشرح، والسؤال اللي تخطئ فيه يتسجل في «أخطائي»
          على طول. مفيش هنا أي انتقال تلقائي لغير السؤال. */
-      dr = { unit: ui, lesson: null, items: items, size: size, queue: rest.slice(0, size),
+      dr = { unit: ui, lesson: null, items: items, size: size, queue: queue,
              qi: 0, hit: 0, missed: [], mode: 'unit', picked: null };
       view = 'drill';
       renderQ();
       return;
     }
-    dr = { unit: ui, lesson: lesson, items: items, size: size, queue: rest.slice(0, size), qi: 0, hit: 0, missed: [], picked: null };
+    dr = { unit: ui, lesson: lesson, items: items, size: size, queue: queue, qi: 0, hit: 0, missed: [], picked: null };
     view = 'drill';
     renderQ();
   }
@@ -1638,6 +1677,11 @@
     var u = UNITS[dr.unit] || { name: (dr.title || D.subject) };
     var rest = unansweredIn(dr.items);
     var counts = doneCounts(), perfect = counts.perfect;
+    /* التدريب خلص كله: بنسجّل نتيجته عشان شاشة «خلصت» تعرضها في أي وقت بعدين. */
+    var scAll = scoreOf(dr.items);
+    if (scAll.total && scAll.done === scAll.total) {
+      runSave(scopeKeyOf(dr), { correct: scAll.ok, total: scAll.total, ts: Date.now() });
+    }
     var h = '<div class="band"><span class="kick">' + u.name + '</span>'
       + '<div class="verdict">' + (perfect ? 'أداء كامل' : 'انتهت المجموعة') + '</div>'
       + '<p>' + doneLine(counts) + '</p></div>';
@@ -1658,15 +1702,110 @@
       h += '<div class="fb ok" style="text-align:center">'
         + (dr.mode === 'mix' ? 'أُتمّ الشامل · ' : (dr.lesson ? 'أُتمّ الدرس · ' : 'أُتمّت الوحدة · ')) + cnt(dr.items.length, NUM_Q) + '</div>';
     }
+    h += '<button class="next redo" type="button" id="redo">عيد التدريب</button>';
     h += '<button class="next ghost" type="button" id="back">رجوع</button>';
     h += '</div></div>';
     root.innerHTML = h;
+    var rd = document.getElementById('redo');
+    if (rd) { rd.addEventListener('click', redoDrill); }
     var again = document.getElementById('again');
     if (again) { again.addEventListener('click', function () { if (dr.mode === 'mix') { startMix(dr.mix || 0); } else { startDrill(dr.unit, dr.lesson); } }); }
     document.getElementById('back').addEventListener('click', function () {
       if (dr.mode === 'mix' || !UNITS[dr.unit] || UNITS[dr.unit].lessons.length <= 1) { return renderUnits(); }
       renderUnit();
     });
+  }
+
+  /* ---------- شاشة «خلصت» ----------
+     تظهر لما الطالب يفتح تدريب خلّصه قبل كده: نتيجته المحفوظة، وسؤال «تحب
+     تعيد التدريب؟» بزرار «عيد» يبدأ من الأول، وزرار رجوع واضح للقايمة. */
+  function renderResult(opt) {
+    stopTimer();
+    view = 'result';
+    var items = opt.items || [];
+    var sc = scoreOf(items);
+    var key = opt.key || '';
+    var rec = key ? runsMap()[key] : null;
+    /* مفيش نتيجة مسجّلة (تدريب اتخلص قبل ما الشاشة دي تتضاف): بنحسبها من
+       إجابات الطالب المحفوظة ونحفظها، مش من رقم مخترع. */
+    if (!rec && sc.total && sc.done === sc.total) {
+      rec = { correct: sc.ok, total: sc.total, ts: sc.last || Date.now() };
+      runSave(key, rec);
+    }
+    var correct = rec ? rec.correct : sc.ok;
+    var total = rec ? rec.total : sc.total;
+    var pct = total ? Math.round(correct / total * 100) : 0;
+    var st = answeredMap(), wrong = [];
+    for (var i = 0; i < items.length; i++) {
+      var a = st[items[i].id];
+      if (a && !a.ok) { wrong.push(items[i]); }
+    }
+    var when = '';
+    if (rec && rec.ts) {
+      try {
+        when = new Date(rec.ts).toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' });
+      } catch (e) { when = ''; }
+    }
+    var h = '<div class="band"><span class="kick">' + esc(opt.kicker || D.subject) + '</span>'
+      + '<div class="verdict">خلصت</div>'
+      + '<p' + (EN ? ' class="ci" dir="ltr"' : '') + '>' + esc(opt.title || '') + '</p></div>';
+    h += '<div class="card result">'
+      + '<div class="scorebox"><span class="pct">' + arNum(pct) + '٪</span>'
+      + '<span class="score">' + arNum(correct) + ' من ' + arNum(total) + '</span></div>'
+      + '<p class="scoreline">جبت ' + arNum(correct) + ' صح من ' + cnt(total, NUM_Q)
+      + (when ? ' · آخر مرة ' + when : '') + '</p>';
+    if (wrong.length) {
+      h += '<div class="missed"><div class="mtitle">الأسئلة التي أخطأت فيها</div><ul>';
+      for (var w = 0; w < wrong.length; w++) {
+        h += '<li><span class="mw">' + (EN ? tx(wrong[w].q) : isoText(wrong[w].q))
+          + '</span><span class="mm">' + (EN ? tx(wrong[w].c) : isoText(wrong[w].c)) + '</span></li>';
+      }
+      h += '</ul></div>';
+    }
+    h += '<p class="ask">تحب تعيد التدريب؟</p>'
+      + '<button class="next redo" type="button" id="redo">عيد</button>'
+      + '<button class="next ghost" type="button" id="rback">' + esc(opt.backLabel || 'رجوع') + '</button>'
+      + '</div>';
+    root.innerHTML = h;
+    document.getElementById('redo').addEventListener('click', function () { opt.retry(); });
+    document.getElementById('rback').addEventListener('click', function () { opt.back(); });
+  }
+
+  function showLessonResult(ui, lesson) {
+    var u = UNITS[ui];
+    if (!u) { return renderUnits(); }
+    var items = lesson ? lesson.items : u.items;
+    renderResult({
+      kicker: u.name,
+      title: lesson ? lessonLabel(lesson.name) : 'تدريب شامل على الوحدة',
+      items: items,
+      key: lesson ? 'L|' + lesson.name : 'U|' + u.name,
+      backLabel: lesson ? 'رجوع للدروس' : 'رجوع للوحدة',
+      retry: function () { startDrill(ui, lesson, true); },
+      back: function () { if (u.lessons.length <= 1) { renderUnits(); } else { renderUnit(); } }
+    });
+  }
+
+  function showMixResult(si) {
+    var set = MIXES[si] || MIXES[0];
+    if (!set) { return renderUnits(); }
+    renderResult({
+      kicker: D.subject,
+      title: set.n,
+      items: mixItems(set),
+      key: 'M|' + (set.n || ''),
+      backLabel: 'رجوع',
+      retry: function () { startMix(si, true); },
+      back: function () { renderMixed(); }
+    });
+  }
+
+  /* «عيد»: نفس التدريب من الأول على كل أسئلته، والنتيجة الجديدة بتتسجل مكان القديمة. */
+  function redoDrill() {
+    if (!dr) { return renderUnits(); }
+    if (dr.mode === 'mix') { return startMix(dr.mix || 0, true); }
+    if (dr.mode === 'miss') { return startMissDrill(); }
+    return startDrill(dr.unit, dr.lesson, true);
   }
 
   /* ---------- أخطائي ---------- */
