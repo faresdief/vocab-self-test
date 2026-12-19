@@ -1566,7 +1566,15 @@
       });
     }
     document.getElementById('nx').addEventListener('click', next);
-    document.getElementById('nx').focus();
+    /* التركيز على «التالي» بيمرّر الصفحة لتحت، فالخيارات اللي الطالب لسه
+       جاوبها تطلع برة الشاشة. بنركّز من غير تمرير، وبنمرّر لأول خيار
+       عشان الخيار الصح يفضل ظاهر كامل على الموبايل والديسكتوب. */
+    var nxBtn = document.getElementById('nx');
+    try { nxBtn.focus({ preventScroll: true }); } catch (e2) { nxBtn.focus(); }
+    var firstOpt = root.querySelector('.opt');
+    if (firstOpt && firstOpt.scrollIntoView) {
+      try { firstOpt.scrollIntoView({ block: 'start' }); } catch (e3) { }
+    }
   }
 
   function next() {
