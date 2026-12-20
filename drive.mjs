@@ -5,7 +5,7 @@ const OUT = process.argv[3] || '/tmp/repo/done.png';
 const THEME = process.argv[4] || '';
 const MODE = process.argv[5] || 'wrong';
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
-const chrome = spawn('google-chrome', ['--headless=new','--no-sandbox','--disable-gpu','--hide-scrollbars',`--remote-debugging-port=${PORT}`,'--user-data-dir=/tmp/chrome-prof3','about:blank'], { stdio:['ignore','pipe','pipe'] });
+const chrome = spawn('google-chrome', ['--headless=new','--no-sandbox','--disable-gpu','--hide-scrollbars',`--remote-debugging-port=${PORT}`,'--user-data-dir=/tmp/chrome-prof5','about:blank'], { stdio:['ignore','pipe','pipe'] });
 chrome.stderr.on('data',()=>{});
 for (let i=0;i<80;i++){ try{ const r=await fetch(`http://127.0.0.1:${PORT}/json/version`); if(r.ok) break; }catch(e){} await sleep(100); }
 const t = await (await fetch(`http://127.0.0.1:${PORT}/json/new?about:blank`,{method:'PUT'})).json();
@@ -42,19 +42,26 @@ async function clickSel(sel) {
   return true;
 }
 
-console.log('units:', await evalJS("document.querySelectorAll('.unit[data-unit]').length"));
+console.log('SCREEN:', await evalJS("document.querySelectorAll('button').length + ' | ' + (document.querySelector('.band')?document.querySelector('.band').textContent.slice(0,50):'-') + ' | ' + Array.prototype.map.call(document.querySelectorAll('button'),function(b){return (b.getAttribute('data-part')||b.getAttribute('data-unit')||b.getAttribute('data-lesson')||b.id||'-')+':'+b.textContent.slice(0,12);}).slice(0,8).join(' / ')"));
 await clickSel('.unit[data-unit]');
 await sleep(500);
 console.log('lessons:', await evalJS("document.querySelectorAll('.unit.les').length"));
 await clickSel('.unit.les');
 await sleep(700);
 for (let q=0; q<40; q++) {
-  const ok = await evalJS("(function(){var o=document.querySelectorAll('.opt'); if(!o.length) return 'no-opts';" +
-    "var pick=o.length-1;" +
-    "if('" + MODE + "'==='correct'){var t=[].map.call(o,function(e){return e.textContent.trim();});" +
-    "var it=(window.DRILL.items||[]).find(function(x){return x.o&&x.o.length===t.length&&x.o.every(function(v,i){return v.trim()===t[i];});});" +
-    "if(it&&typeof it.a==='number') pick=it.a;}" +
-    "o[pick].click(); return pick;})()");
+  const picker = "(function(){var o=document.querySelectorAll('.opt'); if(!o.length) return 'no-opts';"
+    + "var pick=o.length-1;"
+    + "var term=(document.querySelector('.term')||{}).textContent||''; term=term.trim();"
+    + "var items=(window.DRILL&&window.DRILL.items)||[];"
+    + "var it=null;"
+    + "for(var i=0;i<items.length;i++){if(items[i].q&&items[i].q.trim()===term){it=items[i];break;}}"
+    + "if(!it){var t=[];for(var j=0;j<o.length;j++){t.push(o[j].textContent.trim());}"
+    + "for(var k=0;k<items.length;k++){var x=items[k];if(!x.o||x.o.length!==t.length){continue;}"
+    + "var same=true;for(var m=0;m<t.length;m++){if(x.o[m].trim()!==t[m]){same=false;break;}}"
+    + "if(same){it=x;break;}}}"
+    + "if(it&&typeof it.a==='number'){pick=(MODE_HERE==='correct')?it.a:((it.a+1)%o.length);}"
+    + "o[pick].click(); return pick;})()";
+  const ok = await evalJS(picker.replace('MODE_HERE', JSON.stringify(MODE)));
   await sleep(250);
   await evalJS("(function(){var c=document.getElementById('confirm'); if(c) c.click();})()");
   await sleep(350);

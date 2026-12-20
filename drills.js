@@ -916,6 +916,12 @@
       + '<span class="step"></span></div>';
   }
 
+  /* رجوع للصفحة الرئيسية: أول درجة في السلم، من أي شاشة في المادة. */
+  function wireHome() {
+    var th = document.getElementById('tohome');
+    if (th) { th.addEventListener('click', function () { location.href = 'index.html'; }); }
+  }
+
   /* ---------- الأجزاء ---------- */
   function renderParts() {
     stopTimer();
@@ -923,6 +929,7 @@
     view = 'parts';
     var h = '<div class="band"><span class="kick">مادة</span><h1>' + D.subject + '</h1>'
       + '<p>' + (PARTS_DEF.length > 2 ? 'المنهج كالكتاب. اختر الجزء، ثم الوحدة، ثم الدرس.' : 'المنهج مقسوم إلى جزأين كالكتاب. اختر الجزء، ثم الوحدة، ثم الدرس.') + '</p></div>'
+      + backRow('رجوع', 'tohome')
       + (D.note ? '<div class="card"><p class="note">' + D.note + '</p></div>' : '');
     h += secRow() + pendingNote();
     h += '<div class="list">';
@@ -952,6 +959,7 @@
     h += '</div>';
     root.innerHTML = h;
     wireSecRow();
+    wireHome();
     var rl = document.getElementById('retryload');
     if (rl) { rl.addEventListener('click', function () { PENDING = (window.__DEFER || []).slice(); renderUnits(); loadDeferred(); }); }
     var btns = root.querySelectorAll('[data-part]');
@@ -969,10 +977,12 @@
   function termRow() {
     if (!HAS_PARTS || partIdx < 0) { return ''; }
     if (PARTS_DEF[partIdx].term === false) {
-      return '<div class="qhead"><button class="back" type="button" id="toparts2">الأجزاء</button>'
+      return '<div class="qhead backrow"><button class="back" type="button" id="tohome">رجوع</button>'
+        + '<button class="back" type="button" id="toparts2">الأجزاء</button>'
         + '<span class="step">' + PARTS_DEF[partIdx].n + '</span></div>';
     }
-    return '<div class="qhead"><button class="back" type="button" id="toparts3">الأجزاء</button>'
+    return '<div class="qhead backrow"><button class="back" type="button" id="tohome">رجوع</button>'
+      + '<button class="back" type="button" id="toparts3">الأجزاء</button>'
       + '<button class="back" type="button" id="chgterm">تغيير الفصل الدراسي</button>'
       + '<span class="step">الفصل الدراسي ' + (partIdx === 0 ? 'الأول' : 'الثاني')
       + ' · ' + PARTS_DEF[partIdx].n + '</span></div>';
@@ -1052,7 +1062,8 @@
     view = 'units';
     partIdx = -1;
     var h = '<div class="band"><span class="kick">' + D.subject + '</span><h1>مختلط</h1>'
-      + '<p>مراجعة على فروع المادة معًا: نحو ونصوص وقراءة وقصة في مجموعة واحدة، بالتبادل.</p></div>';
+      + '<p>مراجعة على فروع المادة معًا: نحو ونصوص وقراءة وقصة في مجموعة واحدة، بالتبادل.</p></div>'
+      + backRow('رجوع', 'tohome');
     if (D.note) { h += '<div class="card"><p class="note">' + D.note + '</p></div>'; }
     h += secRow() + pendingNote();
     h += '<div class="list">';
@@ -1068,6 +1079,7 @@
     }
     wireToolCards();
     wireSecRow();
+    wireHome();
     var rlm = document.getElementById('retryload');
     if (rlm) { rlm.addEventListener('click', function () { PENDING = (window.__DEFER || []).slice(); renderUnits(); loadDeferred(); }); }
   }
@@ -1110,7 +1122,8 @@
         + '<h1>' + (sd0 && sd0.t ? sd0.t : D.subject) + '</h1>'
         + '<p>' + (sd0 && sd0.t
           ? 'الوحدات في هذا الفرع، كل وحدة بدروسها وفي آخرها تدريب شامل عليها.'
-          : 'تدريبات على المنهج. اختر وحدة لدراسة دروسها، وفي آخرها تدريب شامل عليها.') + '</p></div>';
+          : 'تدريبات على المنهج. اختر وحدة لدراسة دروسها، وفي آخرها تدريب شامل عليها.') + '</p></div>'
+        + backRow('رجوع', 'tohome');
     }
     if (D.note) { h += '<div class="card"><p class="note">' + D.note + '</p></div>'; }
     h += secRow() + pendingNote();
@@ -1175,6 +1188,7 @@
       });
     }
     wireSecRow();
+    wireHome();
     var rl2 = document.getElementById('retryload');
     if (rl2) { rl2.addEventListener('click', function () { PENDING = (window.__DEFER || []).slice(); renderUnits(); loadDeferred(); }); }
     var rs = document.getElementById('retry-sec');
