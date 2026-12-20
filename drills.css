@@ -105,6 +105,11 @@ html[data-mode="dark"] .navback.oncard{background:#232a3f;border-color:#3a4460;c
 /* نفس المعالجة لنص السؤال: الكلمة اللاتينية جوه سؤال عربي تفضل في مكانها،
    وبمسافة واضحة عن «و» اللي قبلها. */
 .qtext .ci,.qside .qtext .ci{display:inline;white-space:nowrap;unicode-bidi:isolate;margin-inline:.18em}
+/* جزيرة لاتينية طويلة (سؤال إنجليزي كامل) بتاخد .cw فتلتف على السطر بدل ما تتقطع
+   عند حد الكارت، والكلمة المفردة الطويلة كمان بتتكسر. */
+.ci.cw{white-space:normal}
+.term .ci{white-space:normal}
+.qtext{overflow-wrap:anywhere}
 /* اختيار قبل التأكيد: الاختيار بيتعلّم الأول، وزرار «كمل» هو اللي بيثبّته */
 .opt.sel{border-color:#4a5bd0;border-width:2.5px;background:#eef1fb;font-weight:800}
 .opt.sel::after{content:"\2713";font-size:1.05rem;font-weight:800;color:#2f3a8f;line-height:1}
@@ -135,7 +140,7 @@ html[data-mode="dark"] .navback.oncard{background:#232a3f;border-color:#3a4460;c
 .note{margin:0;font-size:.9375rem;font-weight:700;color:#7d2a20;background:#fdecea;
   border:1px solid rgba(176,58,46,.3);border-radius:14px;padding:10px 12px;line-height:1.65}
 .card[dir=ltr] .missed .mw,.card[dir=ltr] .missed .mm{direction:ltr;text-align:left}
-.ref{margin:8px 0 2px;font-size:.875rem;color:var(--dim);font-weight:600;line-height:1.6}
+.ref{margin:8px 0 8px;font-size:.875rem;color:var(--dim);font-weight:600;line-height:1.85}
 .missed{margin-top:14px;border:1px solid var(--line);border-radius:16px;padding:12px 14px;background:#f8fafe}
 .missed .mtitle{font-size:.875rem;font-weight:800;color:#55607a;letter-spacing:.3px;text-transform:uppercase}
 .missed ul{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}

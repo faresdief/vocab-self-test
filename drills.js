@@ -260,19 +260,25 @@
     var out = EN ? esc(marked) : isoText(marked);
     return out.replace(S, '<u class="ul">').replace(E, '</u>');
   }
+  /* جزيرة لاتينية طويلة (سؤال إنجليزي كامل جوه صفحة عربية) لازم تلتف على السطر،
+     وإلا تتقطع عند حد الكارت على الموبايل. القصيرة تفضل في سطرها زي ما هي. */
+  function ciCls(str) {
+    var s = String(str);
+    return (s.length > 28 || s.split(/\s+/).length > 4) ? 'ci cw' : 'ci';
+  }
   function isoText(v) {
     var str = String(v);
     if (EN) { return esc(str); }
     /* نص فيه عزل اتجاه جاهز (LRI/PDI): الكاتب ضبط ترتيبه بنفسه، فلا نكسره
        بتقسيمه لمقاطع. التقسيم بيفصل علامات زي | عن بعضها فترجع بالمقلوب. */
     if (str.indexOf('\u2066') >= 0 || str.indexOf('\u2069') >= 0) {
-      return esc(str).replace(/\u2066([\s\S]*?)\u2069/g, '<span class="ci iso" dir="ltr">$1</span>');
+      return esc(str).replace(/\u2066([\s\S]*?)\u2069/g, '<span class="' + ciCls(str) + ' iso" dir="ltr">$1</span>');
     }
     /* نص لاتيني بالكامل (إنجليزي/فرنسي/إسباني/إيطالي…): الجملة كلها جزيرة واحدة،
        ما بنقسمهاش على المسافات وعلامات الترقيم. التقسيم كان بيقطع الكلمة عند الحرف
        المشكول (Il est réceptionniste) أو عند علامة تنصيص، والترتيب بيتقلب في نص RTL. */
     if (!/[\u0600-\u06FF]/.test(str)) {
-      return '<span class="ci" dir="ltr">' + esc(str) + '</span>';
+      return '<span class="' + ciCls(str) + '" dir="ltr">' + esc(str) + '</span>';
     }
     var out = '', last = 0, m;
     RX_ISO.lastIndex = 0;
