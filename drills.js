@@ -4,7 +4,7 @@
 (function () {
   "use strict";
 
-  var BUILD = 'BAC-DRILLS-BUILD-2026-12-19-2';
+  var BUILD = 'BAC-DRILLS-BUILD-2026-12-20-1';
   var KEY = 'bac-drill-v1';
   var PROF = 'bac-profile-v1';
   var PART = 30;
@@ -1083,7 +1083,7 @@
        والإعادة كمان بتمشي كاملة عشان تطلع نتيجة واحدة واضحة. */
     var size = (set.one || force) ? items.length : chunkSize(items.length);
     dr = { unit: -1, lesson: null, items: items, size: size, queue: (force ? items : rest).slice(0, size),
-           qi: 0, hit: 0, missed: [], mode: 'mix', mix: si, title: set.n };
+           qi: 0, hit: 0, missed: [], log: {}, ord: {}, mode: 'mix', mix: si, title: set.n };
     view = 'drill';
     renderQ();
   }
@@ -1257,12 +1257,12 @@
          تصحيح بالصح والخطأ والشرح، والسؤال اللي تخطئ فيه يتسجل في «أخطائي»
          على طول. مفيش هنا أي انتقال تلقائي لغير السؤال. */
       dr = { unit: ui, lesson: null, items: items, size: size, queue: queue,
-             qi: 0, hit: 0, missed: [], mode: 'unit', picked: null };
+             qi: 0, hit: 0, missed: [], log: {}, ord: {}, mode: 'unit', picked: null };
       view = 'drill';
       renderQ();
       return;
     }
-    dr = { unit: ui, lesson: lesson, items: items, size: size, queue: queue, qi: 0, hit: 0, missed: [], picked: null };
+    dr = { unit: ui, lesson: lesson, items: items, size: size, queue: queue, qi: 0, hit: 0, missed: [], log: {}, ord: {}, picked: null };
     view = 'drill';
     renderQ();
   }
@@ -1431,16 +1431,25 @@
     var wasFocused = !!closeActiveFocus;
     if (wasFocused) { closeActiveFocus(false); }
     dr.qi = ix;
-    dr.picked = null;
+    /* الاختيار المرسوم بيرجع لاختيار السؤال نفسه: سؤال متجاوب بترجع له إجابته،
+       وسؤال لسه ما اتجاوبش بيرجع فاضي زي ما كان. */
+    dr.picked = (dr.log && dr.log[ix]) ? dr.log[ix].picked : null;
     renderQ(wasFocused);
   }
 
   function renderQ(reopenFocus) {
     var u = UNITS[dr.unit];
     var item = dr.queue[dr.qi];
-    var ord = [];
-    for (var z = 0; z < item.o.length; z++) { ord.push(z); }
-    shuffle(ord);
+    /* ترتيب الخيارات بيتحسب مرة واحدة لكل سؤال في التدريب الواحد، فلو رجعنا
+       للسؤال تاني بنلاقي الخيارات في نفس مكانها زي ما سيبناها. */
+    if (!dr.ord) { dr.ord = {}; }
+    var ord = dr.ord[dr.qi];
+    if (!ord) {
+      ord = [];
+      for (var z = 0; z < item.o.length; z++) { ord.push(z); }
+      shuffle(ord);
+      dr.ord[dr.qi] = ord;
+    }
 
     var chunks = chunkCount(dr.items.length);
     var cno = Math.floor(answeredIn(dr.items) / dr.size) + 1;
@@ -1499,6 +1508,10 @@
     }
     var opts = root.querySelectorAll('.opt');
     for (var k = 0; k < opts.length; k++) { opts[k].addEventListener('click', onSelect); }
+    /* السؤال اللي اتجاوب في التدريب ده بيرجع معروض بإجابته وتصحيحه لما نرجع له. */
+    if (!dr.log) { dr.log = {}; }
+    var done = dr.log[dr.qi];
+    if (done) { paintAnswer(item, done.picked, done.ok, true); }
   }
 
   /* خطوة أولى: الطالب بيختار بس. الاختيار بيتعلّم، ويقدر يغيّره،
@@ -1548,23 +1561,21 @@
     return h;
   }
 
-  function onPick(e) {
-    var item = dr.queue[dr.qi];
-    var picked = parseInt(e.currentTarget.getAttribute('data-i'), 10);
+  /* رسم السؤال بعد الإجابة: الاختيار متعلَّم، والصح والغلط ظاهرين، والشرح
+     متاح، وزرار «التالي» في مكانه. بيتنادى مرة وقت الإجابة، ومرة تانية كل
+     ما نرجع للسؤال، فاللي الطالب شافه أول مرة بيفضل زي ما هو. */
+  function paintAnswer(item, picked, ok, quiet) {
     var cw = document.getElementById('confirmwrap');
     if (cw) { cw.innerHTML = ''; }
-    var ok = (picked === item.a);
     var opts = root.querySelectorAll('.opt');
     for (var i = 0; i < opts.length; i++) {
       var idx = parseInt(opts[i].getAttribute('data-i'), 10);
       opts[i].disabled = true;
+      opts[i].setAttribute('aria-pressed', (idx === picked) ? 'true' : 'false');
       if (idx === item.a) { opts[i].className = 'opt right'; }
       else if (idx === picked) { opts[i].className = 'opt wrong'; }
+      else { opts[i].className = 'opt'; }
     }
-    markAnswered(item.id, ok);
-    /* صح → السؤال يخرج من أخطائي. غلط → يتسجل ويتراكم. */
-    if (ok) { missClear(item.id); } else { missAdd(item); }
-    if (ok) { dr.hit++; } else { dr.missed.push({ t: item.q, c: item.c }); }
 
     var last = (dr.qi === dr.queue.length - 1);
     var fb = document.getElementById('fb');
@@ -1628,12 +1639,29 @@
     /* التركيز على «التالي» بيمرّر الصفحة لتحت، فالخيارات اللي الطالب لسه
        جاوبها تطلع برة الشاشة. بنركّز من غير تمرير، وبنمرّر لأول خيار
        عشان الخيار الصح يفضل ظاهر كامل على الموبايل والديسكتوب. */
+    if (quiet) { return; }
     var nxBtn = document.getElementById('nx');
     try { nxBtn.focus({ preventScroll: true }); } catch (e2) { nxBtn.focus(); }
     var firstOpt = root.querySelector('.opt');
     if (firstOpt && firstOpt.scrollIntoView) {
       try { firstOpt.scrollIntoView({ block: 'start' }); } catch (e3) { }
     }
+  }
+
+  function onPick(e) {
+    var item = dr.queue[dr.qi];
+    /* إجابة السؤال بتتسجل مرة واحدة في التدريب: الرجوع له بيعرضها ما بيعيدهاش،
+       فمفيش سؤال بيتحسب مرتين في النتيجة. */
+    if (dr.log[dr.qi]) { return; }
+    var picked = parseInt(e.currentTarget.getAttribute('data-i'), 10);
+    var ok = (picked === item.a);
+    dr.log[dr.qi] = { picked: picked, ok: ok };
+    dr.picked = picked;
+    markAnswered(item.id, ok);
+    /* صح → السؤال يخرج من أخطائي. غلط → يتسجل ويتراكم. */
+    if (ok) { missClear(item.id); } else { missAdd(item); }
+    if (ok) { dr.hit++; } else { dr.missed.push({ t: item.q, c: item.c }); }
+    paintAnswer(item, picked, ok);
   }
 
   function next() {
@@ -1643,7 +1671,7 @@
       return dr.mode === 'miss' ? renderDoneMiss() : renderDone();
     }
     dr.qi++;
-    dr.picked = null;
+    dr.picked = (dr.log && dr.log[dr.qi]) ? dr.log[dr.qi].picked : null;
     renderQ(wasFocused);
   }
 
@@ -1862,7 +1890,7 @@
     if (!list.length) { return renderMistakes(); }
     var cap = Math.min(list.length, PART);
     dr = { unit: unitIdx, lesson: null, items: list, size: cap,
-           queue: list.slice(0, cap), qi: 0, hit: 0, missed: [], mode: 'miss', picked: null };
+           queue: list.slice(0, cap), qi: 0, hit: 0, missed: [], log: {}, ord: {}, mode: 'miss', picked: null };
     view = 'drill';
     renderQ();
   }
