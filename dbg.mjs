@@ -1,0 +1,21 @@
+import { spawn } from 'node:child_process';
+const PORT = 9556;
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+const chrome = spawn('google-chrome', ['--headless=new','--no-sandbox','--disable-gpu',`--remote-debugging-port=${PORT}`,'--user-data-dir=/tmp/chrome-prof4','about:blank'], { stdio:['ignore','pipe','pipe'] });
+chrome.stderr.on('data',()=>{});
+for (let i=0;i<80;i++){ try{ const r=await fetch(`http://127.0.0.1:${PORT}/json/version`); if(r.ok) break; }catch(e){} await sleep(100); }
+const t = await (await fetch(`http://127.0.0.1:${PORT}/json/new?about:blank`,{method:'PUT'})).json();
+const ws = new WebSocket(t.webSocketDebuggerUrl);
+let id=0; const pending=new Map(); const events=[];
+ws.addEventListener('message',ev=>{const m=JSON.parse(ev.data); if(m.id&&pending.has(m.id)){pending.get(m.id)(m);pending.delete(m.id);} else if(m.method) events.push(m.method);});
+await new Promise(r=>ws.addEventListener('open',r));
+const send=(method,params={})=>new Promise((res,rej)=>{const mid=++id;pending.set(mid,m=>m.error?rej(new Error(JSON.stringify(m.error))):res(m.result));ws.send(JSON.stringify({id:mid,method,params}));});
+const evalJS = async (expr) => { const r = await send('Runtime.evaluate',{expression:expr,returnByValue:true}); return r.result.value; };
+await send('Page.enable');
+await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:2,mobile:true});
+await send('Page.navigate',{url:process.argv[2]});
+for(let i=0;i<160&&!events.includes('Page.loadEventFired');i++) await sleep(25);
+await sleep(1500);
+console.log('HTML:', await evalJS("document.getElementById('root').innerHTML.slice(0,700)"));
+console.log('buttons:', await evalJS("[...document.querySelectorAll('button')].map(b=>b.className+'|'+b.id+'|'+(b.textContent||'').slice(0,30)).slice(0,12)"));
+chrome.kill('SIGKILL'); process.exit(0);

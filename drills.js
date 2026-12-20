@@ -212,6 +212,9 @@
   /* محتوى إنجليزي جوه صفحة عربية: كل نص إنجليزي بيتحط في جزيرة LTR لوحده
      (dir=ltr + isolate) عشان العربي اللي جنبه ميعيدش ترتيبه بالعربي اللي جنبه. */
   var EN = D.lang === 'en';
+  /* محتوى لاتيني: النسخ الإنجليزية بتعلن lang=en، وصفحة الإنجليزية نفسها
+     بتعلن dir=ltr من غير lang. الاتنين بيتقروا من الشمال. */
+  var LATIN = EN || D.dir === 'ltr';
   /* المقاطع الرياضية جوه نص عربي: أرقام وحروف وأسطر وأسس وعلامات حساب.
      بنلفّها كلها في جزيرة LTR واحدة، وإلا الأس والأقواس والإشارات بتتقلب. */
   var MCH = '0-9A-Za-z\u0660-\u0669\u06F0-\u06F9'
@@ -1718,7 +1721,8 @@
     if (dr.missed.length) {
       h += '<div class="missed"><div class="mtitle">الأسئلة التي أخطأت فيها</div><ul>';
       for (var i = 0; i < dr.missed.length; i++) {
-        h += '<li><span class="mw">' + dr.missed[i].t + '</span><span class="mm">' + dr.missed[i].c + '</span></li>';
+        h += '<li><span class="mw' + (LATIN ? ' ci' : '') + '"' + (LATIN ? ' dir="ltr"' : '') + '>' + dr.missed[i].t + '</span>'
+          + '<span class="mm' + (LATIN ? ' ci' : '') + '"' + (LATIN ? ' dir="ltr"' : '') + '>' + dr.missed[i].c + '</span></li>';
       }
       h += '</ul></div>';
     }
@@ -1785,8 +1789,10 @@
     if (wrong.length) {
       h += '<div class="missed"><div class="mtitle">الأسئلة التي أخطأت فيها</div><ul>';
       for (var w = 0; w < wrong.length; w++) {
-        h += '<li><span class="mw">' + (EN ? tx(wrong[w].q) : isoText(wrong[w].q))
-          + '</span><span class="mm">' + (EN ? tx(wrong[w].c) : isoText(wrong[w].c)) + '</span></li>';
+        h += '<li><span class="mw' + (LATIN ? ' ci' : '') + '"' + (LATIN ? ' dir="ltr"' : '') + '>'
+          + (EN ? tx(wrong[w].q) : isoText(wrong[w].q))
+          + '</span><span class="mm' + (LATIN ? ' ci' : '') + '"' + (LATIN ? ' dir="ltr"' : '') + '>'
+          + (EN ? tx(wrong[w].c) : isoText(wrong[w].c)) + '</span></li>';
       }
       h += '</ul></div>';
     }

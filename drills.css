@@ -124,6 +124,9 @@ p.lead{margin:0;color:var(--dim);font-size:.9375rem;line-height:1.6}
 .missed li{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .missed .mw{font-weight:800;font-size:1rem;color:#0f172a;direction:rtl}
 .missed .mm{font-size:.9375rem;color:#55607a;direction:rtl;text-align:right}
+/* قائمة الأخطاء في مادة إنجليزي: السؤال والإجابة بيتقروا من الشمال وعلامة
+   الاستفهام في آخر السطر، وعنوان القائمة العربي بيفضل على اليمين. */
+.missed .mw[dir=ltr],.missed .mm[dir=ltr]{direction:ltr;text-align:left}
 
 button:focus-visible,a:focus-visible{outline:3px solid #4a5bd0;outline-offset:3px}
 
