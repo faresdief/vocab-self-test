@@ -2,6 +2,8 @@ import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 const PORT = 9555, URL = process.argv[2] || 'http://127.0.0.1:8099/english-drills.html';
 const OUT = process.argv[3] || '/tmp/repo/done.png';
+const THEME = process.argv[4] || '';
+const MODE = process.argv[5] || 'wrong';
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 const chrome = spawn('google-chrome', ['--headless=new','--no-sandbox','--disable-gpu','--hide-scrollbars',`--remote-debugging-port=${PORT}`,'--user-data-dir=/tmp/chrome-prof3','about:blank'], { stdio:['ignore','pipe','pipe'] });
 chrome.stderr.on('data',()=>{});
@@ -47,7 +49,12 @@ console.log('lessons:', await evalJS("document.querySelectorAll('.unit.les').len
 await clickSel('.unit.les');
 await sleep(700);
 for (let q=0; q<40; q++) {
-  const ok = await evalJS("(function(){var o=document.querySelectorAll('.opt'); if(!o.length) return 'no-opts'; o[o.length-1].click(); return o.length;})()");
+  const ok = await evalJS("(function(){var o=document.querySelectorAll('.opt'); if(!o.length) return 'no-opts';" +
+    "var pick=o.length-1;" +
+    "if('" + MODE + "'==='correct'){var t=[].map.call(o,function(e){return e.textContent.trim();});" +
+    "var it=(window.DRILL.items||[]).find(function(x){return x.o&&x.o.length===t.length&&x.o.every(function(v,i){return v.trim()===t[i];});});" +
+    "if(it&&typeof it.a==='number') pick=it.a;}" +
+    "o[pick].click(); return pick;})()");
   await sleep(250);
   await evalJS("(function(){var c=document.getElementById('confirm'); if(c) c.click();})()");
   await sleep(350);

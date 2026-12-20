@@ -434,3 +434,30 @@ html[data-mode="dark"] .card.result .score{color:#c9d0ff}
 html[data-mode="dark"] .card.result .ask{color:#f0f2f8}
 html[data-mode="dark"] .next.redo{background:#8b9bff;border-color:#8b9bff;color:#0d1017;
   box-shadow:none}
+
+/* ===== كتلة الدرجة: كلمة التقدير كبيرة، الرقم جنبها، وشريط أربع نطاقات ===== */
+.gradeblock{--g:#0f7a4f;--gbr:rgba(15,122,79,.32);
+  border:1px solid var(--line);border-radius:18px;padding:14px 14px 12px;
+  background:linear-gradient(140deg,#f6f8ff 0%,#eef2fe 100%)}
+.gradeblock[data-grade="ex"]{--g:#4a5bd0;--gbr:rgba(74,91,208,.32)}
+.gradeblock[data-grade="vg"]{--g:#9a6a00;--gbr:rgba(154,106,0,.32)}
+.gradeblock[data-grade="low"]{--g:#b03a2e;--gbr:rgba(176,58,46,.32)}
+.gbtop{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.gbword{font-size:2.05rem;font-weight:800;line-height:1.15;color:var(--g)}
+.gbscore{font-size:.9375rem;font-weight:800;color:var(--dim);font-variant-numeric:tabular-nums;white-space:nowrap}
+.gbrail{position:relative;height:12px;border-radius:999px;background:#e3e7f5;margin:12px 0 8px}
+.gbrail>i{position:absolute;inset-inline-start:0;top:0;bottom:0;width:0;border-radius:999px;
+  background:var(--g);transition:width .95s cubic-bezier(.22,.75,.2,1)}
+.gbrail .gbdiv{position:absolute;top:2px;bottom:2px;width:2px;background:var(--card);opacity:.9}
+.gbrail .gbmark{position:absolute;top:50%;width:20px;height:20px;border-radius:999px;background:var(--card);
+  border:4px solid var(--g);transform:translate(50%,-50%);inset-inline-start:0;
+  transition:inset-inline-start .95s cubic-bezier(.22,.75,.2,1);box-shadow:0 2px 8px -3px rgba(16,24,64,.5)}
+.gbtick{display:flex;justify-content:space-between;font-size:.75rem;font-weight:800;color:var(--dim)}
+.grademeta{margin:10px 0 0;text-align:center;font-size:.875rem;font-weight:700;color:var(--dim);line-height:1.5}
+html[data-mode="dark"] .gradeblock{background:linear-gradient(140deg,#1c2130 0%,#191d29 100%);
+  border-color:rgba(255,255,255,.11);--g:#5cd39a;--gbr:rgba(92,211,154,.4)}
+html[data-mode="dark"] .gradeblock[data-grade="ex"]{--g:#8b9bff;--gbr:rgba(139,155,255,.45)}
+html[data-mode="dark"] .gradeblock[data-grade="vg"]{--g:#f0c060;--gbr:rgba(240,192,96,.42)}
+html[data-mode="dark"] .gradeblock[data-grade="low"]{--g:#ff9b90;--gbr:rgba(255,155,144,.42)}
+html[data-mode="dark"] .gbrail{background:#262c3c}
+@media (prefers-reduced-motion: reduce){.gbrail>i,.gbrail .gbmark{transition:none}}

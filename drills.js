@@ -1703,6 +1703,46 @@
       + (c.skipped ? ' ولم تُجب عن ' + cnt(c.skipped, NUM_Q) + '.' : '');
   }
 
+  /* ---------- كتلة الدرجة ----------
+     الدرجة هي أول حاجة في الكارت: كلمة التقدير كبيرة، والرقم جنبها، وشريط
+     بأربع نطاقات وعلامة على مكان الدرجة. النسبة هي اللي بتحدد النطاق. */
+  function gradeOf(correct, total) {
+    var p = total ? Math.round(correct / total * 100) : 0;
+    if (p >= 100) { return { key: 'top', word: 'أداء كامل', pct: p }; }
+    if (p >= 85) { return { key: 'ex', word: 'ممتاز', pct: p }; }
+    if (p >= 70) { return { key: 'vg', word: 'جيد جدًا', pct: p }; }
+    if (p >= 50) { return { key: 'gd', word: 'جيد', pct: p }; }
+    return { key: 'low', word: 'محتاج مراجعة', pct: p };
+  }
+
+  function gradeBlock(correct, total) {
+    var g = gradeOf(correct, total);
+    return '<div class="gradeblock" data-grade="' + g.key + '" data-pct="' + g.pct + '">'
+      + '<div class="gbtop"><span class="gbword">' + g.word + '</span>'
+      + '<span class="gbscore">' + arNum(correct) + ' من ' + arNum(total)
+      + ' · ٪' + arNum(g.pct) + '</span></div>'
+      + '<div class="gbrail"><i></i>'
+      + '<span class="gbdiv" style="inset-inline-start:50%"></span>'
+      + '<span class="gbdiv" style="inset-inline-start:70%"></span>'
+      + '<span class="gbdiv" style="inset-inline-start:85%"></span>'
+      + '<b class="gbmark"></b></div>'
+      + '<div class="gbtick"><span>محتاج مراجعة</span><span>ممتاز</span></div></div>';
+  }
+
+  /* الشريط بيتملا والعلامة بتتحرك لمكانها بعد ما الصفحة ترسم، فالشكل بيدخل
+     بحركة هادية بدل ما يقفز. */
+  function paintGrade() {
+    var gb = root.querySelector('.gradeblock');
+    if (!gb) { return; }
+    var pct = parseInt(gb.getAttribute('data-pct'), 10) || 0;
+    var fill = gb.querySelector('.gbrail>i');
+    var mark = gb.querySelector('.gbmark');
+    requestAnimationFrame(function () {
+      if (fill) { fill.style.width = pct + '%'; }
+      if (mark) { mark.style.insetInlineStart = pct + '%'; }
+    });
+  }
+
   function renderDone() {
     view = 'done';
     var u = UNITS[dr.unit] || { name: (dr.title || D.subject) };
@@ -1714,9 +1754,9 @@
       runSave(scopeKeyOf(dr), { correct: scAll.ok, total: scAll.total, ts: Date.now() });
     }
     var h = '<div class="band"><span class="kick">' + u.name + '</span>'
-      + '<div class="verdict">' + (perfect ? 'أداء كامل' : 'انتهت المجموعة') + '</div>'
       + '<p>' + doneLine(counts) + '</p></div>';
-    h += '<div class="card">';
+    h += '<div class="card">'
+      + gradeBlock(dr.hit, dr.queue.length);
     /* قائمة الأخطاء بتظهر بس لو فيه أخطاء فعلًا؛ التخطي مش خطأ. */
     if (dr.missed.length) {
       h += '<div class="missed"><div class="mtitle">الأسئلة التي أخطأت فيها</div><ul>';
@@ -1731,13 +1771,14 @@
       h += '<button class="next" type="button" id="again">المجموعة التالية · '
         + cnt(Math.min(rest.length, dr.size), NUM_Q) + '</button>';
     } else {
-      h += '<div class="fb ok" style="text-align:center">'
-        + (dr.mode === 'mix' ? 'أُتمّ الشامل · ' : (dr.lesson ? 'أُتمّ الدرس · ' : 'أُتمّت الوحدة · ')) + cnt(dr.items.length, NUM_Q) + '</div>';
+      h += '<p class="grademeta">'
+        + (dr.mode === 'mix' ? 'أُتمّ الشامل · ' : (dr.lesson ? 'أُتمّ الدرس · ' : 'أُتمّت الوحدة · ')) + cnt(dr.items.length, NUM_Q) + '</p>';
     }
     h += '<button class="next redo" type="button" id="redo">عيد التدريب</button>';
     h += '<button class="next ghost" type="button" id="back">رجوع</button>';
     h += '</div></div>';
     root.innerHTML = h;
+    paintGrade();
     var rd = document.getElementById('redo');
     if (rd) { rd.addEventListener('click', redoDrill); }
     var again = document.getElementById('again');
@@ -1782,8 +1823,7 @@
       + '<div class="verdict">خلصت</div>'
       + '<p' + (EN ? ' class="ci" dir="ltr"' : '') + '>' + esc(opt.title || '') + '</p></div>';
     h += '<div class="card result">'
-      + '<div class="scorebox"><span class="pct">' + arNum(pct) + '٪</span>'
-      + '<span class="score">' + arNum(correct) + ' من ' + arNum(total) + '</span></div>'
+      + gradeBlock(correct, total)
       + '<p class="scoreline">جبت ' + arNum(correct) + ' صح من ' + cnt(total, NUM_Q)
       + (when ? ' · آخر مرة ' + when : '') + '</p>';
     if (wrong.length) {
@@ -1801,6 +1841,7 @@
       + '<button class="next ghost" type="button" id="rback">' + esc(opt.backLabel || 'رجوع') + '</button>'
       + '</div>';
     root.innerHTML = h;
+    paintGrade();
     document.getElementById('redo').addEventListener('click', function () { opt.retry(); });
     document.getElementById('rback').addEventListener('click', function () { opt.back(); });
   }
