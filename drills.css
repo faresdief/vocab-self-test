@@ -65,6 +65,21 @@ p.lead{margin:0;color:var(--dim);font-size:.9375rem;line-height:1.6}
 /* سطر الرجوع: «رجوع» للرئيسية + «الأجزاء» + «تغيير الفصل» ممكن يزيدوا عن العرض
    على الموبايل، فالسطر بيلف بدل ما يزنق الأزرار. */
 .qhead.backrow{flex-wrap:wrap;row-gap:8px}
+
+/* زر الرجوع في الشريط العلوي جنب زر الوضع الليلي: نفس مقاسه وشكله.
+   الشريط بيحجز مساحة الاتنين، والنص بيلف تحتهما بدل ما يزنقهم. */
+.navback{position:absolute;top:14px;inset-inline-end:66px;width:44px;height:44px;flex:0 0 auto;
+  display:inline-flex;align-items:center;justify-content:center;border-radius:999px;cursor:pointer;
+  font-family:inherit;touch-action:manipulation;
+  background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.5);color:#ffffff;
+  transition:background-color .2s ease,transform .15s ease}
+.navback:active{background:rgba(255,255,255,.2);transform:scale(.94)}
+.navback svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;
+  stroke-linecap:round;stroke-linejoin:round}
+.band.navband{padding-inline-end:118px}
+/* شاشة السؤال: مفيش شريط كحلي، فالزر بياخد لون الكارت ومكانه في صف السؤال */
+.navback.oncard{position:static;background:#eef1fb;border-color:#b9c1ea;color:#2f3a8f}
+html[data-mode="dark"] .navback.oncard{background:#232a3f;border-color:#3a4460;color:#c9d0ff}
 .qhead .step{font-size:.875rem;color:var(--dim);font-weight:700;line-height:1.5}
 .qhead .back{font-family:inherit;font-size:.875rem;font-weight:800;color:#2f3a8f;background:#eef1fb;
   border:1.5px solid #b9c1ea;border-radius:999px;padding:8px 14px;min-height:44px;cursor:pointer;white-space:nowrap}

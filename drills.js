@@ -911,9 +911,14 @@
     return String(name).replace(/^الوحدة\s*[0-9٠-٩]+\s*[:：]\s*/, '');
   }
 
-  function backRow(label, id) {
-    return '<div class="qhead"><button class="back" type="button" id="' + id + '">' + label + '</button>'
-      + '<span class="step"></span></div>';
+  /* زر الرجوع: مكانه في الشريط العلوي جنب زر الوضع الليلي، بنفس مقاسه وشكله.
+     السهم بيشاور لليمين لأنه رجوع في صفحة عربية. onCard للشاشات اللي مالهاش
+     شريط كحلي (شاشة السؤال) فبياخد لون الكارت. */
+  function navBack(id, onCard) {
+    return '<button class="navback' + (onCard ? ' oncard' : '') + '" type="button" id="' + id + '"'
+      + ' aria-label="رجوع" title="رجوع">'
+      + '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg>'
+      + '</button>';
   }
 
   /* رجوع للصفحة الرئيسية: أول درجة في السلم، من أي شاشة في المادة. */
@@ -927,9 +932,8 @@
     stopTimer();
     if (!PARTS_DEF) { HAS_PARTS = false; partIdx = -1; return renderUnits(); }
     view = 'parts';
-    var h = '<div class="band"><span class="kick">مادة</span><h1>' + D.subject + '</h1>'
+    var h = '<div class="band navband">' + navBack('tohome') + '<span class="kick">مادة</span><h1>' + D.subject + '</h1>'
       + '<p>' + (PARTS_DEF.length > 2 ? 'المنهج كالكتاب. اختر الجزء، ثم الوحدة، ثم الدرس.' : 'المنهج مقسوم إلى جزأين كالكتاب. اختر الجزء، ثم الوحدة، ثم الدرس.') + '</p></div>'
-      + backRow('رجوع', 'tohome')
       + (D.note ? '<div class="card"><p class="note">' + D.note + '</p></div>' : '');
     h += secRow() + pendingNote();
     h += '<div class="list">';
@@ -977,11 +981,11 @@
   function termRow() {
     if (!HAS_PARTS || partIdx < 0) { return ''; }
     if (PARTS_DEF[partIdx].term === false) {
-      return '<div class="qhead backrow"><button class="back" type="button" id="tohome">رجوع</button>'
+      return '<div class="qhead backrow">'
         + '<button class="back" type="button" id="toparts2">الأجزاء</button>'
         + '<span class="step">' + PARTS_DEF[partIdx].n + '</span></div>';
     }
-    return '<div class="qhead backrow"><button class="back" type="button" id="tohome">رجوع</button>'
+    return '<div class="qhead backrow">'
       + '<button class="back" type="button" id="toparts3">الأجزاء</button>'
       + '<button class="back" type="button" id="chgterm">تغيير الفصل الدراسي</button>'
       + '<span class="step">الفصل الدراسي ' + (partIdx === 0 ? 'الأول' : 'الثاني')
@@ -1061,9 +1065,9 @@
     stopTimer();
     view = 'units';
     partIdx = -1;
-    var h = '<div class="band"><span class="kick">' + D.subject + '</span><h1>مختلط</h1>'
+    var h = '<div class="band navband">' + navBack('tohome') + '<span class="kick">' + D.subject + '</span><h1>مختلط</h1>'
       + '<p>مراجعة على فروع المادة معًا: نحو ونصوص وقراءة وقصة في مجموعة واحدة، بالتبادل.</p></div>'
-      + backRow('رجوع', 'tohome');
+      + '';
     if (D.note) { h += '<div class="card"><p class="note">' + D.note + '</p></div>'; }
     h += secRow() + pendingNote();
     h += '<div class="list">';
@@ -1112,18 +1116,18 @@
     var us = unitsOfPart(partIdx);
     var h = '';
     if (HAS_PARTS && partIdx >= 0) {
-      h += '<div class="band"><span class="kick">' + D.subject + '</span>'
+      h += '<div class="band navband">' + navBack('tohome') + '<span class="kick">' + D.subject + '</span>'
         + '<h1>' + PARTS_DEF[partIdx].n + '</h1>'
         + '<p>الوحدات في هذا الجزء. اختر وحدة لدراسة دروسها، وفي آخرها تدريب شامل عليها.</p></div>'
         + termRow();
     } else {
       var sd0 = secDefOf(secKey);
-      h += '<div class="band"><span class="kick">' + D.subject + '</span>'
+      h += '<div class="band navband">' + navBack('tohome') + '<span class="kick">' + D.subject + '</span>'
         + '<h1>' + (sd0 && sd0.t ? sd0.t : D.subject) + '</h1>'
         + '<p>' + (sd0 && sd0.t
           ? 'الوحدات في هذا الفرع، كل وحدة بدروسها وفي آخرها تدريب شامل عليها.'
           : 'تدريبات على المنهج. اختر وحدة لدراسة دروسها، وفي آخرها تدريب شامل عليها.') + '</p></div>'
-        + backRow('رجوع', 'tohome');
+        + '';
     }
     if (D.note) { h += '<div class="card"><p class="note">' + D.note + '</p></div>'; }
     h += secRow() + pendingNote();
@@ -1214,12 +1218,11 @@
     var u = UNITS[unitIdx];
     var d = answeredIn(u.items), total = u.items.length, rest = total - d;
     var pct = total ? Math.round(d / total * 100) : 0;
-    var h = '<div class="band"><span class="kick">' + D.subject
+    var h = '<div class="band navband">' + navBack('tounits') + '<span class="kick">' + D.subject
       + (HAS_PARTS && partIdx >= 0 ? ' · ' + PARTS_DEF[partIdx].n : '') + '</span>'
       + '<h1' + (EN ? ' class="ci" dir="ltr" style="text-align:left"' : '') + '>'
       + (EN ? stripPartPrefix(u.name) : isoText(stripPartPrefix(u.name))) + '</h1>'
       + '<p>' + cnt(u.lessons.length, NUM_D) + ' · تم حل ' + arNum(d) + ' من ' + cnt(total, NUM_Q) + '</p></div>';
-    h += backRow('الوحدات', 'tounits');
     h += '<div class="list">';
     for (var i = 0; i < u.lessons.length; i++) {
       var l = u.lessons[i];
@@ -1474,7 +1477,7 @@
       + 'السؤال ' + arNum(dr.qi + 1) + ' من ' + arNum(dr.queue.length);
 
     var h = '<div class="card">';
-    h += '<div class="qhead"><button class="back" type="button" id="quit">رجوع</button>'
+    h += '<div class="qhead">' + navBack('quit', true)
       + '<span class="step"><span class="uname"><bdi' + (EN ? ' class="ci" dir="ltr"' : '') + '>'
       + (EN ? scopeLabel() : shortName(scopeLabel(), 34)) + '</bdi> · </span>' + stepTxt + '</span></div>'
       + '<div class="bar qbar"><i style="width:' + Math.round((dr.qi + 1) / dr.queue.length * 100) + '%"></i></div>';
@@ -1767,7 +1770,7 @@
     if (scAll.total && scAll.done === scAll.total) {
       runSave(scopeKeyOf(dr), { correct: scAll.ok, total: scAll.total, ts: Date.now() });
     }
-    var h = '<div class="band"><span class="kick">' + u.name + '</span>'
+    var h = '<div class="band navband">' + navBack('back') + '<span class="kick">' + u.name + '</span>'
       + '<p>' + doneLine(counts) + '</p></div>';
     h += '<div class="card">'
       + gradeBlock(dr.hit, dr.queue.length);
@@ -1789,7 +1792,6 @@
         + (dr.mode === 'mix' ? 'أُتمّ الشامل · ' : (dr.lesson ? 'أُتمّ الدرس · ' : 'أُتمّت الوحدة · ')) + cnt(dr.items.length, NUM_Q) + '</p>';
     }
     h += '<button class="next redo" type="button" id="redo">عيد التدريب</button>';
-    h += '<button class="next ghost" type="button" id="back">رجوع</button>';
     h += '</div></div>';
     root.innerHTML = h;
     paintGrade();
@@ -1833,7 +1835,7 @@
         when = new Date(rec.ts).toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' });
       } catch (e) { when = ''; }
     }
-    var h = '<div class="band"><span class="kick">' + esc(opt.kicker || D.subject) + '</span>'
+    var h = '<div class="band navband">' + navBack('rback') + '<span class="kick">' + esc(opt.kicker || D.subject) + '</span>'
       + '<div class="verdict">خلصت</div>'
       + '<p' + (EN ? ' class="ci" dir="ltr"' : '') + '>' + esc(opt.title || '') + '</p></div>';
     h += '<div class="card result">'
@@ -1852,7 +1854,6 @@
     }
     h += '<p class="ask">تحب تعيد التدريب؟</p>'
       + '<button class="next redo" type="button" id="redo">عيد</button>'
-      + '<button class="next ghost" type="button" id="rback">' + esc(opt.backLabel || 'رجوع') + '</button>'
       + '</div>';
     root.innerHTML = h;
     paintGrade();
@@ -1911,7 +1912,7 @@
     stopTimer();
     view = 'miss';
     var list = missItems(), m = missMap();
-    var h = '<div class="band"><span class="kick">' + D.subject + '</span><h1>أخطائي</h1>'
+    var h = '<div class="band navband">' + navBack('tounits') + '<span class="kick">' + D.subject + '</span><h1>أخطائي</h1>'
       + '<p>' + (list.length
         ? (list.length === 1
             ? 'سؤال واحد أخطأت فيه. ويبقى السؤال هنا إلى أن تُجيب عنه إجابةً صحيحة، والأكثر خطأً يأتي أولًا.'
@@ -1921,7 +1922,6 @@
                 ? cnt(list.length, NUM_Q) + ' أخطأت فيها. وتبقى الأسئلة هنا إلى أن تُجيب عنها إجابةً صحيحة، والأكثر خطأً يأتي أولًا.'
                 : cnt(list.length, NUM_Q) + ' أخطأت فيه. وتبقى الأسئلة هنا إلى أن تُجيب عنها إجابةً صحيحة، والأكثر خطأً يأتي أولًا.')
         : 'لا توجد أخطاء حتى الآن. أي سؤال تخطئ فيه يُسجَّل هنا، ويمكنك الرجوع إليه في أي وقت.') + '</p></div>';
-    h += backRow('الوحدات', 'tounits');
     if (list.length) {
       h += '<div class="list"><button class="next" type="button" id="dodrill">'
         + 'تدرّب على أخطائي · ' + cnt(Math.min(list.length, PART), NUM_Q) + '</button></div>';
@@ -1960,7 +1960,7 @@
     stopTimer();
     view = 'done';
     var left = missItems().length, counts = doneCounts(), perfect = counts.perfect;
-    var h = '<div class="band"><span class="kick">أخطائي</span>'
+    var h = '<div class="band navband">' + navBack('backunits') + '<span class="kick">أخطائي</span>'
       + '<div class="verdict">' + (perfect ? 'أتقنتها كلها' : 'انتهت المجموعة') + '</div>'
       + '<p>' + doneLine(counts) + '</p></div>';
     h += '<div class="card"><p class="lead">'
@@ -2007,10 +2007,9 @@
     view = 'examsetup';
     var us = unitsOfPart(partIdx), all = [];
     for (var i = 0; i < us.length; i++) { all = all.concat(us[i].items); }
-    var h = '<div class="band"><span class="kick">' + D.subject + '</span><h1>امتحان بالوقت</h1>'
+    var h = '<div class="band navband">' + navBack('tounits') + '<span class="kick">' + D.subject + '</span><h1>امتحان بالوقت</h1>'
       + '<p>اختر الوحدة أو الفصل الدراسي كاملًا. الامتحان ' + cnt(EXAM_N, NUM_Q) + ' (أو كل أسئلة الوحدة إن كانت أقل)، '
       + 'ودقيقة لكل سؤال، دون تصحيح أثناء الحل. النتيجة والأسئلة التي أخطأت فيها في النهاية.</p></div>';
-    h += backRow('الوحدات', 'tounits');
     h += '<div class="list">';
     h += examCard('الفصل الدراسي كله', arNum(us.length) + ' وحدات', all.length, 'all');
     for (var j = 0; j < us.length; j++) {
@@ -2032,9 +2031,8 @@
     view = 'examready';
     var sc = scopePool(key);
     var n = Math.min(sc.items.length, EXAM_N), mins = n * EXAM_MIN;
-    var h = '<div class="band"><span class="kick">' + D.subject + '</span><h1>هل أنت جاهز للامتحان؟</h1>'
+    var h = '<div class="band navband">' + navBack('back') + '<span class="kick">' + D.subject + '</span><h1>هل أنت جاهز للامتحان؟</h1>'
       + '<p>الامتحان على ' + (EN ? sc.title : isoText(sc.title)) + '.</p></div>';
-    h += backRow('رجوع', 'back');
     h += '<div class="card"><div class="missed"><div class="mtitle">قبل البدء</div><ul>'
       + '<li><span class="mw">عدد الأسئلة</span><span class="mm">' + cnt(n, NUM_Q) + '</span></li>'
       + '<li><span class="mw">الوقت</span><span class="mm">' + arNum(mins) + ' دقيقة · دقيقة لكل سؤال</span></li>'
@@ -2080,7 +2078,7 @@
     shuffle(ord);
     var left = exam.timed ? Math.max(0, Math.round((exam.endsAt - Date.now()) / 1000)) : 0;
     var h = '<div class="card">';
-    h += '<div class="qhead"><button class="back" type="button" id="quit">'
+    h += '<div class="qhead">' + navBack('quit', true)
       + (exam.kind === 'unit' ? 'إنهاء التدريب' : 'إنهاء الامتحان') + '</button>'
       + (exam.timed
         ? '<span class="clock' + (left <= 60 ? ' low' : '') + '" id="clock" role="timer" aria-label="الوقت الباقي">'
@@ -2196,7 +2194,7 @@
       h += '<button class="next' + (unitRun ? ' ghost' : '') + '" type="button" id="tomiss">راجع أخطائي · '
         + cnt(wrong.length, NUM_Q) + '</button>';
     }
-    h += '<button class="next ghost" type="button" id="backunits">رجوع للوحدات</button></div></div>';
+    h += '</div></div>';
     root.innerHTML = h;
     var tm = document.getElementById('tomiss');
     if (tm) { tm.addEventListener('click', renderMistakes); }
