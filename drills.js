@@ -4,7 +4,7 @@
 (function () {
   "use strict";
 
-  var BUILD = 'BAC-DRILLS-BUILD-2026-12-20-1';
+  var BUILD = 'BAC-DRILLS-BUILD-2026-12-22-1';
   var KEY = 'bac-drill-v1';
   var PROF = 'bac-profile-v1';
   var PART = 30;
@@ -148,7 +148,7 @@
   var SECTIONS = {
     ar:  [{ k: 'nahw', n: 'نحو', t: 'النحو' }, { k: 'text', n: 'نصوص وقراءة', t: 'نصوص وقراءة' }, { k: 'story', n: 'القصة', t: 'القصة' }],
     eng: [{ k: 'vocab', n: 'كلمات' }, { k: 'gram', n: 'قواعد' }, { k: 'text', n: 'قراءة' }],
-    fr:  [{ k: 'gram', n: 'قواعد' }, { k: 'vocab', n: 'مفردات' }, { k: 'text', n: 'قراءة' }],
+    fr:  [{ k: 'gram', n: 'قواعد' }, { k: 'vocab', n: 'مفردات' }, { k: 'phonics', n: 'أصوات' }, { k: 'text', n: 'قراءة' }],
     es:  [{ k: 'gram', n: 'قواعد' }, { k: 'vocab', n: 'مفردات' }, { k: 'text', n: 'قراءة' }],
     zh:  [{ k: 'gram', n: 'قواعد' }, { k: 'vocab', n: 'مفردات' }, { k: 'text', n: 'قراءة' }],
     it:  [{ k: 'gram', n: 'قواعد' }, { k: 'vocab', n: 'مفردات' }, { k: 'text', n: 'قراءة' }]
@@ -416,6 +416,37 @@
     return true;
   }
 
+  /* ---------- ترحيل تقدّم نسخة الفيزياء الإنجليزية ----------
+     الصفحة الإنجليزية كانت بتفتح من غير معرّف مادة، فتقدّم الطالب فيها اتسجّل
+     تحت subjects["undefined"]. الملف بقى ليه معرّف phys-en، فالتقديم القديم
+     بيتنقل ليه مرة واحدة والمفتاح القديم بيتشال. */
+  var UNDEF_ID = 'phys-en';
+  var UNDEF_ONCE = 'phys-en-2026-12-22';
+  function migrateUndef(o) {
+    if (!o.merged || typeof o.merged !== 'object') { o.merged = {}; }
+    if (owns(o.merged, UNDEF_ONCE)) { return false; }
+    var subs = o.subjects || {};
+    if (owns(subs, 'undefined')) {
+      var from = subs['undefined'] || {}, to = subs[UNDEF_ID];
+      if (!to || typeof to !== 'object') { to = subs[UNDEF_ID] = { answered: {} }; }
+      var fields = ['answered', 'miss', 'runs'];
+      for (var fi = 0; fi < fields.length; fi++) {
+        var m = from[fields[fi]], n = 0;
+        if (!m || typeof m !== 'object') { continue; }
+        for (var c in m) { if (owns(m, c)) { n++; } }
+        if (!n) { continue; }
+        if (!to[fields[fi]] || typeof to[fields[fi]] !== 'object') { to[fields[fi]] = {}; }
+        for (var k in m) {
+          if (!owns(m, k) || owns(to[fields[fi]], k)) { continue; }
+          to[fields[fi]][k] = m[k];
+        }
+      }
+      delete subs['undefined'];
+    }
+    o.merged[UNDEF_ONCE] = Date.now();
+    return true;
+  }
+
   function load() {
     try {
       var o = JSON.parse(localStorage.getItem(KEY) || '{}');
@@ -425,6 +456,8 @@
       if (migrateMerged(o)) { save(o); }
       /* ترحيل معرّفات الصينية ch-* إلى zh-c*: مرة واحدة لكل جهاز. */
       if (migrateRenamed(o)) { save(o); }
+      /* ترحيل تقدّم الفيزياء الإنجليزية من المفتاح «undefined» إلى phys-en. */
+      if (migrateUndef(o)) { save(o); }
       if (!o.subjects[D.id]) { o.subjects[D.id] = { answered: {} }; }
       if (!o.subjects[D.id].answered) { o.subjects[D.id].answered = {}; }
       return o;
@@ -748,6 +781,20 @@
     var idx = label.indexOf(': ');
     var body = idx > 0 ? label.slice(0, idx) + ': ' + srcName(label.slice(idx + 2)) : label;
     return '<div class="src' + (EN ? ' ci' : '') + '">' + body + '</div>';
+  }
+
+  /* سطر المرجع («المرجع: الجزء الأول، ص ٦٢») بيتكتب في شاشة السؤال وشاشات
+     المراجعة كلها، عشان رقم الصفحة ما يغيبش في اللحظة اللي الطالب بيرجع فيها للكتاب. */
+  function refLine(it) {
+    if (!it || !it.p) { return ''; }
+    return 'المرجع: ' + (it.ps ? it.ps + '، ص ' : 'ص ')
+      + '<bdi class="ci" dir="ltr">' + arNum(it.p) + '</bdi>'
+      + (it.p2 ? ' إلى <bdi class="ci" dir="ltr">' + arNum(it.p2) + '</bdi>' : '');
+  }
+  /* نسخة قصيرة للقوايم: «ص ٦٢» أو «ص ٦٢ إلى ٦٤». */
+  function pageTxt(it) {
+    if (!it || !it.p) { return ''; }
+    return 'ص ' + arNum(it.p) + (it.p2 ? ' إلى ' + arNum(it.p2) : '');
   }
 
   /* شريط الفروع: بيظهر بس لما المادة يكون فيها فرع فيه أسئلة. */
@@ -1271,6 +1318,9 @@
 
   /* ---------- التدريب ---------- */
   function startDrill(ui, lesson, force) {
+    /* ملفات المادة لسه بتوصل: ما نبدأش تدريب على جزء من الأسئلة. بنرجّع الطالب
+       لشاشة الوحدات اللي بتقول «جارٍ تحميل باقي الوحدات…» لحد ما توصل كلها. */
+    if (PENDING.length) { return renderUnits(); }
     var u = UNITS[ui];
     var items = lesson ? lesson.items : u.items;
     var rest = unansweredIn(items);
@@ -1478,7 +1528,12 @@
     }
 
     var chunks = chunkCount(dr.items.length);
-    var cno = Math.floor(answeredIn(dr.items) / dr.size) + 1;
+    /* رقم المجموعة من موضع السؤال في قايمة التدريب، مش من عدد اللي اتجاوب:
+       الرجوع لسؤال في مجموعة قديمة بيعرض مجموعته هو، والرقم ما بيتغيّرش
+       كل ما الطالب يجاوب سؤال. */
+    var pos = 0;
+    for (var q = 0; q < dr.items.length; q++) { if (dr.items[q] === dr.queue[dr.qi]) { pos = q; break; } }
+    var cno = Math.floor(pos / dr.size) + 1;
     var stepTxt = (chunks > 1 ? 'المجموعة ' + arNum(cno) + ' · ' : '')
       + 'السؤال ' + arNum(dr.qi + 1) + ' من ' + arNum(dr.queue.length);
 
@@ -1495,13 +1550,8 @@
     } else {
       h += '<div class="qtext' + (EN ? ' ci' : '') + '" id="question-text" dir="' + CDIR + '">' + qHtml(item) + '</div>';
     }
-    if (item.p) {
-      /* صفحة واحدة أو مدى صفحات: «ص ٦» أو «ص ١ إلى ٦». */
-      h += '<div class="ref">المرجع: ' + (item.ps ? item.ps + '، ص ' : 'ص ')
-        + '<bdi class="ci" dir="ltr">' + arNum(item.p) + '</bdi>'
-        + (item.p2 ? ' إلى <bdi class="ci" dir="ltr">' + arNum(item.p2) + '</bdi>' : '')
-        + '</div>';
-    }
+    /* صفحة واحدة أو مدى صفحات: «ص ٦» أو «ص ١ إلى ٦». */
+    if (item.p) { h += '<div class="ref">' + refLine(item) + '</div>'; }
     h += '</div>';
     h += '<div class="qside">';
     h += '<div class="opts" id="opts">';
@@ -1686,7 +1736,7 @@
     markAnswered(item.id, ok);
     /* صح → السؤال يخرج من أخطائي. غلط → يتسجل ويتراكم. */
     if (ok) { missClear(item.id); } else { missAdd(item); }
-    if (ok) { dr.hit++; } else { dr.missed.push({ t: item.q, c: item.c }); }
+    if (ok) { dr.hit++; } else { dr.missed.push({ t: item.q, c: item.c, p: item.p, p2: item.p2, ps: item.ps }); }
     paintAnswer(item, picked, ok);
   }
 
@@ -1784,8 +1834,11 @@
     if (dr.missed.length) {
       h += '<div class="missed"><div class="mtitle">الأسئلة التي أخطأت فيها</div><ul>';
       for (var i = 0; i < dr.missed.length; i++) {
-        h += '<li><span class="mw' + (LATIN ? ' ci' : '') + '"' + (LATIN ? ' dir="ltr"' : '') + '>' + dr.missed[i].t + '</span>'
-          + '<span class="mm' + (LATIN ? ' ci' : '') + '"' + (LATIN ? ' dir="ltr"' : '') + '>' + dr.missed[i].c + '</span></li>';
+        var mi = dr.missed[i], mref = pageTxt(mi);
+        h += '<li><span class="mw' + (LATIN ? ' ci' : '') + '"' + (LATIN ? ' dir="ltr"' : '') + '>'
+          + (EN ? tx(mi.t) : isoText(mi.t)) + '</span>'
+          + '<span class="mm' + (LATIN ? ' ci' : '') + '"' + (LATIN ? ' dir="ltr"' : '') + '>'
+          + (EN ? tx(mi.c) : isoText(mi.c)) + (mref ? ' · ' + mref : '') + '</span></li>';
       }
       h += '</ul></div>';
     }
@@ -1933,12 +1986,13 @@
         + 'تدرّب على أخطائي · ' + cnt(Math.min(list.length, PART), NUM_Q) + '</button></div>';
       h += '<div class="card"><div class="missed"><div class="mtitle">الأسئلة التي أخطأت فيها</div><ul>';
       for (var i = 0; i < list.length && i < 30; i++) {
-        var it = list[i], meta = metaOf(it.id) || {};
+        var it = list[i], meta = metaOf(it.id) || {}, mref = pageTxt(it);
         var n = (m[it.id] || {}).n || 1;
         h += '<li><span class="mw' + (EN ? ' ci' : '') + '"' + (EN ? ' dir="ltr" style="text-align:left"' : '') + '>'
-          + (EN ? it.q : isoText(it.q)) + '</span>'
+          + (EN ? tx(it.q) : isoText(it.q)) + '</span>'
           + '<span class="mm">' + (EN ? shortName(meta.u || '', 26) : isoText(shortName(meta.u || '', 26)))
-          + ' · أخطأت ' + arNum(n) + (n === 1 ? ' مرة' : ' مرات') + '</span></li>';
+          + ' · أخطأت ' + arNum(n) + (n === 1 ? ' مرة' : ' مرات')
+          + (mref ? ' · ' + mref : '') + '</span></li>';
       }
       h += '</ul></div></div>';
       if (list.length > 30) {
@@ -2053,7 +2107,7 @@
 
   function startExam(pool, title) {
     var q = shuffle(pool.slice()).slice(0, Math.min(pool.length, EXAM_N));
-    exam = { kind: 'exam', title: title, queue: q, qi: 0, answers: [],
+    exam = { title: title, queue: q, qi: 0, answers: [], ord: {},
              total: q.length, timed: true, endsAt: Date.now() + q.length * EXAM_MIN * 60000 };
     view = 'exam';
     renderExamQ();
@@ -2079,25 +2133,33 @@
   }
 
   function renderExamQ() {
-    var item = exam.queue[exam.qi], ord = [];
-    for (var z = 0; z < item.o.length; z++) { ord.push(z); }
-    shuffle(ord);
+    var item = exam.queue[exam.qi];
+    /* ترتيب الخيارات بيتحسب أول عرض للسؤال ويثبت لآخر الامتحان، زي التدريب:
+       الرجوع لسؤال اتجاوب عنه بيلاقي الخيارات في نفس مكانها. */
+    if (!exam.ord) { exam.ord = {}; }
+    var ord = exam.ord[exam.qi];
+    if (!ord) {
+      ord = [];
+      for (var z = 0; z < item.o.length; z++) { ord.push(z); }
+      shuffle(ord);
+      exam.ord[exam.qi] = ord;
+    }
     var left = exam.timed ? Math.max(0, Math.round((exam.endsAt - Date.now()) / 1000)) : 0;
     var h = '<div class="card">';
     h += '<div class="qhead">' + navBack('quit', true)
-      + (exam.kind === 'unit' ? 'إنهاء التدريب' : 'إنهاء الامتحان') + '</button>'
+      + '<button class="back" type="button" id="quit2">إنهاء الامتحان</button>'
       + (exam.timed
         ? '<span class="clock' + (left <= 60 ? ' low' : '') + '" id="clock" role="timer" aria-label="الوقت الباقي">'
           + clockText(left) + '</span>'
-        : '<span class="clock2">' + (exam.kind === 'unit' ? 'تدريب شامل' : '') + '</span>') + '</div>';
-    h += '<div class="qhead"><span class="step">'
-      + (exam.kind === 'unit' ? 'السؤال ' : 'امتحان · السؤال ') + arNum(exam.qi + 1)
+        : '<span class="clock2"></span>') + '</div>';
+    h += '<div class="qhead"><span class="step">امتحان · السؤال ' + arNum(exam.qi + 1)
       + ' من ' + arNum(exam.total) + '</span></div>'
 ;
     h += '<div class="bar qbar"><i style="width:' + Math.round((exam.qi + 1) / exam.total * 100) + '%"></i></div>';
     h += '<div class="qgrid' + (EN ? ' en' : '') + '">';
     h += '<div class="qstem">' + questionSizeButton(true) + sayButton() + srcLine(item) + '<div class="qtext' + (EN ? ' ci' : '') + '" id="question-text" dir="' + CDIR + '">'
-      + qHtml(item) + '</div></div>';
+      + qHtml(item) + '</div>'
+      + (item.p ? '<div class="ref">' + refLine(item) + '</div>' : '') + '</div>';
     h += '<div class="qside"><div class="opts" id="opts">';
     for (var i = 0; i < ord.length; i++) {
       var sel = (exam.answers[exam.qi] === ord[i]);
@@ -2105,7 +2167,12 @@
         + (sel ? 'true' : 'false') + '" data-i="' + ord[i] + '">'
         + '<span class="otxt" dir="' + ODIR + '">' + (EN ? tx(item.o[ord[i]]) : isoText(item.o[ord[i]])) + '</span></button>';
     }
-    h += '</div>' + navHtml(exam.qi, exam.total, 'xnavprev', 'xnavnext') + '</div></div></div>';
+    h += '</div>' + navHtml(exam.qi, exam.total, 'xnavprev', 'xnavnext') + '</div></div>';
+    /* آخر سؤال: التسليم قرار الطالب (زر)، مش نتيجة اختياره للإجابة. */
+    if (exam.qi === exam.total - 1) {
+      h += '<div class="list"><button class="next" type="button" id="xsubmit">تسليم الامتحان</button></div>';
+    }
+    h += '</div>';
     root.innerHTML = h;
     hookExamQuestionSize();
     hookSay(item);
@@ -2114,6 +2181,9 @@
       try { cardEl.scrollIntoView({ block: 'start' }); } catch (e) { window.scrollTo(0, 0); }
     }
     document.getElementById('quit').addEventListener('click', function () { submitExam('quit'); });
+    document.getElementById('quit2').addEventListener('click', function () { submitExam('quit'); });
+    var xs = document.getElementById('xsubmit');
+    if (xs) { xs.addEventListener('click', function () { submitExam('submit'); }); }
     var xp = document.getElementById('xnavprev');
     if (xp) { xp.addEventListener('click', function () { examGoTo(exam.qi - 1); }); }
     var xn = document.getElementById('xnavnext');
@@ -2122,10 +2192,12 @@
     for (var k = 0; k < opts.length; k++) { opts[k].addEventListener('click', onPickExam); }
   }
 
-  /* في الامتحان: الاختيار بيتسجل ويمشي على طول، من غير أي علامة صح أو غلط. */
+  /* في الامتحان: الاختيار بيتسجل ويمشي على طول، من غير أي علامة صح أو غلط.
+     آخر سؤال ما بيسلّمش الامتحان لوحده: بيتسجل وبيظهر زر «تسليم الامتحان»،
+     والطالب يقدر يغيّر إجابته أو يرجع للسؤال اللي قبله قبل ما يسلّم. */
   function onPickExam(e) {
     exam.answers[exam.qi] = parseInt(e.currentTarget.getAttribute('data-i'), 10);
-    if (exam.qi === exam.total - 1) { return submitExam('done'); }
+    if (exam.qi === exam.total - 1) { return renderExamQ(); }
     exam.qi++;
     renderExamQ();
   }
@@ -2165,9 +2237,7 @@
 
   function renderExamResult(e2, hit, wrong, skipped, why) {
     var pct = e2.total ? Math.round(hit / e2.total * 100) : 0;
-    var unitRun = (e2.kind === 'unit');
-    var h = '<div class="band"><span class="kick">' + D.subject + ' · '
-      + (unitRun ? (EN ? e2.title : isoText(e2.title)) : 'امتحان') + '</span>'
+    var h = '<div class="band navband">' + navBack('backunits') + '<span class="kick">' + D.subject + ' · امتحان</span>'
       + '<div class="verdict">' + arNum(hit) + ' من ' + arNum(e2.total) + '</div>'
       + '<p>' + arNum(pct) + '٪ صحيحة'
       + (skipped ? ' · ' + skippedPhrase(skipped) : '')
@@ -2176,10 +2246,11 @@
     if (wrong.length) {
       h += '<div class="missed"><div class="mtitle">الأسئلة التي أخطأت فيها</div><ul>';
       for (var i = 0; i < wrong.length; i++) {
+        var wref = pageTxt(wrong[i]);
         h += '<li><span class="mw' + (EN ? ' ci' : '') + '"' + (EN ? ' dir="ltr" style="text-align:left"' : '') + '>'
-          + (EN ? wrong[i].q : isoText(wrong[i].q)) + '</span>'
+          + (EN ? tx(wrong[i].q) : isoText(wrong[i].q)) + '</span>'
           + '<span class="mm' + (EN ? ' ci' : '') + '"' + (EN ? ' dir="ltr"' : '') + '>الصحيح: '
-          + (EN ? wrong[i].c : isoText(wrong[i].c)) + '</span></li>';
+          + (EN ? tx(wrong[i].c) : isoText(wrong[i].c)) + (wref ? ' · ' + wref : '') + '</span></li>';
       }
       h += '</ul></div>'
         + '<p class="lead" style="margin-top:10px">أُضيفت هذه الأسئلة إلى «أخطائي».</p>';
@@ -2189,23 +2260,14 @@
       h += '<div class="fb ok">لا توجد أخطاء. أجبت عن جميع الأسئلة إجابة صحيحة.</div>';
     }
     h += '<div class="list" style="margin-top:14px">';
-    if (unitRun) {
-      var uu = UNITS[e2.unit], left = unansweredIn(uu.items).length;
-      if (left) {
-        h += '<button class="next" type="button" id="nextbatch">المجموعة التالية · '
-          + cnt(Math.min(left, chunkSize(uu.items.length)), NUM_Q) + '</button>';
-      }
-    }
     if (wrong.length) {
-      h += '<button class="next' + (unitRun ? ' ghost' : '') + '" type="button" id="tomiss">راجع أخطائي · '
+      h += '<button class="next" type="button" id="tomiss">راجع أخطائي · '
         + cnt(wrong.length, NUM_Q) + '</button>';
     }
     h += '</div></div>';
     root.innerHTML = h;
     var tm = document.getElementById('tomiss');
     if (tm) { tm.addEventListener('click', renderMistakes); }
-    var nb = document.getElementById('nextbatch');
-    if (nb) { nb.addEventListener('click', function () { startDrill(e2.unit, null); }); }
     document.getElementById('backunits').addEventListener('click', renderUnits);
   }
 
