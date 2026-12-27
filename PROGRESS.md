@@ -1,14 +1,13 @@
 # PROGRESS
 
-Updated: 2026-12-27T18:22:11.407Z
+Updated: 2026-12-27T18:23:09.063Z
 
-Files final: **8 / 163** · Items still giving the answer away: **6861** of 16908
+Files final: **9 / 163** · Items still giving the answer away: **6717** of 16908
 
 ## Remaining (largest problem count first)
 
 | file | items | still-longest |
 | --- | --- | --- |
-| psy-comp.js | 166 | 144 |
 | chem-u4.js | 210 | 136 |
 | prog-comp.js | 166 | 133 |
 | math-en-u5.js | 401 | 131 |
@@ -166,7 +165,7 @@ Files final: **8 / 163** · Items still giving the answer away: **6861** of 1690
 
 ## Final
 
-acc-en-comp.js, bizadm-comp.js, bizadm-en-comp.js, chem-en-u4.js, eng-comp.js, math-en-u2.js, math-en-u4.js, math-en-u7.js
+acc-en-comp.js, bizadm-comp.js, bizadm-en-comp.js, chem-en-u4.js, eng-comp.js, math-en-u2.js, math-en-u4.js, math-en-u7.js, psy-comp.js
 
 ## Method (per file)
 
