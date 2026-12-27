@@ -1,14 +1,13 @@
 # PROGRESS
 
-Updated: 2026-12-27T19:44:36.934Z
+Updated: 2026-12-27T20:00:54.117Z
 
-Files final: **24 / 163** · Items still giving the answer away: **5036** of 16908
+Files final: **25 / 163** · Items still giving the answer away: **4941** of 16908
 
 ## Remaining (largest problem count first)
 
 | file | items | still-longest |
 | --- | --- | --- |
-| phys-en-u1.js | 168 | 95 |
 | math-comp-en.js | 235 | 89 |
 | acc-comp.js | 194 | 86 |
 | chem-u2.js | 172 | 86 |
@@ -150,7 +149,7 @@ Files final: **24 / 163** · Items still giving the answer away: **5036** of 169
 
 ## Final
 
-acc-en-comp.js, bizadm-comp.js, bizadm-en-comp.js, chem-en-u1.js, chem-en-u2.js, chem-en-u3.js, chem-en-u4.js, chem-u1.js, chem-u3.js, chem-u4.js, eng-comp.js, hist-comp.js, hist-u1.js, math-en-u1.js, math-en-u2.js, math-en-u3.js, math-en-u4.js, math-en-u5.js, math-en-u7.js, math-u7.js, phys-comp-en.js, prog-comp-en.js, prog-comp.js, psy-comp.js
+acc-en-comp.js, bizadm-comp.js, bizadm-en-comp.js, chem-en-u1.js, chem-en-u2.js, chem-en-u3.js, chem-en-u4.js, chem-u1.js, chem-u3.js, chem-u4.js, eng-comp.js, hist-comp.js, hist-u1.js, math-en-u1.js, math-en-u2.js, math-en-u3.js, math-en-u4.js, math-en-u5.js, math-en-u7.js, math-u7.js, phys-comp-en.js, phys-en-u1.js, prog-comp-en.js, prog-comp.js, psy-comp.js
 
 ## Method (per file)
 
