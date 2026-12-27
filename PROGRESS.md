@@ -1,14 +1,13 @@
 # PROGRESS
 
-Updated: 2026-12-27T18:06:59.113Z
+Updated: 2026-12-27T18:09:40.145Z
 
-Files final: **1 / 163** · Items still giving the answer away: **7993** of 16908
+Files final: **2 / 163** · Items still giving the answer away: **7806** of 16908
 
 ## Remaining (largest problem count first)
 
 | file | items | still-longest |
 | --- | --- | --- |
-| eng-comp.js | 236 | 186 |
 | math-en-u4.js | 405 | 180 |
 | bizadm-comp.js | 200 | 158 |
 | acc-en-comp.js | 240 | 154 |
@@ -32,7 +31,7 @@ Files final: **1 / 163** · Items still giving the answer away: **7993** of 1690
 | math-u7.js | 420 | 99 |
 | chem-u3.js | 154 | 98 |
 | phys-en-u1.js | 168 | 95 |
-| math-comp-en.js | 235 | 90 |
+| math-comp-en.js | 235 | 89 |
 | acc-comp.js | 194 | 86 |
 | chem-u2.js | 172 | 86 |
 | acc-en-u4.js | 112 | 85 |
@@ -173,7 +172,7 @@ Files final: **1 / 163** · Items still giving the answer away: **7993** of 1690
 
 ## Final
 
-bizadm-en-comp.js
+bizadm-en-comp.js, eng-comp.js
 
 ## Method (per file)
 
