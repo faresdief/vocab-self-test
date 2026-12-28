@@ -1,14 +1,13 @@
 # PROGRESS
 
-Updated: 2026-12-28T03:00:48.586Z
+Updated: 2026-12-28T03:19:39.872Z
 
-Files final: **52 / 163** · Items still giving the answer away: **3003** of 16908
+Files final: **53 / 163** · Items still giving the answer away: **2946** of 16908
 
 ## Remaining (largest problem count first)
 
 | file | items | still-longest |
 | --- | --- | --- |
-| ar-text-comp.js | 120 | 57 |
 | bizadm-en-u7.js | 64 | 56 |
 | phys-u2.js | 154 | 54 |
 | ar-story.js | 74 | 53 |
@@ -122,7 +121,7 @@ Files final: **52 / 163** · Items still giving the answer away: **3003** of 169
 
 ## Final
 
-acc-comp.js, acc-en-comp.js, acc-en-u1.js, acc-en-u4.js, acc-en-u5.js, acc-en-u6.js, ar-u7.js, bizadm-comp.js, bizadm-en-comp.js, bizadm-en-u1.js, bizadm-en-u2.js, bizadm-en-u3.js, bizadm-en-u4.js, bizadm-en-u5.js, bizadm-en-u6.js, bizadm-en-u8.js, chem-comp-en.js, chem-comp.js, chem-en-u1.js, chem-en-u2.js, chem-en-u3.js, chem-en-u4.js, chem-u1.js, chem-u2.js, chem-u3.js, chem-u4.js, eng-comp.js, hist-comp.js, hist-u1.js, hist-u2.js, hist-u3.js, hist-u4.js, hist-u5.js, hist-u6.js, math-comp-en.js, math-en-u1.js, math-en-u2.js, math-en-u3.js, math-en-u4.js, math-en-u5.js, math-en-u6.js, math-en-u7.js, math-en-u8.js, math-u7.js, phys-comp-en.js, phys-comp.js, phys-en-u1.js, phys-en-u2.js, phys-u1.js, prog-comp-en.js, prog-comp.js, psy-comp.js
+acc-comp.js, acc-en-comp.js, acc-en-u1.js, acc-en-u4.js, acc-en-u5.js, acc-en-u6.js, ar-text-comp.js, ar-u7.js, bizadm-comp.js, bizadm-en-comp.js, bizadm-en-u1.js, bizadm-en-u2.js, bizadm-en-u3.js, bizadm-en-u4.js, bizadm-en-u5.js, bizadm-en-u6.js, bizadm-en-u8.js, chem-comp-en.js, chem-comp.js, chem-en-u1.js, chem-en-u2.js, chem-en-u3.js, chem-en-u4.js, chem-u1.js, chem-u2.js, chem-u3.js, chem-u4.js, eng-comp.js, hist-comp.js, hist-u1.js, hist-u2.js, hist-u3.js, hist-u4.js, hist-u5.js, hist-u6.js, math-comp-en.js, math-en-u1.js, math-en-u2.js, math-en-u3.js, math-en-u4.js, math-en-u5.js, math-en-u6.js, math-en-u7.js, math-en-u8.js, math-u7.js, phys-comp-en.js, phys-comp.js, phys-en-u1.js, phys-en-u2.js, phys-u1.js, prog-comp-en.js, prog-comp.js, psy-comp.js
 
 ## Method (per file)
 
