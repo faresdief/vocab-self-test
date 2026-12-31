@@ -22,12 +22,7 @@
     } catch (e) {}
   }
 
-  var SVG = '<svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
-    + '<circle cx="12" cy="12" r="4.1"/>'
-    + '<path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4L17 7M7 17l-1.6 1.6"/></svg>'
-    + '<svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
-    + '<path d="M20.2 14.6A8.6 8.6 0 0 1 9.4 3.8a8.6 8.6 0 1 0 10.8 10.8Z"/></svg>';
-
+  var RM = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   function label(m, auto) {
     var cur = (m === 'dark') ? 'الوضع الليلي' : 'الوضع النهاري';
     return cur + (auto ? ' تلقائي حسب الجهاز' : ' مثبّت') + ' — اضغط للتبديل';
@@ -45,6 +40,7 @@
     var b = document.getElementById('modebtn');
     if (b) {
       b.setAttribute('data-auto', s ? '0' : '1');
+      b.setAttribute('data-stop', s ? ((m === 'dark') ? '2' : '0') : '1');
       b.setAttribute('aria-pressed', (m === 'dark') ? 'true' : 'false');
       b.setAttribute('aria-label', label(m, !s));
       b.setAttribute('title', label(m, !s));
@@ -87,9 +83,21 @@
     var b = document.createElement('button');
     b.type = 'button';
     b.id = 'modebtn';
-    b.className = 'modebtn';
-    b.innerHTML = SVG;
-    b.addEventListener('click', next);
+    b.className = 'modebtn theme-sw';
+    b.innerHTML = '<span class="theme-sw-track" aria-hidden="true"><span class="theme-sw-i s0"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.1"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4L17 7M7 17l-1.6 1.6"/></svg></span><span class="theme-sw-i s1"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="7.2"/><path d="M12 4.8a7.2 7.2 0 0 1 0 14.4z" fill="currentColor" stroke="none"/></svg></span><span class="theme-sw-i s2"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.2 14.6A8.6 8.6 0 0 1 9.4 3.8a8.6 8.6 0 1 0 10.8 10.8Z"/></svg></span><span class="theme-sw-knob"></span></span>';
+    b.addEventListener('click', function () {
+      var was = b.getAttribute('data-stop');
+      next();
+      var now = b.getAttribute('data-stop');
+      var knob = b.querySelector('.theme-sw-knob');
+      if (knob && !RM && was !== now) {
+        knob.classList.remove('travelling');
+        void knob.offsetWidth;
+        knob.classList.add('travelling');
+        clearTimeout(b._swStop);
+        b._swStop = setTimeout(function () { knob.classList.remove('travelling'); }, 540);
+      }
+    });
     host.appendChild(b);
     paint();
   }
