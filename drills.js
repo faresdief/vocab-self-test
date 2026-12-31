@@ -218,8 +218,8 @@
   /* المقاطع الرياضية جوه نص عربي: أرقام وحروف وأسطر وأسس وعلامات حساب.
      بنلفّها كلها في جزيرة LTR واحدة، وإلا الأس والأقواس والإشارات بتتقلب. */
   var MCH = '0-9A-Za-z\u0660-\u0669\u06F0-\u06F9'
-    /* الأقواس مش جزء من الجزيرة: القوس لوحده بيتفصل عن شريكه، فـ«(كتاب الوزارة، ص٦)»
-       بيطلع القوس في جزيرة لوحده. الفاصلة والنقطة وأكبر/أصغر بس اللي بيفضلوا. */
+    /* الأقواس مش جزء من الجزيرة الأساسية: قوس حوالين كلام عربي («(كتاب الوزارة، ص٦)»)
+       لازم يفضل برة، وإلا اتقفل في جزيرة LTR واتقلب مكانه. الفاصلة والنقطة وأكبر/أصغر بيفضلوا. */
     + '\u00B0%^\/=+\\-\u2212\u00D7\u00F7\u00B7\u2022.,<>'
     + '\u00B2\u00B3\u00B9\u2070-\u209F\u207A-\u207F'
     + '\u221A\u2264\u2265\u2260\u2248\u221E'
@@ -239,6 +239,21 @@
        ما تتقسمش لمقطعين يتقلب ترتيبهم في نص عربي. */
     + '\u00AB\u00BB\u201C\u201D\u201E\u2026';
   var RX_ISO = new RegExp('[' + MCH + ']+(?:[ \t]+[' + MCH + ']+)*', 'g');
+  /* نفس المقطع بس بالأقواس جواه: قوس جوه تعبير رياضي لازم يترسم مع التعبير،
+     وإلا «(a+b)^n» بيطلع «)a+b( ^n» لأن القوسين بياخدوا اتجاه الفقرة (RTL).
+     المقطع اللي أقواسه مش مقفولة جوه نفسه بيرجع للتقسيم القديم في isoText. */
+  var MCH_B = MCH + '()\\[\\]{}';
+  var RX_ISOB = new RegExp('[' + MCH_B + ']+(?:[ \t]+[' + MCH_B + ']+)*', 'g');
+  function brIn(v) { return /[()\[\]{}]/.test(v); }
+  function brOk(v) {
+    var st = [], pairs = { ')': '(', ']': '[', '}': '{' };
+    for (var i = 0; i < v.length; i++) {
+      var c = v.charAt(i);
+      if (c === '(' || c === '[' || c === '{') { st.push(c); }
+      else if (pairs[c]) { if (st.pop() !== pairs[c]) { return false; } }
+    }
+    return !st.length;
+  }
   var RX_MATHY = new RegExp('[0-9A-Za-z\u0660-\u0669\u00B2\u00B3\u00B9\u2070-\u209F'
     + '\u2212\u00D7\u00F7\u221A\u0370-\u03FF\u2264\u2265\u2260\u2248\u221E%^\/=+\-'
     + '\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u024F\u1E00-\u1EFF]');
@@ -281,11 +296,26 @@
       return '<span class="' + ciCls(str) + '" dir="ltr">' + esc(str) + '</span>';
     }
     var out = '', last = 0, m;
-    RX_ISO.lastIndex = 0;
-    while ((m = RX_ISO.exec(str))) {
-      out += esc(str.slice(last, m.index));
-      out += RX_MATHY.test(m[0]) ? '<span class="ci" dir="ltr">' + esc(m[0]) + '</span>' : esc(m[0]);
-      last = m.index + m[0].length;
+    RX_ISOB.lastIndex = 0;
+    while ((m = RX_ISOB.exec(str))) {
+      var start = m.index, tok = m[0];
+      if (brIn(tok) && !brOk(tok)) {
+        /* قوس مش مقفول جوه المقطع (قوس حوالين كلام عربي): بنقسّم زي الأول. */
+        RX_ISO.lastIndex = start;
+        var base = RX_ISO.exec(str);
+        if (!base || base.index >= start + tok.length) {
+          out += esc(str.slice(last, start + tok.length));
+          last = start + tok.length;
+          continue;
+        }
+        out += esc(str.slice(last, base.index));
+        start = base.index;
+        tok = base[0];
+      } else {
+        out += esc(str.slice(last, start));
+      }
+      out += RX_MATHY.test(tok) ? '<span class="ci" dir="ltr">' + esc(tok) + '</span>' : esc(tok);
+      last = start + tok.length;
     }
     return out + esc(str.slice(last));
   }
@@ -858,17 +888,17 @@
   function wholeCard(wp) {
     var items = wp.u.items;
     var d = answeredIn(items), total = items.length, rest = total - d;
-    var pct = total ? Math.round(d / total * 100) : 0;
     var ttl = stripPartPrefix(wp.u.name);
     return '<button class="unit allq" type="button" id="allsubj">'
       + '<span class="top"><span class="ttl' + (EN ? ' ci' : '') + '" dir="' + CDIR + '">'
       + (EN ? ttl : isoText(ttl)) + '</span>'
-      + '<span class="cnt"><b>' + arNum(d) + '</b> من ' + arNum(total)
-      + '<span class="pc' + (rest === 0 ? ' full' : '') + '">' + arNum(pct) + '٪</span></span></span>'
-      + '<span class="bar"><i style="width:' + pct + '%"></i></span>'
-      + '<span class="sub">' + (rest === 0
-        ? 'أُتمّت أسئلة الشامل · اضغط للمراجعة من جديد'
-        : 'الشامل على المادة كلها · متبقٍ ' + cnt(rest, NUM_Q)) + '</span>'
+      + cntHtml(d, total, rest) + '</span>'
+      + barHtml(d, total)
+      + '<span class="sub">' + (cntLoading()
+        ? 'جارٍ تحميل أسئلة الشامل…'
+        : (rest === 0
+          ? 'أُتمّت أسئلة الشامل · اضغط للمراجعة من جديد'
+          : 'الشامل على المادة كلها · متبقٍ ' + cnt(rest, NUM_Q))) + '</span>'
       + '</button>';
   }
 
@@ -990,13 +1020,18 @@
       + (D.note ? '<div class="card"><p class="note">' + D.note + '</p></div>' : '');
     h += secRow() + pendingNote();
     h += '<div class="list">';
+    /* الشامل على المادة (جزء فيه وحدة واحدة بدرس واحد) مش جزء من الكتاب:
+       مكانه شاشة الوحدات، مش خطوة الأجزاء. */
+    var wpSkip = wholePart();
     for (var i = 0; i < PARTS_DEF.length; i++) {
+      /* جزء مش ترم (term:false) ومداه وحدة واحدة = الشامل على المادة. بنستثنيه
+         من قايمة الأجزاء من أول لحظة، حتى قبل ما وحداته توصل. */
+      if ((wpSkip && wpSkip.i === i) || (PARTS_DEF[i].term === false && PARTS_DEF[i].from === PARTS_DEF[i].to)) { continue; }
       var p = PARTS_DEF[i];
       var us = unitsOfPart(i);
       var all = [];
       for (var k = 0; k < us.length; k++) { all = all.concat(us[k].items); }
       var d = answeredIn(all), total = all.length, rest = total - d;
-      var pct = total ? Math.round(d / total * 100) : 0;
       var names = [];
       for (var k2 = 0; k2 < us.length; k2++) { names.push(stripPartPrefix(us[k2].name)); }
       /* جزء فيه وحدة واحدة = الشامل على المادة. الاسم بيتاخد من الوحدة نفسها
@@ -1005,11 +1040,10 @@
       h += '<button class="unit" type="button" data-part="' + i + '">'
         + '<span class="top"><span class="ttl' + (EN ? ' ci' : '') + '" dir="' + CDIR + '">'
         + (EN ? pTitle : isoText(pTitle)) + '</span>'
-        + '<span class="cnt"><b>' + arNum(d) + '</b> من ' + arNum(total)
-        + '<span class="pc' + (rest === 0 ? ' full' : '') + '">' + arNum(pct) + '٪</span></span></span>'
-        + '<span class="bar"><i style="width:' + pct + '%"></i></span>'
+        + cntHtml(d, total, rest) + '</span>'
+        + barHtml(d, total)
         + '<span class="sub">' + arNum(us.length) + ' وحدة · '
-        + (rest === 0 ? 'أُتمّت أسئلة الجزء' : 'متبقٍ ' + cnt(rest, NUM_Q)) + '</span>'
+        + (cntLoading() ? 'جارٍ التحميل…' : (rest === 0 ? 'أُتمّت أسئلة الجزء' : 'متبقٍ ' + cnt(rest, NUM_Q))) + '</span>'
         + '<span class="sub2">' + names.join(' · ') + '</span>'
         + '</button>';
     }
@@ -1101,16 +1135,16 @@
     var items = mixItems(set);
     var total = items.length || (set && set.ids ? set.ids.length : 0);
     var d = answeredIn(items), rest = total - d;
-    var pct = total ? Math.round(d / total * 100) : 0;
     var secs = mixSecLine(items);
     return '<button class="unit allq" type="button" data-mix="' + si + '">'
       + '<span class="top"><span class="ttl">' + esc(set.n) + '</span>'
-      + '<span class="cnt"><b>' + arNum(d) + '</b> من ' + arNum(total)
-      + '<span class="pc' + (rest === 0 ? ' full' : '') + '">' + arNum(pct) + '٪</span></span></span>'
-      + '<span class="bar"><i style="width:' + pct + '%"></i></span>'
-      + '<span class="sub">' + (rest === 0
-        ? 'أُتمّت أسئلة المجموعة · اضغط لنتيجتك'
-        : (set.sub ? esc(set.sub) + ' · ' : 'الأسئلة التي لم تُجب عنها · ') + 'متبقٍ ' + cnt(rest, NUM_Q)) + '</span>'
+      + cntHtml(d, total, rest) + '</span>'
+      + barHtml(d, total)
+      + '<span class="sub">' + (cntLoading()
+        ? 'جارٍ تحميل أسئلة المجموعة…'
+        : (rest === 0
+          ? 'أُتمّت أسئلة المجموعة · اضغط لنتيجتك'
+          : (set.sub ? esc(set.sub) + ' · ' : 'الأسئلة التي لم تُجب عنها · ') + 'متبقٍ ' + cnt(rest, NUM_Q))) + '</span>'
       + (secs ? '<span class="sub2">' + secs + '</span>' : '')
       + '</button>';
   }
@@ -1206,20 +1240,20 @@
     }
     for (var i = 0; i < us.length; i++) {
       var u = us[i], d = answeredIn(u.items), total = u.items.length, rest = total - d;
-      var pct = total ? Math.round(d / total * 100) : 0;
       var nLessons = u.lessons.length;
-      var sub = (nLessons > 1 ? cnt(nLessons, NUM_D) + ' · ' : '')
-        + (rest === 0 ? 'أُتمّت أسئلة الوحدة' : 'متبقٍ ' + cnt(rest, NUM_Q));
+      var sub = cntLoading()
+        ? 'جارٍ تحميل أسئلة الوحدة…'
+        : (nLessons > 1 ? cnt(nLessons, NUM_D) + ' · ' : '')
+          + (rest === 0 ? 'أُتمّت أسئلة الوحدة' : 'متبقٍ ' + cnt(rest, NUM_Q));
       var uparts = splitSections(stripPartPrefix(u.name));
       var ulab = unitNumberLabel(u, us);
       h += '<button class="unit" type="button" data-unit="' + unitIndexIn(us, u) + '">'
         + (ulab ? '<span class="unum">' + ulab + '</span>' : '')
         + '<span class="top"><span class="ttl' + (EN ? ' ci' : '') + '" dir="' + CDIR + '">'
         + (EN ? uparts.short : isoText(uparts.short)) + '</span>'
-        + '<span class="cnt"><b>' + arNum(d) + '</b> من ' + arNum(total)
-        + '<span class="pc' + (rest === 0 ? ' full' : '') + '">' + arNum(pct) + '٪</span></span></span>'
+        + cntHtml(d, total, rest) + '</span>'
         + secLine(uparts)
-        + '<span class="bar"><i style="width:' + pct + '%"></i></span>'
+        + barHtml(d, total)
         + '<span class="sub">' + sub + '</span>'
         + '</button>';
     }
@@ -1763,11 +1797,34 @@
      من ٣ لـ ١٠ -> جمع (أسئلة)، وأكتر من كده -> مفرد منصوب (سؤالًا). */
   var NUM_Q = { one: 'سؤال واحد', two: 'سؤالين', few: 'أسئلة', many: 'سؤالًا' };
   var NUM_D = { one: 'درس واحد', two: 'درسين', few: 'دروس', many: 'درسًا' };
+  var NUM_U = { one: 'وحدة واحدة', two: 'وحدتين', few: 'وحدات', many: 'وحدة' };
+  /* اسم السؤال لوحده، للكروت اللي بتحط الرقم في <b> وبعده الاسم. */
+  function qNoun(n) {
+    if (n === 2) { return 'سؤالين'; }
+    if (n > 10) { return 'سؤالًا'; }
+    if (n >= 3) { return 'أسئلة'; }
+    return 'سؤال';
+  }
   function cnt(n, f) {
     if (n === 1) { return f.one; }
     if (n === 2) { return f.two; }
     if (n <= 10) { return arNum(n) + ' ' + f.few; }
     return arNum(n) + ' ' + f.many;
+  }
+
+  /* الكارت بيعلّم «جارٍ التحميل» بدل ما يعرض أرقام بتتغيّر تحت إيد الطالب
+     (٠ من ٤ ثم ٠ من ٤٠ ثم ٠ من ٥٠) لحد ما ملفات الوحدات تخلص. */
+  function cntLoading() { return PENDING.length > 0; }
+  function cntHtml(d, total, rest) {
+    if (cntLoading()) { return '<span class="cnt loading">جارٍ التحميل…</span>'; }
+    var pct = total ? Math.round(d / total * 100) : 0;
+    return '<span class="cnt"><b>' + arNum(d) + '</b> من ' + arNum(total)
+      + '<span class="pc' + (rest === 0 ? ' full' : '') + '">' + arNum(pct) + '٪</span></span>';
+  }
+  function barHtml(d, total) {
+    if (cntLoading()) { return ''; }
+    var pct = total ? Math.round(d / total * 100) : 0;
+    return '<span class="bar"><i style="width:' + pct + '%"></i></span>';
   }
 
   function doneLine(c) {
@@ -1903,12 +1960,13 @@
       + (when ? ' · آخر مرة ' + when : '') + '</p>';
     if (wrong.length) {
       h += '<div class="missed"><div class="mtitle">الأسئلة التي أخطأت فيها</div><ul>';
-      for (var w = 0; w < wrong.length; w++) {
-        h += '<li><span class="mw' + (LATIN ? ' ci' : '') + '"' + (LATIN ? ' dir="ltr"' : '') + '>'
-          + (EN ? tx(wrong[w].q) : isoText(wrong[w].q))
-          + '</span><span class="mm' + (LATIN ? ' ci' : '') + '"' + (LATIN ? ' dir="ltr"' : '') + '>'
-          + (EN ? tx(wrong[w].c) : isoText(wrong[w].c)) + '</span></li>';
-      }
+    for (var w = 0; w < wrong.length; w++) {
+      var wref = pageTxt(wrong[w]);
+      h += '<li><span class="mw' + (LATIN ? ' ci' : '') + '"' + (LATIN ? ' dir="ltr"' : '') + '>'
+        + (EN ? tx(wrong[w].q) : isoText(wrong[w].q))
+        + '</span><span class="mm' + (LATIN ? ' ci' : '') + '"' + (LATIN ? ' dir="ltr"' : '') + '>'
+        + (EN ? tx(wrong[w].c) : isoText(wrong[w].c)) + (wref ? ' · ' + wref : '') + '</span></li>';
+    }
       h += '</ul></div>';
     }
     h += '<p class="ask">تحب تعيد التدريب؟</p>'
@@ -2057,7 +2115,7 @@
     return '<button class="unit tool" type="button" data-scope="' + key + '">'
       + '<span class="top"><span class="ttl' + (EN ? ' ci' : '') + '" dir="' + CDIR + '">'
       + (EN ? stripPartPrefix(name) : isoText(stripPartPrefix(name))) + '</span>'
-      + '<span class="cnt"><b>' + arNum(n) + '</b> سؤال</span></span>'
+      + '<span class="cnt"><b>' + arNum(n) + '</b> ' + qNoun(n) + '</span></span>'
       + '<span class="sub">' + (sub ? sub + ' · ' : '') + 'الوقت ' + arNum(n * EXAM_MIN) + ' دقيقة</span>'
       + '</button>';
   }
@@ -2071,7 +2129,7 @@
       + '<p>اختر الوحدة أو الفصل الدراسي كاملًا. الامتحان ' + cnt(EXAM_N, NUM_Q) + ' (أو كل أسئلة الوحدة إن كانت أقل)، '
       + 'ودقيقة لكل سؤال، دون تصحيح أثناء الحل. النتيجة والأسئلة التي أخطأت فيها في النهاية.</p></div>';
     h += '<div class="list">';
-    h += examCard('الفصل الدراسي كله', arNum(us.length) + ' وحدات', all.length, 'all');
+    h += examCard('الفصل الدراسي كله', cnt(us.length, NUM_U), all.length, 'all');
     for (var j = 0; j < us.length; j++) {
       h += examCard(us[j].name, cnt(us[j].lessons.length, NUM_D), us[j].items.length, String(unitIndexIn(us, us[j])));
     }
