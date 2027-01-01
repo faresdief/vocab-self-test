@@ -81,6 +81,43 @@
     rebuildItems();
     if (BOOTED) { refreshAfterPush(); }
   };
+
+  /* ---------- الملفات الكبيرة بتتحمّل وقت الحاجة ----------
+     ملف زي chem-deep-v2.js (588 KB) كان بيتحمّل مع فتح الصفحة، قبل ما الطالب
+     يفتح أي سؤال. الصفحة بتعلن الملفات دي في window.__LAZY، والمحرّك بيطلبها
+     أول ما الطالب يبدأ تدريب، وفي الخلفية: الصفحة بتفتح من غير ما تستناها،
+     والشرح اللي جوه الملف بيرسم بس بعد ما الملف يوصل فعلاً. */
+  var LAZY = (window.__LAZY || []).slice();
+  var LAZY_REQ = {};
+  function lazyOne(src) {
+    var st = LAZY_REQ[src];
+    if (st) { return st.p; }
+    st = { ok: false };
+    st.p = new Promise(function (res) {
+      var sc = document.createElement('script');
+      sc.src = src;
+      sc.async = true;
+      sc.onload = function () { st.ok = true; res(true); };
+      sc.onerror = function () {
+        /* مفيش نت والملف مش في الكاش: بنشيل الطلب عشان نحاول تاني في زيارة
+           أو تدريب جاي، وبنكمّل عادي من غير شرح خطوة بخطوة. */
+        delete LAZY_REQ[src];
+        res(false);
+      };
+      document.head.appendChild(sc);
+    });
+    LAZY_REQ[src] = st;
+    return st.p;
+  }
+  /* طلب الملفات في الخلفية. بيتنادى مع كل سؤال، وطلب واحد بس لكل ملف. */
+  function warmLazy() {
+    for (var i = 0; i < LAZY.length; i++) { lazyOne(LAZY[i]); }
+  }
+  function lazyAll() {
+    var ps = [];
+    for (var i = 0; i < LAZY.length; i++) { ps.push(lazyOne(LAZY[i])); }
+    return Promise.all(ps);
+  }
   var FAILED = false;
   function loadDeferred() {
     if (!PENDING.length) { return; }
@@ -1548,6 +1585,8 @@
   }
 
   function renderQ(reopenFocus) {
+    /* أول ما الطالب يفتح أسئلة درس: نطلب ملف الشرح العميق في الخلفية. */
+    warmLazy();
     var u = UNITS[dr.unit];
     var item = dr.queue[dr.qi];
     /* ترتيب الخيارات بيتحسب مرة واحدة لكل سؤال في التدريب الواحد، فلو رجعنا
@@ -1671,6 +1710,41 @@
     return h;
   }
 
+  /* زرار «لم أفهم؟» ولوحة الشرح خطوة بخطوة. بيتنادى وقت الإجابة لو الشرح
+     العميق وصل، أو بعد ما يوصل الملف لو الطالب جاوب قبل ما يخلص تحميله. */
+  function paintDeep(dp) {
+    var ww = document.getElementById('whywrap');
+    if (!ww || document.getElementById('whydeep')) { return; }
+    ww.insertAdjacentHTML('beforeend',
+      '<div class="whywrap"><button class="why deep" type="button" id="whydeep" aria-expanded="false">لم أفهم؟ شرح خطوة بخطوة</button></div>'
+      + '<div class="panel" id="deeppanel" hidden><div class="ph"><b>خطوة بخطوة</b>'
+      + '<button class="x" type="button" id="dpx" aria-label="إغلاق الشرح">×</button></div>'
+      + deepHtml(dp) + '</div>');
+    document.getElementById('whydeep').addEventListener('click', function () {
+      var dpn = document.getElementById('deeppanel');
+      dpn.hidden = !dpn.hidden;
+      this.setAttribute('aria-expanded', dpn.hidden ? 'false' : 'true');
+      if (!dpn.hidden) { dpn.scrollIntoView({ block: 'nearest' }); }
+    });
+    document.getElementById('dpx').addEventListener('click', function () {
+      document.getElementById('deeppanel').hidden = true;
+      document.getElementById('whydeep').setAttribute('aria-expanded', 'false');
+      document.getElementById('whydeep').focus();
+    });
+  }
+
+  /* الملف لسه بيتحمّل: بنضيف الشرح أول ما يوصل، ولو الطالب لسه واقف على نفس
+     السؤال. لو مشي لسؤال تاني أو خرج من التدريب، مفيش حاجة بتترسم. */
+  function waitDeep(id) {
+    lazyAll().then(function () {
+      if (view !== 'drill' || !dr || !dr.queue) { return; }
+      var cur = dr.queue[dr.qi];
+      if (!cur || cur.id !== id) { return; }
+      var d = (window.DEEP && window.DEEP[id]) || null;
+      if (d) { paintDeep(d); }
+    });
+  }
+
   /* رسم السؤال بعد الإجابة: الاختيار متعلَّم، والصح والغلط ظاهرين، والشرح
      متاح، وزرار «التالي» في مكانه. بيتنادى مرة وقت الإجابة، ومرة تانية كل
      ما نرجع للسؤال، فاللي الطالب شافه أول مرة بيفضل زي ما هو. */
@@ -1724,27 +1798,12 @@
         document.getElementById('why').focus();
       });
     }
-    /* «لم أفهم؟» — شرح أعمق خطوة بخطوة، يظهر دائمًا إن كان للدرس شرح عميق متاح. */
+    /* «لم أفهم؟» — شرح أعمق خطوة بخطوة، يظهر دائمًا إن كان للدرس شرح عميق متاح.
+       الشرح ده في ملف بيتحمّل عند الحاجة، فلو لسه ما وصلش بنستناه ونضيفه للسؤال
+       اللي لسه معروض، بدل ما نعطّل التصحيح أو نعرض لوحة فاضية. */
     var dp = (window.DEEP && window.DEEP[item.id]) || null;
-    if (dp) {
-      var ww = document.getElementById('whywrap');
-      ww.insertAdjacentHTML('beforeend',
-        '<div class="whywrap"><button class="why deep" type="button" id="whydeep" aria-expanded="false">لم أفهم؟ شرح خطوة بخطوة</button></div>'
-        + '<div class="panel" id="deeppanel" hidden><div class="ph"><b>خطوة بخطوة</b>'
-        + '<button class="x" type="button" id="dpx" aria-label="إغلاق الشرح">×</button></div>'
-        + deepHtml(dp) + '</div>');
-      document.getElementById('whydeep').addEventListener('click', function () {
-        var dpn = document.getElementById('deeppanel');
-        dpn.hidden = !dpn.hidden;
-        this.setAttribute('aria-expanded', dpn.hidden ? 'false' : 'true');
-        if (!dpn.hidden) { dpn.scrollIntoView({ block: 'nearest' }); }
-      });
-      document.getElementById('dpx').addEventListener('click', function () {
-        document.getElementById('deeppanel').hidden = true;
-        document.getElementById('whydeep').setAttribute('aria-expanded', 'false');
-        document.getElementById('whydeep').focus();
-      });
-    }
+    if (dp) { paintDeep(dp); }
+    else if (LAZY.length) { waitDeep(item.id); }
     document.getElementById('nx').addEventListener('click', next);
     /* التركيز على «التالي» بيمرّر الصفحة لتحت، فالخيارات اللي الطالب لسه
        جاوبها تطلع برة الشاشة. بنركّز من غير تمرير، وبنمرّر لأول خيار
